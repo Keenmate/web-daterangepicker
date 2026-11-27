@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `monthHeaders`) set plain text — moved to the safe list, with `month-names` / `weekday-names`.
 - `docs/accessibility.md`: messages are announced (core `announce()`), the modal / sheet are `role="dialog"`, the
   2.x line, and no "high-contrast" claim for the day focus outline (it is the theme accent).
+- README browser floor: Chrome / Edge 123+, Firefox 128+, Safari 18+ (was 111+ / 113+ / 16.2+; the `oklch(from …)` /
+  `light-dark()` colour fallbacks need the newer versions).
 
 ### Internal (2026-11-27)
 - `registerComponent()` takes the element class without the `as unknown as CustomElementConstructor` cast.

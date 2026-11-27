@@ -234,11 +234,13 @@ is generated from the component's source on every build, so it never drifts.
 
 ## Browser support
 
-Modern browsers with Web Components and CSS `color-mix()` support:
+Modern evergreen browsers — the colour fallbacks (the component's and core's menu / sheet chrome) use CSS
+relative-colour syntax (`oklch(from …)`), `light-dark()` and `color-mix()`, the floor of
+`@keenmate/base-css-variables` 2.x:
 
-- Chrome / Edge 111+
-- Firefox 113+
-- Safari 16.2+
+- Chrome / Edge 123+
+- Firefox 128+
+- Safari 18+
 
 ## About
 
