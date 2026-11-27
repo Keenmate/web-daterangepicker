@@ -160,6 +160,43 @@ test('a slow async beforeMonthChangeCallback refusing keeps the month (clicks me
     expect(await page.evaluate(() => (window as any).monthChangeCalls)).toBe(1);
 });
 
+// BG7: a keyboard month change refocuses AFTER the new month renders (on the month-change
+// promise), not on a timer that fires while a slow beforeMonthChangeCallback still runs.
+test('keyboard month change during a slow async beforeMonthChangeCallback focuses the day of the NEW month (PageDown + arrow across the edge)', async ({ page }) => {
+    const p = await open(page, 'before-month-slow');
+    const title = p.locator('.drp__month-year').first();
+    await dayByDate(p, '2026-06-08').evaluate((el: HTMLElement) => el.focus());
+    await expect(dayByDate(p, '2026-06-08')).toBeFocused();
+
+    await page.keyboard.press('PageDown');
+    await page.waitForTimeout(100); // longer than the old setTimeout(0) refocus
+    await expect(title).toContainText(/June\s+2026/);
+    await page.evaluate(() => (window as any).releaseMonthChange(true));
+    await expect(title).toContainText(/July\s+2026/);
+    await expect(p.locator('.drp__day--focused')).toHaveCount(1);
+    await expect(dayByDate(p, '2026-07-08')).toHaveClass(/drp__day--focused/);
+    await expect(dayByDate(p, '2026-07-08')).toBeFocused();
+
+    // The day index is clamped to the NEW (shorter) month: July 31 → PageUp → June 30.
+    await page.keyboard.press('End');
+    await expect(dayByDate(p, '2026-07-31')).toBeFocused();
+    await page.keyboard.press('PageUp');
+    await page.waitForTimeout(100);
+    await page.evaluate(() => (window as any).releaseMonthChange(true));
+    await expect(title).toContainText(/June\s+2026/);
+    await expect(p.locator('.drp__day--focused')).toHaveCount(1);
+    await expect(dayByDate(p, '2026-06-30')).toBeFocused();
+
+    // The roving grid's month edge (boundaryCallback → moveFocus): the same weekday is computed
+    // from the NEW month — ArrowDown from Tue June 30 lands on Tue July 7.
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(100);
+    await page.evaluate(() => (window as any).releaseMonthChange(true));
+    await expect(title).toContainText(/July\s+2026/);
+    await expect(p.locator('.drp__day--focused')).toHaveCount(1);
+    await expect(dayByDate(p, '2026-07-07')).toBeFocused();
+});
+
 // =============================================================================
 // getDateMetadataCallback
 // =============================================================================

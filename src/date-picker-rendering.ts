@@ -278,7 +278,7 @@ export function renderNormalView(picker: any, monthIndex: number) {
         const longNames = getWeekdayNames(picker.locale, 'long');
         const reorderedLong = [...longNames.slice(picker.weekStartDay), ...longNames.slice(0, picker.weekStartDay)];
         weekdays.innerHTML = reorderedWeekdays
-            .map((day, i) => `<div class="drp__weekday" role="columnheader" abbr="${escapeHtml(reorderedLong[i] ?? '')}" aria-label="${escapeHtml(reorderedLong[i] ?? '')}">${day}</div>`).join('');
+            .map((day, i) => `<div class="drp__weekday" role="columnheader" abbr="${escapeHtml(reorderedLong[i] ?? '')}" aria-label="${escapeHtml(reorderedLong[i] ?? '')}">${escapeHtml(day)}</div>`).join('');
     }
 
     // Render days
@@ -682,7 +682,7 @@ function renderRollingItems(opts: {
     for (const item of opts.items) {
         const selected = item.value === opts.currentValue ? 'drp__rolling-item--selected' : '';
         const disabled = !item.enabled ? 'drp__rolling-item--disabled' : '';
-        html += `<div class="drp__rolling-item ${selected} ${disabled}" ${opts.valueAttr}="${item.value}" ${opts.extraAttrs}><span class="drp__rolling-item-text">${item.label}</span></div>`;
+        html += `<div class="drp__rolling-item ${selected} ${disabled}" ${opts.valueAttr}="${item.value}" ${opts.extraAttrs}><span class="drp__rolling-item-text">${escapeHtml(String(item.label))}</span></div>`;
     }
     return html;
 }

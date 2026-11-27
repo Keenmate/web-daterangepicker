@@ -466,116 +466,54 @@ export function moveFocus(picker: any, offset: number) {
         return;
     }
 
+    // Crossing a month edge: the month change is async (beforeMonthChangeCallback / getMonthDataCallback
+    // on the exclusive runner) — the new position is set on its promise, after the render, never on a timer.
+    const savedMonthIndex = picker.activeMonthIndex;
+    const stepThenFocus = (direction: 1 | -1, pick: (newDays: NodeListOf<Element>) => number | null) => {
+        const step = direction > 0 ? nextMonth(picker, savedMonthIndex) : prevMonth(picker, savedMonthIndex);
+        void step.then(() => picker.focusDayInColumn(savedMonthIndex, pick));
+    };
+    const weekdayOf = (cell: Element | undefined): number | null => {
+        const dateAttr = (cell as HTMLElement | undefined)?.dataset.date;
+        if (!dateAttr) return null;
+        const [year, month, day] = dateAttr.split('-').map(Number);
+        return new Date(year, month - 1, day).getDay(); // month is 1-based in data-date
+    };
+
     // Check if we need to change months
     if (newIndex < 0) {
-        const savedMonthIndex = picker.activeMonthIndex;
-
         // For left arrow (offset -1), just go to last enabled day of previous month
         // For up arrow (offset -7), maintain weekday column
         if (offset === -1) {
             navigationLogger.debug(`moveFocus() Col${savedMonthIndex} - edge navigation LEFT: going to last enabled day of prev month`);
-            prevMonth(picker, picker.activeMonthIndex);
-            setTimeout(() => {
-                const newContainer = picker.calendar.querySelector(`.drp__month[data-month-index="${savedMonthIndex}"] .drp__days`);
-                if (!newContainer) return;
-                const newDays = newContainer.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-
-                // Find last enabled day
-                const result = findNextEnabledDayIndex(picker, newDays.length - 1, -1, newDays, savedMonthIndex);
-                if (result.index !== null) {
-                    picker.focusedDayIndex = result.index;
-                    picker.calendar.querySelectorAll('.drp__day--focused').forEach((d: Element) => d.classList.remove('drp__day--focused')); // the re-render restored the old index
-                    newDays[picker.focusedDayIndex]?.classList.add('drp__day--focused');
-                    revealDay(picker, newDays[picker.focusedDayIndex]);
-                }
-            }, 0);
+            stepThenFocus(-1, (newDays) => findNextEnabledDayIndex(picker, newDays.length - 1, -1, newDays, savedMonthIndex).index);
         } else {
             // Up arrow - maintain same weekday column
-            const currentDay = days[picker.focusedDayIndex] as HTMLElement;
-            const dateAttr = currentDay.dataset.date;
-            if (dateAttr) {
-                const [year, month, day] = dateAttr.split('-').map(Number);
-                const currentDate = new Date(year, month - 1, day); // month is 1-based in data-date, but Date constructor expects 0-based
-                const targetWeekday = currentDate.getDay();
-
-                navigationLogger.debug(`moveFocus() Col${savedMonthIndex} - edge navigation UP: current day ${day} is weekday ${targetWeekday}, going to prev month`);
-                prevMonth(picker, picker.activeMonthIndex);
-                setTimeout(() => {
-                    const newContainer = picker.calendar.querySelector(`.drp__month[data-month-index="${savedMonthIndex}"] .drp__days`);
-                    if (!newContainer) return;
-                    const newDays = newContainer.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-
-                    const lastDayElement = newDays[newDays.length - 1] as HTMLElement;
-                    const lastDateAttr = lastDayElement.dataset.date;
-                    if (lastDateAttr) {
-                        const [lastYear, lastMonth, lastDayNum] = lastDateAttr.split('-').map(Number);
-                        const lastDay = new Date(lastYear, lastMonth - 1, lastDayNum); // month is 1-based in data-date, but Date constructor expects 0-based
-                        const lastWeekday = lastDay.getDay();
-                        const offsetDays = (lastWeekday - targetWeekday + 7) % 7;
-                        picker.focusedDayIndex = newDays.length - 1 - offsetDays;
-
-                        navigationLogger.debug(`moveFocus() Col${savedMonthIndex} - last day weekday ${lastWeekday}, target ${targetWeekday}, focusing on day ${picker.focusedDayIndex+1}`);
-                        picker.calendar.querySelectorAll('.drp__day--focused').forEach((d: Element) => d.classList.remove('drp__day--focused')); // the re-render restored the old index
-                        newDays[picker.focusedDayIndex]?.classList.add('drp__day--focused');
-                        revealDay(picker, newDays[picker.focusedDayIndex]);
-                    }
-                }, 0);
+            const targetWeekday = weekdayOf(days[picker.focusedDayIndex]);
+            if (targetWeekday !== null) {
+                navigationLogger.debug(`moveFocus() Col${savedMonthIndex} - edge navigation UP: weekday ${targetWeekday}, going to prev month`);
+                stepThenFocus(-1, (newDays) => {
+                    const lastWeekday = weekdayOf(newDays[newDays.length - 1]);
+                    return lastWeekday === null ? null : newDays.length - 1 - ((lastWeekday - targetWeekday + 7) % 7);
+                });
             }
         }
         return;
     } else if (newIndex >= days.length) {
-        const savedMonthIndex = picker.activeMonthIndex;
-
         // For right arrow (offset +1), just go to first enabled day of next month
         // For down arrow (offset +7), maintain weekday column
         if (offset === 1) {
             navigationLogger.debug(`moveFocus() Col${savedMonthIndex} - edge navigation RIGHT: going to first enabled day of next month`);
-            nextMonth(picker, picker.activeMonthIndex);
-            setTimeout(() => {
-                const newContainer = picker.calendar.querySelector(`.drp__month[data-month-index="${savedMonthIndex}"] .drp__days`);
-                if (!newContainer) return;
-                const newDays = newContainer.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-
-                // Find first enabled day
-                const result = findNextEnabledDayIndex(picker, 0, 1, newDays, savedMonthIndex);
-                if (result.index !== null) {
-                    picker.focusedDayIndex = result.index;
-                    picker.calendar.querySelectorAll('.drp__day--focused').forEach((d: Element) => d.classList.remove('drp__day--focused')); // the re-render restored the old index
-                    newDays[picker.focusedDayIndex]?.classList.add('drp__day--focused');
-                    revealDay(picker, newDays[picker.focusedDayIndex]);
-                }
-            }, 0);
+            stepThenFocus(1, (newDays) => findNextEnabledDayIndex(picker, 0, 1, newDays, savedMonthIndex).index);
         } else {
             // Down arrow - maintain same weekday column
-            const currentDay = days[picker.focusedDayIndex] as HTMLElement;
-            const dateAttr = currentDay.dataset.date;
-            if (dateAttr) {
-                const [year, month, day] = dateAttr.split('-').map(Number);
-                const currentDate = new Date(year, month - 1, day); // month is 1-based in data-date, but Date constructor expects 0-based
-                const targetWeekday = currentDate.getDay();
-
-                navigationLogger.debug(`moveFocus() Col${savedMonthIndex} - edge navigation DOWN: current day ${day} is weekday ${targetWeekday}, going to next month`);
-                nextMonth(picker, picker.activeMonthIndex);
-                setTimeout(() => {
-                    const newContainer = picker.calendar.querySelector(`.drp__month[data-month-index="${savedMonthIndex}"] .drp__days`);
-                    if (!newContainer) return;
-                    const newDays = newContainer.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-
-                    const firstDayElement = newDays[0] as HTMLElement;
-                    const firstDateAttr = firstDayElement.dataset.date;
-                    if (firstDateAttr) {
-                        const [firstYear, firstMonth, firstDayNum] = firstDateAttr.split('-').map(Number);
-                        const firstDay = new Date(firstYear, firstMonth - 1, firstDayNum); // month is 1-based in data-date, but Date constructor expects 0-based
-                        const firstWeekday = firstDay.getDay();
-                        const offsetDays = (targetWeekday - firstWeekday + 7) % 7;
-                        picker.focusedDayIndex = offsetDays;
-
-                        navigationLogger.debug(`moveFocus() Col${savedMonthIndex} - first day weekday ${firstWeekday}, target ${targetWeekday}, focusing on day ${picker.focusedDayIndex+1}`);
-                        picker.calendar.querySelectorAll('.drp__day--focused').forEach((d: Element) => d.classList.remove('drp__day--focused')); // the re-render restored the old index
-                        newDays[picker.focusedDayIndex]?.classList.add('drp__day--focused');
-                        revealDay(picker, newDays[picker.focusedDayIndex]);
-                    }
-                }, 0);
+            const targetWeekday = weekdayOf(days[picker.focusedDayIndex]);
+            if (targetWeekday !== null) {
+                navigationLogger.debug(`moveFocus() Col${savedMonthIndex} - edge navigation DOWN: weekday ${targetWeekday}, going to next month`);
+                stepThenFocus(1, (newDays) => {
+                    const firstWeekday = weekdayOf(newDays[0]);
+                    return firstWeekday === null ? null : (targetWeekday - firstWeekday + 7) % 7;
+                });
             }
         }
         return;
@@ -586,39 +524,14 @@ export function moveFocus(picker: any, offset: number) {
     const result = findNextEnabledDayIndex(picker, newIndex, offset, days, picker.activeMonthIndex);
 
     if (result.monthChanged) {
-        if (!canEnterMonth(result.direction === 'next' ? 1 : -1)) {
+        const direction = result.direction === 'next' ? 1 : -1;
+        if (!canEnterMonth(direction)) {
             stay();
             return;
         }
-        // Need to navigate to next/prev month to find enabled day
-        const savedMonthIndex = picker.activeMonthIndex;
-        if (result.direction === 'next') {
-            nextMonth(picker, picker.activeMonthIndex);
-        } else {
-            prevMonth(picker, picker.activeMonthIndex);
-        }
-
-        setTimeout(() => {
-            const newContainer = picker.calendar.querySelector(`.drp__month[data-month-index="${savedMonthIndex}"] .drp__days`);
-            if (!newContainer) return;
-            const newDays = newContainer.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-
-            // Find first/last enabled day in new month
-            const searchResult = findNextEnabledDayIndex(
-                picker,
-                result.direction === 'next' ? 0 : newDays.length - 1,
-                offset,
-                newDays,
-                savedMonthIndex
-            );
-
-            if (searchResult.index !== null) {
-                picker.focusedDayIndex = searchResult.index;
-                picker.calendar.querySelectorAll('.drp__day--focused').forEach((d: Element) => d.classList.remove('drp__day--focused')); // the re-render restored the old index
-                newDays[picker.focusedDayIndex]?.classList.add('drp__day--focused');
-                revealDay(picker, newDays[picker.focusedDayIndex]);
-            }
-        }, 0);
+        // Need to navigate to next/prev month to find enabled day (first / last enabled day in the new month)
+        stepThenFocus(direction, (newDays) =>
+            findNextEnabledDayIndex(picker, direction > 0 ? 0 : newDays.length - 1, offset, newDays, savedMonthIndex).index);
         return;
     }
 

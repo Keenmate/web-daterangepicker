@@ -145,6 +145,26 @@ test('month-names attribute overrides month header (June → "Červen")', async 
     await expect(p.locator('.drp__month-year').first()).toContainText('Červen 2026');
 });
 
+test('month / weekday names are plain text: markup in a name is shown escaped, never parsed (weekday header + rolling month list)', async ({ page }) => {
+    const evil = '<img src=x onerror="window.__drpXss=1">';
+    await pickerById(page, 'monday').evaluate(async (el: any, name: string) => {
+        el.monthNames = Array.from({ length: 12 }, (_, i) => i === 5 ? name : `M${i + 1}`);
+        el.weekdayNames = Array.from({ length: 7 }, (_, i) => i === 1 ? name : `D${i}`);
+        await el.whenSettled();
+    }, evil);
+    const p = await open(page, 'monday');
+    const cal = calendarOf(p);
+    // week-start-day="1" → Monday ([1]) is the first column.
+    await expect(p.locator('.drp__weekdays > *').first()).toHaveText(evil);
+
+    await p.locator('.drp__month-year').first().click();
+    const june = p.locator('.drp__rolling-item[data-month="5"] .drp__rolling-item-text').first();
+    await expect(june).toHaveText(evil);
+
+    expect(await cal.locator('img').count()).toBe(0);
+    expect(await page.evaluate(() => (window as any).__drpXss)).toBeUndefined();
+});
+
 // =============================================================================
 // weekday-names attribute (pipe-delimited, Sunday-first, rotated by week-start-day)
 // =============================================================================

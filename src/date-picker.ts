@@ -2078,16 +2078,36 @@ class DateRangePickerEngine {
         const current = this._monthDates[idx];
         const year = current.getFullYear() + direction;
         if (!Navigation.hasEnabledDaysInMonth(this, year, current.getMonth())) return;
-        const dayIndex = this.focusedDayIndex;
-        void Navigation.selectYear(this, year, idx).then(() => {
-            const grid = this.calendar.querySelector(`.drp__days[data-month-index="${idx}"]`);
-            const days = grid?.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-            if (!days?.length) return;
-            this.focusedDayIndex = Math.min(dayIndex ?? 0, days.length - 1);
-            this.calendar.querySelectorAll('.drp__day--focused').forEach(d => d.classList.remove('drp__day--focused'));
-            days[this.focusedDayIndex].classList.add('drp__day--focused');
-            UI.revealDay(this, days[this.focusedDayIndex]);
-        });
+        const dayIndex = this.focusedDayIndex ?? 0;
+        void Navigation.selectYear(this, year, idx).then(() => this.focusDayInColumn(idx, () => dayIndex));
+    }
+
+    /** PageUp / PageDown, Ctrl+Left / Right: the previous / next month, same day index (clamped to a shorter month). */
+    private stepMonthKeepingDay(direction: -1 | 1) {
+        const idx = this.activeMonthIndex;
+        const dayIndex = this.focusedDayIndex ?? 0;
+        const step = direction < 0 ? this.prevMonth(idx) : this.nextMonth(idx);
+        void step.then(() => this.focusDayInColumn(idx, () => dayIndex));
+    }
+
+    /**
+     * Put the keyboard position on a day of month column `monthIndex` — call it AFTER the render
+     * that shows the target month (a month change is async: chain it on the `prevMonth()` /
+     * `nextMonth()` promise, never on a timer). `pick(days)` gets the column's own-month day
+     * cells and returns the index (clamped to the month) or `null` to leave the position alone.
+     * @internal (also used by the navigation module)
+     */
+    focusDayInColumn(monthIndex: number, pick: (days: NodeListOf<Element>) => number | null): void {
+        const days = this.calendar?.querySelector(`.drp__days[data-month-index="${monthIndex}"]`)
+            ?.querySelectorAll('.drp__day:not(.drp__day--other-month)');
+        if (!days?.length) return;
+        const index = pick(days);
+        if (index === null) return;
+        this.focusedDayIndex = Math.max(0, Math.min(index, days.length - 1));
+        // The re-render restored the old index: clear every marked cell, then mark the new one.
+        this.calendar.querySelectorAll('.drp__day--focused').forEach(d => d.classList.remove('drp__day--focused'));
+        days[this.focusedDayIndex].classList.add('drp__day--focused');
+        UI.revealDay(this, days[this.focusedDayIndex]);
     }
 
     /**
@@ -2164,20 +2184,7 @@ class DateRangePickerEngine {
                 if (e.ctrlKey || e.metaKey) {
                     // Ctrl+Left (Ctrl+Right in RTL): Previous month (same as PageUp - maintain day position)
                     navigationLogger.debug('Ctrl+Left: Navigate to previous month');
-                    const currentDayIndex = this.focusedDayIndex;
-                    this.prevMonth(this.activeMonthIndex);
-                    setTimeout(() => {
-                        const daysContainer = this.calendar.querySelector(`.drp__days[data-month-index="${this.activeMonthIndex}"]`);
-                        const newDays = daysContainer?.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-                        if (newDays) {
-                            // Try to maintain same day index, or use last day if month is shorter
-                            this.focusedDayIndex = Math.min(currentDayIndex !== null ? currentDayIndex : 0, newDays.length - 1);
-                            this.calendar.querySelectorAll('.drp__day--focused').forEach(d => d.classList.remove('drp__day--focused'));
-                            this.calendar.querySelectorAll('.drp__day--focused').forEach((d: Element) => d.classList.remove('drp__day--focused')); // the re-render restored the old index
-                            newDays[this.focusedDayIndex]?.classList.add('drp__day--focused');
-                            UI.revealDay(this, newDays[this.focusedDayIndex]);
-                        }
-                    }, 0);
+                    this.stepMonthKeepingDay(-1);
                 } else {
                     this.moveFocus(-1);
                 }
@@ -2187,20 +2194,7 @@ class DateRangePickerEngine {
                 if (e.ctrlKey || e.metaKey) {
                     // Ctrl+Right (Ctrl+Left in RTL): Next month (same as PageDown - maintain day position)
                     navigationLogger.debug('Ctrl+Right: Navigate to next month');
-                    const currentDayIndex = this.focusedDayIndex;
-                    this.nextMonth(this.activeMonthIndex);
-                    setTimeout(() => {
-                        const daysContainer = this.calendar.querySelector(`.drp__days[data-month-index="${this.activeMonthIndex}"]`);
-                        const newDays = daysContainer?.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-                        if (newDays) {
-                            // Try to maintain same day index, or use last day if month is shorter
-                            this.focusedDayIndex = Math.min(currentDayIndex !== null ? currentDayIndex : 0, newDays.length - 1);
-                            this.calendar.querySelectorAll('.drp__day--focused').forEach(d => d.classList.remove('drp__day--focused'));
-                            this.calendar.querySelectorAll('.drp__day--focused').forEach((d: Element) => d.classList.remove('drp__day--focused')); // the re-render restored the old index
-                            newDays[this.focusedDayIndex]?.classList.add('drp__day--focused');
-                            UI.revealDay(this, newDays[this.focusedDayIndex]);
-                        }
-                    }, 0);
+                    this.stepMonthKeepingDay(1);
                 } else {
                     this.moveFocus(1);
                 }
@@ -2255,21 +2249,12 @@ class DateRangePickerEngine {
                 // Jump to today in the active month column
                 this._monthDates[this.activeMonthIndex] = new Date();
                 Navigation.checkAndResolveCollisions(this, this.activeMonthIndex);
-                this.renderCalendar();
+                this.renderCalendar(); // synchronous: the new month is in the DOM now
                 // Focus on today's day in the active month
-                setTimeout(() => {
-                    const daysContainer = this.calendar.querySelector(`.drp__days[data-month-index="${this.activeMonthIndex}"]`);
-                    const days = daysContainer?.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-                    if (days) {
-                        const todayIndex = Array.from(days).findIndex(day => day.classList.contains('drp__day--today'));
-                        if (todayIndex !== -1) {
-                            this.focusedDayIndex = todayIndex;
-                            this.calendar.querySelectorAll('.drp__day--focused').forEach(d => d.classList.remove('drp__day--focused'));
-                            days[todayIndex].classList.add('drp__day--focused');
-                            UI.revealDay(this, days[todayIndex]);
-                        }
-                    }
-                }, 0);
+                this.focusDayInColumn(this.activeMonthIndex, (days) => {
+                    const todayIndex = Array.from(days).findIndex(day => day.classList.contains('drp__day--today'));
+                    return todayIndex !== -1 ? todayIndex : null;
+                });
                 e.preventDefault();
             }
             else if ((e.key === 'PageUp' || e.key === 'PageDown') && e.shiftKey) {
@@ -2278,38 +2263,12 @@ class DateRangePickerEngine {
             }
             else if (e.key === 'PageUp') {
                 // Go to previous month in active column, same day position
-                const currentDayIndex = this.focusedDayIndex;
-                this.prevMonth(this.activeMonthIndex);
-                setTimeout(() => {
-                    const daysContainer = this.calendar.querySelector(`.drp__days[data-month-index="${this.activeMonthIndex}"]`);
-                    const newDays = daysContainer?.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-                    if (newDays) {
-                        // Try to maintain same day index, or use last day if month is shorter
-                        this.focusedDayIndex = Math.min(currentDayIndex !== null ? currentDayIndex : 0, newDays.length - 1);
-                        this.calendar.querySelectorAll('.drp__day--focused').forEach(d => d.classList.remove('drp__day--focused'));
-                        this.calendar.querySelectorAll('.drp__day--focused').forEach((d: Element) => d.classList.remove('drp__day--focused')); // the re-render restored the old index
-                        newDays[this.focusedDayIndex]?.classList.add('drp__day--focused');
-                        UI.revealDay(this, newDays[this.focusedDayIndex]);
-                    }
-                }, 0);
+                this.stepMonthKeepingDay(-1);
                 e.preventDefault();
             }
             else if (e.key === 'PageDown') {
                 // Go to next month in active column, same day position
-                const currentDayIndex = this.focusedDayIndex;
-                this.nextMonth(this.activeMonthIndex);
-                setTimeout(() => {
-                    const daysContainer = this.calendar.querySelector(`.drp__days[data-month-index="${this.activeMonthIndex}"]`);
-                    const newDays = daysContainer?.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-                    if (newDays) {
-                        // Try to maintain same day index, or use last day if month is shorter
-                        this.focusedDayIndex = Math.min(currentDayIndex !== null ? currentDayIndex : 0, newDays.length - 1);
-                        this.calendar.querySelectorAll('.drp__day--focused').forEach(d => d.classList.remove('drp__day--focused'));
-                        this.calendar.querySelectorAll('.drp__day--focused').forEach((d: Element) => d.classList.remove('drp__day--focused')); // the re-render restored the old index
-                        newDays[this.focusedDayIndex]?.classList.add('drp__day--focused');
-                        UI.revealDay(this, newDays[this.focusedDayIndex]);
-                    }
-                }, 0);
+                this.stepMonthKeepingDay(1);
                 e.preventDefault();
             }
             else if (e.key === 'Home') {
@@ -2346,17 +2305,8 @@ class DateRangePickerEngine {
                     if (newDate.getFullYear() !== currentDate.getFullYear() || newDate.getMonth() !== currentDate.getMonth() || this.focusedDayIndex !== 0) {
                         navigationLogger.debug('Going to', targetMonth + 1, '/', targetYear);
                         this._monthDates[this.activeMonthIndex] = newDate;
-                        this.renderCalendar();
-                        setTimeout(() => {
-                            const daysContainer = this.calendar.querySelector(`.drp__days[data-month-index="${this.activeMonthIndex}"]`);
-                            const days = daysContainer?.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-                            if (days) {
-                                this.focusedDayIndex = 0;
-                                this.calendar.querySelectorAll('.drp__day--focused').forEach(d => d.classList.remove('drp__day--focused'));
-                                days[0]?.classList.add('drp__day--focused');
-                                UI.revealDay(this, days[0]);
-                            }
-                        }, 0);
+                        this.renderCalendar(); // synchronous: the new month is in the DOM now
+                        this.focusDayInColumn(this.activeMonthIndex, () => 0);
                     }
                 } else {
                     navigationLogger.debug('Home: Navigate to first day (cycles to previous month if already there)');
@@ -2367,17 +2317,8 @@ class DateRangePickerEngine {
                     if (isFirstDay) {
                         // Already on first day - go to previous month, first day
                         navigationLogger.debug('Already on first day, going to previous month');
-                        this.prevMonth(this.activeMonthIndex);
-                        setTimeout(() => {
-                            const daysContainer = this.calendar.querySelector(`.drp__days[data-month-index="${this.activeMonthIndex}"]`);
-                            const days = daysContainer?.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-                            if (days) {
-                                this.focusedDayIndex = 0;
-                                this.calendar.querySelectorAll('.drp__day--focused').forEach(d => d.classList.remove('drp__day--focused'));
-                                days[0]?.classList.add('drp__day--focused');
-                                UI.revealDay(this, days[0]);
-                            }
-                        }, 0);
+                        const idx = this.activeMonthIndex;
+                        void this.prevMonth(idx).then(() => this.focusDayInColumn(idx, () => 0));
                     } else {
                         // Go to first day of current month
                         this.focusedDayIndex = 0;
@@ -2431,18 +2372,8 @@ class DateRangePickerEngine {
                     if (newDate.getFullYear() !== currentDate.getFullYear() || newDate.getMonth() !== currentDate.getMonth() || !isLastDay) {
                         navigationLogger.debug('Going to', targetMonth + 1, '/', targetYear);
                         this._monthDates[this.activeMonthIndex] = newDate;
-                        this.renderCalendar();
-                        setTimeout(() => {
-                            const newContainer = this.calendar.querySelector(`.drp__days[data-month-index="${this.activeMonthIndex}"]`);
-                            const newDays = newContainer?.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-                            if (newDays) {
-                                this.focusedDayIndex = newDays.length - 1;
-                                this.calendar.querySelectorAll('.drp__day--focused').forEach(d => d.classList.remove('drp__day--focused'));
-                                this.calendar.querySelectorAll('.drp__day--focused').forEach((d: Element) => d.classList.remove('drp__day--focused')); // the re-render restored the old index
-                                newDays[this.focusedDayIndex]?.classList.add('drp__day--focused');
-                                UI.revealDay(this, newDays[this.focusedDayIndex]);
-                            }
-                        }, 0);
+                        this.renderCalendar(); // synchronous: the new month is in the DOM now
+                        this.focusDayInColumn(this.activeMonthIndex, (days) => days.length - 1);
                     }
                 } else {
                     navigationLogger.debug('End: Navigate to last day (cycles to next month if already there)');
@@ -2457,17 +2388,8 @@ class DateRangePickerEngine {
                     if (isLastDay) {
                         // Already on last day - go to next month, last day
                         navigationLogger.debug('Already on last day, going to next month');
-                        this.nextMonth(this.activeMonthIndex);
-                        setTimeout(() => {
-                            const daysContainer = this.calendar.querySelector(`.drp__days[data-month-index="${this.activeMonthIndex}"]`);
-                            const days = daysContainer?.querySelectorAll('.drp__day:not(.drp__day--other-month)');
-                            if (days) {
-                                this.focusedDayIndex = days.length - 1;
-                                this.calendar.querySelectorAll('.drp__day--focused').forEach(d => d.classList.remove('drp__day--focused'));
-                                days[this.focusedDayIndex]?.classList.add('drp__day--focused');
-                                UI.revealDay(this, days[this.focusedDayIndex]);
-                            }
-                        }, 0);
+                        const idx = this.activeMonthIndex;
+                        void this.nextMonth(idx).then(() => this.focusDayInColumn(idx, (newDays) => newDays.length - 1));
                     } else {
                         // Go to last day of current month
                         this.focusedDayIndex = days.length - 1;

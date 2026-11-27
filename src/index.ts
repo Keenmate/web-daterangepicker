@@ -101,7 +101,7 @@ declare const __HOMEPAGE__: string;
 //
 //   window.components['web-daterangepicker'].getInstances()
 //   window.components['web-daterangepicker'].logging.enableLogging()
-registerComponent('web-daterangepicker', WebDaterangepickerElement as unknown as CustomElementConstructor, {
+registerComponent('web-daterangepicker', WebDaterangepickerElement, {
     config: {
         name: typeof __PACKAGE_NAME__ !== 'undefined' ? __PACKAGE_NAME__ : '@keenmate/web-daterangepicker',
         version: typeof __VERSION__ !== 'undefined' ? __VERSION__ : '0.0.0',
