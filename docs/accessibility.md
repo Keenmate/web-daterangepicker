@@ -139,10 +139,12 @@ for styling (the native `:required` does not match a custom element).
 
 - Day cells have no `aria-label` — a screen reader reads the day number
   (with the grid / column context) rather than a full date.
-- The calendar container has no `role="dialog"` for the floating
-  popover.
-- There's no `aria-live` region announcing month changes, selection
-  changes, or validation messages from `beforeSelectCallback`.
+- The floating calendar popover has no `role="dialog"` (the modal and the
+  phone sheet are core modal sessions: `role="dialog"` + `aria-modal="true"`).
+- Month changes and selection changes are not announced. Messages
+  (`showMessage()`, also one a `beforeSelectCallback` shows through
+  `ctx.controller`) are — through core's page-wide live region
+  (`announce()`; assertive for the `danger` variant, polite otherwise).
 - Action buttons (Today / Clear / Apply / Now) have only their visible
   text; no `aria-label` or `aria-describedby` for context.
 
@@ -150,7 +152,7 @@ for styling (the native `:required` does not match a custom element).
 audit the component against your own standard and add the roles /
 labels your platform needs via `getCustomStylesCallback` / `custom-styles` (for CSS) or a
 fork. We track this as a known limitation; full WAI-ARIA conformance
-is on the roadmap but isn't claimed for the 1.x line.
+is on the roadmap but isn't claimed for the 2.x line.
 
 ## Screen-reader behavior
 
@@ -165,16 +167,18 @@ summary block (`show-summary="true"`) is announced when the
 selection commits, which carries the days/nights count.
 
 **VoiceOver (macOS / iOS):** behavior matches the above on macOS.
-On iOS, the popover may be missed entirely by the rotor because there's
-no `role="dialog"` — users may need to scrub through the page sequence
+On iOS, a phone opens the sheet (a `role="dialog"` modal); a floating
+popover (`presentation="floating"`) has no `role="dialog"` and may be
+missed by the rotor — users may need to scrub through the page sequence
 to find calendar content.
 
-**Practical recommendation:** until ARIA labels land, the most reliable
-a11y story is to keep the date input itself labeled correctly (via
-`<label for="…">` in your host markup) and rely on the summary block
-text for committed-range feedback. The visual focus ring on day cells
-is high-contrast and follows arrow-key navigation, so keyboard-only
-users without screen readers have a fully usable experience.
+**Practical recommendation:** until day cells carry a full-date label,
+the most reliable a11y story is to keep the date input itself labeled
+correctly (via `<label for="…">` in your host markup) and rely on the
+summary block text for committed-range feedback. The day cell focus
+outline follows arrow-key navigation; its colour is the theme accent
+(`--drp-day-focused-outline`), so check its contrast against your
+calendar background — especially in dark mode with a dark primary colour.
 
 ## Color contrast
 

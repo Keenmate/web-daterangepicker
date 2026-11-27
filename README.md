@@ -273,14 +273,14 @@ over rendering but requires sanitizing untrusted data:
 | `getDateMetadataCallback` (`badgeText`, `dayTooltip`) | Badges / tooltips (innerHTML) | HTML injection |
 | `renderSummaryCallback` | Summary display (innerHTML) | HTML injection |
 | `labels` content keys: `labels.preview`, `labels.days`, `labels.nights`, `labels.time`, `labels.hours`, `labels.minutes`, `labels.seconds`, `labels.am` / `labels.pm` | Summary and time-picker headers / buttons (innerHTML) | HTML injection — developer-supplied strings; `{ctx.*}` values are escaped |
-| `getMonthHeaderCallback` | Month headers (innerHTML) | HTML injection |
-| `getUnifiedHeaderCallback` | Unified header (innerHTML) | HTML injection |
 | `getCustomStylesCallback` / `custom-styles`, page-wide `window.components['web-daterangepicker'].customStyles` / `.getCustomStylesCallback` | Style tag (textContent) | CSS injection |
 
 **Safe callbacks** (output is escaped or used as data):
 
 - `beforeSelectCallback`, `beforeMonthChangeCallback`, `beforeScrollCallback` (return values, not markup)
 - `actionButtons[].text` / `getTextCallback` (set as plain text)
+- `getMonthHeaderCallback`, `getUnifiedHeaderCallback` and the `monthHeaders` of `getMonthDataCallback` (header text, set as plain text)
+- `month-names` / `monthNames`, `weekday-names` / `weekdayNames` (month header, rolling month list and weekday column headers — escaped)
 - `labels` text keys: `buttons.today` / `buttons.clear` / `buttons.apply` / `buttons.now` (button text), `ariaLabels.clear` / `ariaLabels.close` (aria-label), `headers.fullscreen`, `labels.selectionCount` (input value), `errors.valueFormat`, `errors.required`, `ariaLabels.loading` — and `am` / `pm` where they appear in the input value
 - `onChange`, `onOpen`, `onClose`, `onAction`, `onMonthChange`, `onReady` (event handlers)
 - `getDateMetadataCallback` (`isDisabled`, `dayClass`, `badgeClass` — CSS class names only)

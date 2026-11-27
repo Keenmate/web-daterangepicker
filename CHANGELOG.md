@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Fixed — escaping, keyboard month change (2026-11-27)
+- **`month-names` / `weekday-names` are plain text**: the rolling month list and the weekday column headers put the
+  names into `innerHTML` unescaped (markup in a name was parsed); they are escaped now (core `escapeHtml`), like the
+  month header, which already set them as text. e2e: `locale.spec.ts` (`<img onerror>` name).
+- **A keyboard month change focuses the day of the NEW month** (BG7): PageUp / PageDown, Ctrl+Left / Right, Home /
+  End cycling and an arrow across the month edge refocused on a `setTimeout(0)`, which fired before the new month
+  rendered when a `beforeMonthChangeCallback` / `getMonthDataCallback` was async — the real focus was lost and the
+  Up / Down weekday came from the old month. The new position is now set on the month change's promise, after the
+  render (one shared `focusDayInColumn()`). e2e: `callbacks.spec.ts`.
+
+### Changed — a keyboard-shown tooltip takes the first Escape (core 1.0.0-rc27) (2026-11-27)
+- A tooltip shown by keyboard focus (a focused day's day / badge tooltip, a focused action button's tooltip) now
+  takes the first Escape; the calendar closes on the next one. A hover-shown tooltip doesn't take Escape.
+
+### Docs (2026-11-27)
+- README XSS notice: `getMonthHeaderCallback` / `getUnifiedHeaderCallback` (and `getMonthDataCallback`'s
+  `monthHeaders`) set plain text — moved to the safe list, with `month-names` / `weekday-names`.
+- `docs/accessibility.md`: messages are announced (core `announce()`), the modal / sheet are `role="dialog"`, the
+  2.x line, and no "high-contrast" claim for the day focus outline (it is the theme accent).
+
+### Internal (2026-11-27)
+- `registerComponent()` takes the element class without the `as unknown as CustomElementConstructor` cast.
+
 ### Changed — base-css-variables 2.2.0 (2026-11-27)
 - `@keenmate/base-css-variables` → `^2.2.0`: without pure-admin the picker now renders at its intended size (the
   contract's `--base-rem` is 10px, was 1rem); the `--base-rem` contract allowance is removed from `contract-check.json`.
