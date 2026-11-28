@@ -251,7 +251,9 @@ radius, height, inline padding, hover border, the `:focus-within` focus ring, th
 borderless `<input>` (`.drp__input`, `flex: 1 1 auto; min-width: 0`), the ✕ (`.drp__input-clear`) and the calendar
 icon (`.drp__input-calendar`), spaced by `--drp-input-gap` (default 0.6rem). The `--drp-input-*` tokens style the
 wrapper; `input-size` sets `.drp__input-wrapper--<size>` (height, font, `-padding-h`, `-icon-size`) — the input
-keeps `-padding-v`. A value too long for the field ends in an ellipsis (`text-overflow: ellipsis` on the input;
+keeps `-padding-v`. The ✕ scales with the tier: its glyph = the tier `-icon-size` (same as the calendar), its
+button = that + `0.4em`; `--drp-input-clear-icon-size` / `--drp-input-clear-size` are unset by default and override
+both when set. A value too long for the field ends in an ellipsis (`text-overflow: ellipsis` on the input;
 focused = the normal scrolling text); hovering such a field shows the full value in the tooltip
 (`.drp__tooltip.drp__value-tooltip`, devices with hover only). Injected CSS (`getCustomStylesCallback`) targets the wrapper for the box, the input for the text.
 

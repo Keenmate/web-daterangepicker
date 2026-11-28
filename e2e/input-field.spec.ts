@@ -114,6 +114,40 @@ test('xs and xl: the size tier is on the wrapper, the icons stay inside the box'
     }
 });
 
+test('the ✕ scales with the size tier: its glyph = the calendar glyph, its box = glyph + a small rim, both centered', async ({ page }) => {
+    const p = pickerById(page, 'field');
+    const sizes = ['xs', 'sm', 'md', 'lg', 'xl'];
+    const boxes: number[] = [];
+    for (const size of sizes) {
+        await p.evaluate(async (el: any, s) => { el.setAttribute('input-size', s); await el.whenSettled(); }, size);
+        if (size !== 'md') await expect(p.locator('.drp__input-wrapper')).toHaveClass(new RegExp(`drp__input-wrapper--${size}`)); // md = the base rule
+        const m = await p.locator('.drp__input-wrapper').evaluate((w: Element) => {
+            const r = (s: string) => w.querySelector(s)!.getBoundingClientRect();
+            const clear = r('.drp__input-clear'), clearGlyph = r('.drp__input-clear .drp__icon-slot > *'), calGlyph = r('.drp__input-calendar .drp__icon-slot > *');
+            const mid = (b: DOMRect) => b.top + b.height / 2;
+            return { clearW: clear.width, clearGlyphW: clearGlyph.width, calGlyphW: calGlyph.width,
+                clearMid: mid(clear), clearGlyphMid: mid(clearGlyph), calGlyphMid: mid(calGlyph), wrapperMid: mid(w.getBoundingClientRect()) };
+        });
+        expect(m.clearGlyphW, size).toBeCloseTo(m.calGlyphW, 1);
+        expect(m.clearW, size).toBeGreaterThan(m.clearGlyphW + 3);
+        expect(m.clearW, size).toBeLessThan(m.clearGlyphW + 8);
+        for (const y of [m.clearMid, m.clearGlyphMid, m.calGlyphMid]) expect(Math.abs(y - m.wrapperMid), size).toBeLessThanOrEqual(1);
+        boxes.push(m.clearW);
+    }
+    expect(boxes[0]).toBeLessThan(24);
+    for (let i = 1; i < boxes.length; i++) expect(boxes[i]).toBeGreaterThan(boxes[i - 1]);
+});
+
+test('--drp-input-clear-size / --drp-input-clear-icon-size still override the tier defaults', async ({ page }) => {
+    const p = pickerById(page, 'xs');
+    await p.evaluate((el: HTMLElement) => { el.style.setProperty('--drp-input-clear-size', '30px'); el.style.setProperty('--drp-input-clear-icon-size', '20px'); });
+    const m = await p.locator('.drp__input-clear').evaluate((b: Element) => ({
+        box: b.getBoundingClientRect().width, glyph: b.querySelector('.drp__icon-slot > *')!.getBoundingClientRect().width,
+    }));
+    expect(m.box).toBeCloseTo(30, 0);
+    expect(m.glyph).toBeCloseTo(20, 0);
+});
+
 // --- a value too long for the field: ellipsis + full-value tooltip -------------------------------
 
 const hoverInput = async (p: Locator) => {

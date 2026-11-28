@@ -1088,12 +1088,12 @@ Five size variants for the input element, customizable via CSS variables:
 | `--drp-input-size-xs-padding-v` | `0.25rem` | Extra small vertical padding |
 | `--drp-input-size-xs-padding-h` | `0.25rem` | Extra small horizontal padding |
 | `--drp-input-size-xs-height` | `1.5rem` | Extra small height |
-| `--drp-input-size-xs-icon-size` | `0.75em` | Extra small icon size |
+| `--drp-input-size-xs-icon-size` | `0.95em` | Extra small icon size |
 | `--drp-input-size-sm-font` | `0.875rem` | Small font size |
 | `--drp-input-size-sm-padding-v` | `0.25rem` | Small vertical padding |
 | `--drp-input-size-sm-padding-h` | `0.5rem` | Small horizontal padding |
 | `--drp-input-size-sm-height` | `2rem` | Small height |
-| `--drp-input-size-sm-icon-size` | `0.875em` | Small icon size |
+| `--drp-input-size-sm-icon-size` | `1em` | Small icon size |
 | `--drp-input-size-md-font` | `1rem` | Medium font size (default) |
 | `--drp-input-size-md-padding-v` | `0.5rem` | Medium vertical padding |
 | `--drp-input-size-md-padding-h` | `0.75rem` | Medium horizontal padding |
@@ -1103,12 +1103,12 @@ Five size variants for the input element, customizable via CSS variables:
 | `--drp-input-size-lg-padding-v` | `1rem` | Large vertical padding |
 | `--drp-input-size-lg-padding-h` | `1rem` | Large horizontal padding |
 | `--drp-input-size-lg-height` | `3rem` | Large height |
-| `--drp-input-size-lg-icon-size` | `1.125em` | Large icon size |
+| `--drp-input-size-lg-icon-size` | `1.0625em` | Large icon size |
 | `--drp-input-size-xl-font` | `1.25rem` | Extra large font size |
 | `--drp-input-size-xl-padding-v` | `1rem` | Extra large vertical padding |
 | `--drp-input-size-xl-padding-h` | `1.5rem` | Extra large horizontal padding |
 | `--drp-input-size-xl-height` | `3.5rem` | Extra large height |
-| `--drp-input-size-xl-icon-size` | `1.25em` | Extra large icon size |
+| `--drp-input-size-xl-icon-size` | `1.125em` | Extra large icon size |
 
 ### Other
 
@@ -2009,9 +2009,10 @@ and the calendar icon are its flex children, in this order:
   `--drp-input-border-hover`, `--drp-input-border-focus`, `--drp-input-focus-shadow-size`,
   `--drp-input-focus-shadow-color`, `--drp-input-bg-disabled`, `--drp-input-placeholder-color` - The field box and text
 - `--drp-input-size-<size>-height` / `-font` / `-padding-h` / `-padding-v` / `-icon-size` - Per `input-size` tier
-  (`-padding-h` = the wrapper's inline padding, `-padding-v` = the input's vertical padding, `-icon-size` = the calendar icon)
+  (`-padding-h` = the wrapper's inline padding, `-padding-v` = the input's vertical padding, `-icon-size` = the calendar icon and the ✕ glyph)
 - `--drp-input-gap` - Gap between the input, the ✕ and the calendar icon (default 0.6rem)
-- `--drp-input-clear-size`, `--drp-input-clear-icon-size`, `--drp-input-clear-color`, `--drp-input-clear-bg-hover` - The ✕
+- `--drp-input-clear-size`, `--drp-input-clear-icon-size` - The ✕ button / glyph size; unset = the tier icon size (+ `0.4em` for the button)
+- `--drp-input-clear-color`, `--drp-input-clear-bg-hover` - The ✕
 - `--drp-icon-calendar` - The calendar glyph (mask image); `icons: { calendar: … }` replaces it by name
 - `--drp-input-icon-opacity` - Opacity of the calendar icon
 

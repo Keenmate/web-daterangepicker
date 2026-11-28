@@ -298,9 +298,10 @@
 
   /* Inline clear (✕) button — a flex item after the input, before the calendar
      icon, while the field holds a value; clears the selection + value. Mirrors
-     web-multiselect's search clear affordance. */
-  --drp-input-clear-size: calc(2.4 * var(--drp-rem));
-  --drp-input-clear-icon-size: calc(1.4 * var(--drp-rem));
+     web-multiselect's search clear affordance. It scales with the input-size tier:
+     --drp-input-clear-icon-size (unset) = the tier icon size, same as the calendar;
+     --drp-input-clear-size (unset) = that + 0.4em hover rim (controls.css). Set
+     either to override. */
   --drp-input-clear-color: var(--base-input-icon-color, var(--drp-text-secondary));
   --drp-input-clear-bg-hover: var(--base-input-icon-bg-hover, var(--drp-primary-bg));
   /* ==========================================================================
@@ -351,13 +352,13 @@
   --drp-input-size-xs-padding-v: var(--drp-spacing-xs);
   --drp-input-size-xs-padding-h: calc(0.8 * var(--drp-rem));  /* 8px */
   --drp-input-size-xs-height: calc(var(--base-input-size-xs-height, 3.1) * var(--drp-rem));  /* 31px */
-  --drp-input-size-xs-icon-size: 0.75em;
+  --drp-input-size-xs-icon-size: 0.95em;
 
   --drp-input-size-sm-font: calc(1.3 * var(--drp-rem));       /* 13px */
   --drp-input-size-sm-padding-v: calc(0.5 * var(--drp-rem));  /* 5px */
   --drp-input-size-sm-padding-h: var(--drp-spacing-sm);
   --drp-input-size-sm-height: calc(var(--base-input-size-sm-height, 3.3) * var(--drp-rem));  /* 33px */
-  --drp-input-size-sm-icon-size: 0.875em;
+  --drp-input-size-sm-icon-size: 1em;
 
   --drp-input-size-md-font: calc(1.4 * var(--drp-rem));       /* 14px */
   --drp-input-size-md-padding-v: var(--drp-spacing-sm);
@@ -369,13 +370,13 @@
   --drp-input-size-lg-padding-v: calc(1.0 * var(--drp-rem));  /* 10px */
   --drp-input-size-lg-padding-h: calc(1.4 * var(--drp-rem));  /* 14px */
   --drp-input-size-lg-height: calc(var(--base-input-size-lg-height, 3.8) * var(--drp-rem));  /* 38px */
-  --drp-input-size-lg-icon-size: 1.125em;
+  --drp-input-size-lg-icon-size: 1.0625em;
 
   --drp-input-size-xl-font: calc(1.8 * var(--drp-rem));       /* 18px */
   --drp-input-size-xl-padding-v: calc(1.2 * var(--drp-rem));  /* 12px */
   --drp-input-size-xl-padding-h: calc(1.6 * var(--drp-rem));  /* 16px */
   --drp-input-size-xl-height: calc(var(--base-input-size-xl-height, 4.1) * var(--drp-rem));  /* 41px */
-  --drp-input-size-xl-icon-size: 1.25em;
+  --drp-input-size-xl-icon-size: 1.125em;
 
   /* ==========================================================================
      HEADER & NAVIGATION SEMANTIC VARIABLES

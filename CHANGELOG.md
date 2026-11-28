@@ -15,6 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or on a device without hover (phone sheet: ellipsis only); disabled / readonly fields keep it. Clipping is
   measured at every show, so value changes and resizes need no observer.
 
+### Changed — the input's ✕ scales with `input-size` (2026-11-28)
+- The ✕ follows the size tier like the calendar icon: its glyph defaults to the tier icon size
+  (`--drp-input-size-<size>-icon-size`, same as the calendar) and its button to that + `0.4em` (a hover rim),
+  instead of a fixed 14px glyph in a 24px box at every tier (at xs the ✕ outgrew the calendar and left ~11px
+  gaps). `--drp-input-clear-icon-size` / `--drp-input-clear-size` are now unset knobs: set either to override.
+- Tier icon sizes: xs `0.75em` → `0.95em`, sm `0.875em` → `1em`, md `1em`, lg `1.125em` → `1.0625em`,
+  xl `1.25em` → `1.125em` (≈ the text size at every tier; xs/sm were tiny, lg/xl ✕ looked heavy).
+
 ### Changed — the field is a flex row (web-multiselect's layout) (2026-11-28)
 - **BREAKING (CSS):** the field box moved from `.drp__input` to `.drp__input-wrapper`. The wrapper now draws the
   border, background, radius, height, inline padding, hover border, the `:focus-within` focus ring and the disabled

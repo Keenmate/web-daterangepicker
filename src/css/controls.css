@@ -23,6 +23,11 @@
   --_drp-input-padding-h: var(--drp-input-size-md-padding-h);
   --_drp-input-height: var(--drp-input-size-md-height);
   --_drp-input-icon-size: var(--drp-input-size-md-icon-size);
+  /* The ✕ follows the tier: glyph = the calendar's icon size, button = glyph + a small
+     hover rim (em of the field font, resolved on the ✕ which inherits it). The public
+     --drp-input-clear-icon-size / --drp-input-clear-size are unset knobs that override. */
+  --_drp-input-clear-icon-size: var(--drp-input-clear-icon-size, var(--_drp-input-icon-size));
+  --_drp-input-clear-size: var(--drp-input-clear-size, calc(var(--_drp-input-clear-icon-size) + 0.4em));
 
   box-sizing: border-box;
   position: relative;
@@ -141,9 +146,11 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: var(--drp-input-clear-size);
-  height: var(--drp-input-clear-size);
+  width: var(--_drp-input-clear-size);
+  height: var(--_drp-input-clear-size);
   padding: 0;
+  /* The field font, so the em-based tier sizes resolve like the calendar's. */
+  font-size: inherit;
   border: none;
   border-radius: var(--drp-border-radius);
   background: transparent;
@@ -162,7 +169,8 @@
 
 /* The ✕ = the picker's `clearSelection` icon (core renderIcon, `icons` map). */
 .drp__input-clear > .drp__icon-slot {
-  --_drp-icon-size: var(--drp-input-clear-icon-size);
+  --_drp-icon-size: 1em;
+  font-size: var(--_drp-input-clear-icon-size);
 }
 
 .drp__glyph--clearSelection {
