@@ -50,7 +50,7 @@ properties use camelCase (`selectionMode`).
 | `defer` | `boolean` | `false` | Hold the first build until `el.release()` / removing the attribute (core; property `shouldDefer`) |
 | `locale` | `string` | unset | BCP-47 locale for the shown date format (unset `date-format-mask`), `Intl` month / weekday names, the `auto` week start and `{ctx.count}` numbers. Unset (`el.locale` reads `null`; `auto` = unset) = the page-wide `window.components.locale`, else the browser language |
 | `labels` | JSON | English | UI strings, partial — see [Labels](#labels-i18n) |
-| `icons` | JSON | — | Icon overrides by name (`prevMonth`, `nextMonth`, `clearSelection`, `closeMessage`) — see [Icons](#icons) |
+| `icons` | JSON | — | Icon overrides by name (`prevMonth`, `nextMonth`, `clearSelection`, `calendar`, `closeMessage`) — see [Icons](#icons) |
 | `week-start-day` | `'auto' \| 0–6` | `'auto'` | First day of week (0 = Sunday, 1 = Monday, …; `'auto'` detects from locale) |
 | `min-date` | `string` | — | Minimum selectable date (`YYYY-MM-DD`) |
 | `rolling-year-range` | `string` | shown year ±1 | Years offered by the rolling year selector: `2024`, `2022-2026`, relative `-5:+5` (signed sides count from today's year) or mixed `2020:+2`. A malformed value warns and keeps the previous one |
@@ -879,6 +879,7 @@ render through core `renderIcon`. Replace a named icon like a label, by name:
 | `prevMonth` | the "previous month" arrow (per-month and unified header) | chevron masked from `--drp-icon-chevron`, rotated (`--drp-nav-icon-rotate-prev`) |
 | `nextMonth` | the "next month" arrow | the same chevron (`--drp-nav-icon-rotate-next`) |
 | `clearSelection` | the ✕ inside the input (clears the selection) | masked from `--drp-icon-clear` |
+| `calendar` | the calendar icon at the input's inline end, after the ✕ (decorative — a click goes to the input) | masked from `--drp-icon-calendar`, sized by `--drp-input-size-<size>-icon-size`, `--drp-input-icon-opacity` |
 | `closeMessage` | the × closing the message bar (`showMessage`) | the text `×` |
 | `close` | the ✕ of the phone full-screen sheet (core sheet header) | the built-in `close` glyph (`--drp-sheet-close-icon`) |
 

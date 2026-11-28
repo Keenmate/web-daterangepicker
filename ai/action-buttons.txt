@@ -323,7 +323,7 @@ el.renderIconCallback = (name) => name === 'rocket' ? '<svg viewBox="0 0 24 24">
 THE PICKER'S OWN ICONS (icons map)
 ----------------------------------
 Named icons: prevMonth / nextMonth (month arrows), clearSelection (input X),
-closeMessage (message X). Replace by name, like labels:
+calendar (input calendar icon, after the X), closeMessage (message X). Replace by name, like labels:
 
 el.icons = { prevMonth: 'fa-solid fa-chevron-left', nextMonth: 'fa-solid fa-chevron-right' };
 // <web-daterangepicker icons='{"clearSelection":"close"}'>

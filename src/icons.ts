@@ -12,6 +12,7 @@ export const DRP_ICONS: Readonly<Record<DateRangePickerIconName, string>> = Obje
     prevMonth: glyph('prevMonth'),
     nextMonth: glyph('nextMonth'),
     clearSelection: glyph('clearSelection'),
+    calendar: glyph('calendar'),
     // The message × keeps its text look (a `×` in the button's font). Markup, so core uses it as is (a bare `×`
     // default would be resolved again — asked of the hooks as a name).
     closeMessage: '<span class="drp__glyph-text" aria-hidden="true">×</span>',

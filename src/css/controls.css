@@ -1,8 +1,8 @@
 /* ==============================================================================
    CONTROLS — input field + wrapper
    ==============================================================================
-   The text input (`.drp__input`) and its visual wrapper (`.drp__input`,
-   which carries the calendar icon and click target). Five size variants
+   The text input (`.drp__input`) inside `.drp__input-wrapper`, which also holds
+   the inline ✕ (`.drp__input-clear`) and the calendar icon (`.drp__input-calendar`). Five size variants
    (xs / sm / md / lg / xl) driven by `input-size` attribute on the host —
    md is the unstyled default. */
 
@@ -20,7 +20,8 @@
   border: var(--drp-input-border);
   border-radius: var(--drp-border-radius);
   padding: var(--drp-input-size-md-padding-v) var(--drp-input-size-md-padding-h);
-  padding-right: calc(var(--drp-input-size-md-padding-h) * 2.5); /* Extra space for calendar icon */
+  /* Room for the trailing calendar icon + the ✕ before it (see INPUT TRAILING ICONS). */
+  padding-inline-end: calc(var(--drp-input-size-md-padding-h) + var(--drp-input-size-md-icon-size) + var(--drp-input-clear-inset) + var(--drp-input-clear-size));
   height: var(--drp-input-size-md-height);
   box-sizing: border-box;
   transition: border-color var(--drp-transition-normal) var(--drp-easing-snappy),
@@ -52,33 +53,33 @@
 .drp__input.drp__input--xs {
   font-size: var(--drp-input-size-xs-font);
   padding: var(--drp-input-size-xs-padding-v) var(--drp-input-size-xs-padding-h);
-  padding-right: calc(var(--drp-input-size-xs-padding-h) * 2.5);
+  padding-inline-end: calc(var(--drp-input-size-xs-padding-h) + var(--drp-input-size-xs-icon-size) + var(--drp-input-clear-inset) + var(--drp-input-clear-size));
   height: var(--drp-input-size-xs-height);
 }
 
 .drp__input.drp__input--sm {
   font-size: var(--drp-input-size-sm-font);
   padding: var(--drp-input-size-sm-padding-v) var(--drp-input-size-sm-padding-h);
-  padding-right: calc(var(--drp-input-size-sm-padding-h) * 2.5);
+  padding-inline-end: calc(var(--drp-input-size-sm-padding-h) + var(--drp-input-size-sm-icon-size) + var(--drp-input-clear-inset) + var(--drp-input-clear-size));
   height: var(--drp-input-size-sm-height);
 }
 
 .drp__input.drp__input--lg {
   font-size: var(--drp-input-size-lg-font);
   padding: var(--drp-input-size-lg-padding-v) var(--drp-input-size-lg-padding-h);
-  padding-right: calc(var(--drp-input-size-lg-padding-h) * 2.5);
+  padding-inline-end: calc(var(--drp-input-size-lg-padding-h) + var(--drp-input-size-lg-icon-size) + var(--drp-input-clear-inset) + var(--drp-input-clear-size));
   height: var(--drp-input-size-lg-height);
 }
 
 .drp__input.drp__input--xl {
   font-size: var(--drp-input-size-xl-font);
   padding: var(--drp-input-size-xl-padding-v) var(--drp-input-size-xl-padding-h);
-  padding-right: calc(var(--drp-input-size-xl-padding-h) * 2.5);
+  padding-inline-end: calc(var(--drp-input-size-xl-padding-h) + var(--drp-input-size-xl-icon-size) + var(--drp-input-clear-inset) + var(--drp-input-clear-size));
   height: var(--drp-input-size-xl-height);
 }
 
 /* ==============================================================================
-   INPUT WRAPPER (for positioning the calendar icon)
+   INPUT (click target)
    ============================================================================== */
 
 .drp__input {
@@ -86,49 +87,6 @@
   cursor: pointer;
   display: inline-block;
   width: 100%;
-}
-
-/* Calendar icon — a CSS mask (not the 📅 emoji, which rendered differently per
-   OS); tints with the input's text color. The em-based icon-size vars set the
-   pseudo-element's width/height and resolve against the inherited input font. */
-.drp__input::after {
-  content: '';
-  position: absolute;
-  right: var(--drp-input-size-md-padding-h);
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  opacity: var(--drp-input-icon-opacity);
-  width: var(--drp-input-size-md-icon-size);
-  height: var(--drp-input-size-md-icon-size);
-  background-color: currentColor;
-  -webkit-mask: var(--drp-icon-calendar) center / contain no-repeat;
-          mask: var(--drp-icon-calendar) center / contain no-repeat;
-}
-
-/* Size variant icon positioning + sizing */
-.drp__input.drp__input--xs::after {
-  right: var(--drp-input-size-xs-padding-h);
-  width: var(--drp-input-size-xs-icon-size);
-  height: var(--drp-input-size-xs-icon-size);
-}
-
-.drp__input.drp__input--sm::after {
-  right: var(--drp-input-size-sm-padding-h);
-  width: var(--drp-input-size-sm-icon-size);
-  height: var(--drp-input-size-sm-icon-size);
-}
-
-.drp__input.drp__input--lg::after {
-  right: var(--drp-input-size-lg-padding-h);
-  width: var(--drp-input-size-lg-icon-size);
-  height: var(--drp-input-size-lg-icon-size);
-}
-
-.drp__input.drp__input--xl::after {
-  right: var(--drp-input-size-xl-padding-h);
-  width: var(--drp-input-size-xl-icon-size);
-  height: var(--drp-input-size-xl-icon-size);
 }
 
 /* ==============================================================================
@@ -146,7 +104,10 @@
 
 .drp__input-clear {
   position: absolute;
-  inset-inline-end: var(--drp-input-clear-inset);
+  /* Before the calendar icon: its inset + its width + the gap. The input font size makes
+     the em-based icon-size vars resolve like they do on the input. */
+  font-size: var(--drp-input-size-md-font);
+  inset-inline-end: calc(var(--drp-input-size-md-padding-h) + var(--drp-input-size-md-icon-size) + var(--drp-input-clear-inset));
   top: 50%;
   transform: translateY(-50%);
   /* Hidden until the field has a value; the host toggles `--visible`. */
@@ -179,6 +140,95 @@
 
 .drp__glyph--clearSelection {
   --_drp-glyph: var(--drp-icon-clear);
+}
+
+/* ==============================================================================
+   INPUT CALENDAR ICON (the `calendar` named icon, after the ✕)
+   ==============================================================================
+   A sibling of the <input> inside .drp__input-wrapper (an <input> can't hold a
+   ::after). Decorative: pointer-events: none, so a click lands on the input. The
+   em-based --drp-input-size-*-icon-size vars resolve against the input font size. */
+.drp__input-calendar {
+  position: absolute;
+  inset-inline-end: var(--drp-input-size-md-padding-h);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  font-size: var(--drp-input-size-md-font);
+  color: var(--drp-input-color);
+  opacity: var(--drp-input-icon-opacity);
+  pointer-events: none;
+}
+
+.drp__input-calendar > .drp__icon-slot {
+  --_drp-icon-size: 1em;
+  font-size: var(--drp-input-size-md-icon-size);
+}
+
+.drp__input:disabled ~ .drp__input-calendar {
+  opacity: calc(var(--drp-input-icon-opacity) * var(--drp-disabled-opacity));
+}
+
+.drp__glyph--calendar {
+  --_drp-glyph: var(--drp-icon-calendar);
+}
+
+/* Size variants: the icon and the ✕ before it follow the input size. */
+.drp__input--xs ~ .drp__input-clear {
+  font-size: var(--drp-input-size-xs-font);
+  inset-inline-end: calc(var(--drp-input-size-xs-padding-h) + var(--drp-input-size-xs-icon-size) + var(--drp-input-clear-inset));
+}
+
+.drp__input--xs ~ .drp__input-calendar {
+  inset-inline-end: var(--drp-input-size-xs-padding-h);
+  font-size: var(--drp-input-size-xs-font);
+}
+
+.drp__input--xs ~ .drp__input-calendar > .drp__icon-slot {
+  font-size: var(--drp-input-size-xs-icon-size);
+}
+
+.drp__input--sm ~ .drp__input-clear {
+  font-size: var(--drp-input-size-sm-font);
+  inset-inline-end: calc(var(--drp-input-size-sm-padding-h) + var(--drp-input-size-sm-icon-size) + var(--drp-input-clear-inset));
+}
+
+.drp__input--sm ~ .drp__input-calendar {
+  inset-inline-end: var(--drp-input-size-sm-padding-h);
+  font-size: var(--drp-input-size-sm-font);
+}
+
+.drp__input--sm ~ .drp__input-calendar > .drp__icon-slot {
+  font-size: var(--drp-input-size-sm-icon-size);
+}
+
+.drp__input--lg ~ .drp__input-clear {
+  font-size: var(--drp-input-size-lg-font);
+  inset-inline-end: calc(var(--drp-input-size-lg-padding-h) + var(--drp-input-size-lg-icon-size) + var(--drp-input-clear-inset));
+}
+
+.drp__input--lg ~ .drp__input-calendar {
+  inset-inline-end: var(--drp-input-size-lg-padding-h);
+  font-size: var(--drp-input-size-lg-font);
+}
+
+.drp__input--lg ~ .drp__input-calendar > .drp__icon-slot {
+  font-size: var(--drp-input-size-lg-icon-size);
+}
+
+.drp__input--xl ~ .drp__input-clear {
+  font-size: var(--drp-input-size-xl-font);
+  inset-inline-end: calc(var(--drp-input-size-xl-padding-h) + var(--drp-input-size-xl-icon-size) + var(--drp-input-clear-inset));
+}
+
+.drp__input--xl ~ .drp__input-calendar {
+  inset-inline-end: var(--drp-input-size-xl-padding-h);
+  font-size: var(--drp-input-size-xl-font);
+}
+
+.drp__input--xl ~ .drp__input-calendar > .drp__icon-slot {
+  font-size: var(--drp-input-size-xl-icon-size);
 }
 
 /* ==============================================================================

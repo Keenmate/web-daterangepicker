@@ -829,12 +829,13 @@ export interface DatePickerOptions extends Omit<DateRangePickerConfig, ElementOn
  * The picker's own icon names — the keys of the `icons` input (core `renderIcon`, SPEC §12.33, rulebook C-CA-42):
  * - `prevMonth` / `nextMonth` — the month navigation arrows (per-month headers and the unified header)
  * - `clearSelection` — the ✕ inside the input (clears the selection)
+ * - `calendar` — the calendar icon at the input's inline end (after the ✕; decorative, clicks go to the input)
  * - `closeMessage` — the × closing the message bar (`showMessage`)
  *
  * The defaults are glyphs masked from the `--drp-icon-chevron` (rotated per direction, mirrored in RTL) and
- * `--drp-icon-clear` tokens; `closeMessage` is the text `×`. A replacement is drawn as is (no rotation, no RTL mirroring).
+ * `--drp-icon-clear` / `--drp-icon-calendar` tokens; `closeMessage` is the text `×`. A replacement is drawn as is (no rotation, no RTL mirroring).
  */
-export type DateRangePickerIconName = 'prevMonth' | 'nextMonth' | 'clearSelection' | 'closeMessage';
+export type DateRangePickerIconName = 'prevMonth' | 'nextMonth' | 'clearSelection' | 'calendar' | 'closeMessage';
 
 /**
  * The `icons` input: icon overrides by name ({@link DateRangePickerIconName}) → an icon string (markup, a core

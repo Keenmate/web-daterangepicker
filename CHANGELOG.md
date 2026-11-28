@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Fixed — the input's calendar icon shows (named icon `calendar`) (2026-11-28)
+- The calendar icon in the input never showed: since 1.14.0-rc01 it was a `.drp__input::after`, which an `<input>`
+  doesn't render. It is now a real element after the ✕ (`.drp__input-wrapper > .drp__input-calendar`), the named
+  icon `calendar` (`icons` / `window.components.icons` / `renderIconCallback` replace it; repainted in place). Same
+  tokens: `--drp-icon-calendar`, `--drp-input-size-<size>-icon-size`, `--drp-input-icon-opacity`; decorative
+  (`pointer-events: none`, a click opens the calendar via the input), dimmed with a disabled input, RTL-mirrored.
+- The ✕ now sits before the calendar icon; `--drp-input-clear-inset` is the gap between the two (default 0.2rem,
+  was 0.6rem from the input's end). The input's end padding (now `padding-inline-end`, was a physical
+  `padding-right`) reserves room for both.
+
 ### Changed — clicks inside the calendar reach page listeners (2026-11-28)
 - The calendar no longer calls `stopPropagation()` on its clicks (a leftover of the pre-core outside-click
   manager): core's overlay tree decides the outside click, so a click inside still keeps the calendar open,
