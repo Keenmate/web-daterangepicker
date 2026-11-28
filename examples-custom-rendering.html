@@ -292,7 +292,7 @@ picker.getDateMetadataCallback = ({ date }) => {
   const dateStr = toLocalISO(date);
   const info = bookingData[dateStr];
   if (info && info.booked) {
-    return { isDisabled: true };
+    return { isDayDisabled: true };
   }
   return null;
 };
@@ -537,7 +537,7 @@ picker.addEventListener('change', (event) =&gt; {
 
       if (info && info.booked) {
         return {
-          isDisabled: true
+          isDayDisabled: true
         };
       }
       return null;

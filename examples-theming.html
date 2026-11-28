@@ -1647,9 +1647,9 @@ window.components['web-daterangepicker'].customStyles = `
     { date: dayOffset(-7),  badgeText: '🎂', badgeClass: 'event',   badgeTooltip: 'Birthday' },
     { date: dayOffset(-3),  badgeText: '☕', badgeClass: 'event',   badgeTooltip: 'Coffee meeting' },
     { date: dayOffset(2),   badgeText: '🎉', badgeClass: 'event',   badgeTooltip: 'Team celebration' },
-    { date: dayOffset(5),   badgeText: '🎄', badgeClass: 'holiday', badgeTooltip: 'Public holiday (office closed)', isDisabled: true },
+    { date: dayOffset(5),   badgeText: '🎄', badgeClass: 'holiday', badgeTooltip: 'Public holiday (office closed)', isDayDisabled: true },
     { date: dayOffset(11),  badgeText: '🎤', badgeClass: 'event',   badgeTooltip: 'Karaoke night' },
-    { date: dayOffset(17),  badgeText: '🥳', badgeClass: 'holiday', badgeTooltip: 'Company off-day',                isDisabled: true },
+    { date: dayOffset(17),  badgeText: '🥳', badgeClass: 'holiday', badgeTooltip: 'Company off-day',                isDayDisabled: true },
     { date: dayOffset(23),  badgeText: '🎬', badgeClass: 'event',   badgeTooltip: 'Movie screening' }
   ];
   const SPECIAL_KEYS = new Set(SPECIAL_DATES.map(d => d.date));

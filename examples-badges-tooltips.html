@@ -62,7 +62,7 @@
   <strong>New in latest version:</strong>
   The <code>DateInfo</code> interface has been refactored for clarity:
   <ul>
-    <li><code>disabled</code> → <code>isDisabled</code></li>
+    <li><code>disabled</code> → <code>isDayDisabled</code></li>
     <li><code>label</code> → <code>badgeText</code></li>
     <li><code>tooltip</code> → <code>badgeTooltip</code> + <code>dayTooltip</code></li>
     <li><code>class</code> → <code>badgeClass</code> + <code>dayClass</code></li>
@@ -201,7 +201,7 @@ picker.getBadgeTooltipCallback = (data) => {
   // uses internally.
   const metadata = new Map();
   days.forEach(d => metadata.set(d.date, {
-    isDisabled: d.available === 0,
+    isDayDisabled: d.available === 0,
     badgeText:  d.available === 0 ? '✕' : `$${d.price}`,
     badgeClass: d.available === 0 ? 'badge-number price-high' : 'badge-number price-low',
     badgeTooltip: d.available === 0 ? 'Sold out — no rooms left' : `${d.available} rooms · $${d.price}/night`
@@ -252,7 +252,7 @@ picker.dateMember = 'displayDate';          // Which property contains the date
 picker.badgeTextMember = 'icon';            // Which property contains the badge text
 picker.badgeClassMember = 'style';          // Which property contains the CSS class
 picker.badgeTooltipMember = 'description';  // Which property contains the tooltip
-picker.isDisabledMember = 'disabled';       // Which property contains the disabled flag
+picker.isDayDisabledMember = 'disabled';       // Which property contains the disabled flag
 
 // Assign your data as-is!
 picker.specialDates = myHolidays;</code></pre></div>
@@ -266,7 +266,7 @@ picker.specialDates = myHolidays;</code></pre></div>
     <li><code>dayClassMember</code> - Property containing day CSS class (default: 'dayClass')</li>
     <li><code>badgeTooltipMember</code> - Property containing badge tooltip (default: 'badgeTooltip')</li>
     <li><code>dayTooltipMember</code> - Property containing day tooltip (default: 'dayTooltip')</li>
-    <li><code>isDisabledMember</code> - Property containing disabled flag (default: 'isDisabled')</li>
+    <li><code>isDayDisabledMember</code> - Property containing disabled flag (default: 'isDayDisabled')</li>
   </ul>
 </div>
 </div>
@@ -337,7 +337,7 @@ picker.getDateMetadataCallback = ({ date }) => {
     <li><code>badgeTooltip</code> - Plain text tooltip for badge</li>
     <li><code>dayClass</code> - CSS class for entire day cell</li>
     <li><code>dayTooltip</code> - Plain text tooltip for day cell</li>
-    <li><code>isDisabled</code> - Whether the date is disabled</li>
+    <li><code>isDayDisabled</code> - Whether the date is disabled</li>
   </ul>
 </div>
 </div>
@@ -758,7 +758,7 @@ if (cottageDemo) {
 
       if (checkDate >= start && checkDate <= end) {
         return {
-          isDisabled: true,
+          isDayDisabled: true,
           badgeClass: 'booked',
           badgeText: '🔒',
           badgeTooltip: 'Already booked',
@@ -872,7 +872,7 @@ if (methodMapping) {
   methodMapping.badgeTextMember = 'icon';
   methodMapping.badgeTooltipMember = 'label';
   methodMapping.badgeClassMember = 'category';
-  methodMapping.isDisabledMember = 'unavailable';
+  methodMapping.isDayDisabledMember = 'unavailable';
   methodMapping.specialDates = eventsData;
 }
 
@@ -974,7 +974,7 @@ if (methodAsync) {
   const buildMetadata = (days) => {
     const metadata = new Map();
     days.forEach((d) => metadata.set(d.date, {
-      isDisabled: d.available === 0,
+      isDayDisabled: d.available === 0,
       badgeText:  d.available === 0 ? '✕' : `$${d.price}`,
       badgeClass: d.available === 0 ? 'badge-number price-high' : 'badge-number price-low',
       badgeTooltip: d.available === 0 ? 'Sold out — no rooms left' : `${d.available} rooms · $${d.price}/night`
@@ -1029,7 +1029,7 @@ if (memberMappingExample) {
   memberMappingExample.badgeTextMember = 'icon';
   memberMappingExample.badgeClassMember = 'style';
   memberMappingExample.badgeTooltipMember = 'description';
-  memberMappingExample.isDisabledMember = 'disabled';
+  memberMappingExample.isDayDisabledMember = 'disabled';
 
   // Set the data
   memberMappingExample.specialDates = myHolidays;
@@ -1190,7 +1190,7 @@ if (htmlTooltipsBooking) {
       return {
         badgeText: `$${info.price}`,
         badgeClass: 'badge-number',
-        isDisabled: info.available === 0
+        isDayDisabled: info.available === 0
       };
     }
     return null;

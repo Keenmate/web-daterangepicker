@@ -395,7 +395,7 @@ picker.getMonthDataCallback = async ({ firstVisibleDate, lastVisibleDate }) => {
   return {
     metadata: new Map(days.map(d => [d.date, { // key: 'YYYY-MM-DD'
       badgeText: `$${d.price}`,
-      isDisabled: d.soldOut
+      isDayDisabled: d.soldOut
     }]))
   };
 };
@@ -964,7 +964,7 @@ picker.getMonthDataCallback = async ({ year, month }) => {
         badgeText: available ? `$${price}` : '✕',
         badgeClass: available ? 'available' : 'sold-out',
         dayTooltip: available ? `$${price}/night - Available` : 'Sold out',
-        isDisabled: !available
+        isDayDisabled: !available
       });
 
       currentDate.setDate(currentDate.getDate() + 1);
@@ -974,8 +974,8 @@ picker.getMonthDataCallback = async ({ year, month }) => {
 
     logEvent('log-month-bulk', `✅ Loaded ${metadata.size} dates`, {
       month: monthName,
-      available: Array.from(metadata.values()).filter(m => !m.isDisabled).length,
-      soldOut: Array.from(metadata.values()).filter(m => m.isDisabled).length
+      available: Array.from(metadata.values()).filter(m => !m.isDayDisabled).length,
+      soldOut: Array.from(metadata.values()).filter(m => m.isDayDisabled).length
     }, 'success');
 
     return { metadata };
@@ -1093,7 +1093,7 @@ picker.getMonthDataCallback = async ({ year, month }) => {
         badgeText: available ? `$${price}` : '✕',
         badgeClass: available ? 'available' : 'sold-out',
         dayTooltip: available ? `$${price}/night` : 'Unavailable',
-        isDisabled: !available
+        isDayDisabled: !available
       });
 
       currentDate.setDate(currentDate.getDate() + 1);
@@ -1103,8 +1103,8 @@ picker.getMonthDataCallback = async ({ year, month }) => {
 
     logEvent('log-unified-grid', `✅ Loaded ${metadata.size} dates`, {
       anchorMonth: anchorMonthName,
-      available: Array.from(metadata.values()).filter(m => !m.isDisabled).length,
-      unavailable: Array.from(metadata.values()).filter(m => m.isDisabled).length
+      available: Array.from(metadata.values()).filter(m => !m.isDayDisabled).length,
+      unavailable: Array.from(metadata.values()).filter(m => m.isDayDisabled).length
     }, 'success');
 
     return { metadata };
