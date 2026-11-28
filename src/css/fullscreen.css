@@ -33,29 +33,22 @@
    EFFECTIVE sheet geometry this file lays out around (--_drp-sheet-close-size / -header-gap /
    -title-font-size) live on .drp__picker in variables.css. */
 
-/* `show-fullscreen-input`: the relocated trigger input fills the header row (before the
-   ✕). Override .drp__input's `width:100%` / fixed height so flex governs its size,
-   and scale it with the sheet's --drp-rem. No calendar-icon overlay lives here, so
-   drop the extra trailing padding .drp__input reserves for it. */
-.drp__fullscreen-input {
+/* `show-fullscreen-input`: the relocated field (.drp__input-wrapper — the input, its ✕
+   and the calendar icon) fills the header row before the sheet ✕. Its height follows
+   the content (no fixed tier height) and it scales with the sheet's --drp-rem through
+   the wrapper's active-tier vars (the input inherits font + vertical padding). */
+.drp__fullscreen-header > .drp__input-wrapper {
+  --_drp-input-font: var(--drp-fullscreen-input-font-size, var(--_drp-sheet-title-font-size));
+  --_drp-input-padding-v: calc(0.9 * var(--drp-fullscreen-rem));
+  --_drp-input-padding-h: calc(1.2 * var(--drp-fullscreen-rem));
+  --_drp-input-height: auto;
   flex: 1 1 auto;
   width: auto;
-  min-width: 0;
-  height: auto;
-  font-size: var(--drp-fullscreen-input-font-size, var(--_drp-sheet-title-font-size));
-  padding: calc(0.9 * var(--drp-fullscreen-rem)) calc(1.2 * var(--drp-fullscreen-rem));
-}
-
-/* When the relocated trigger sits inside its clear-button wrapper, the WRAPPER is
-   the header flex child (the input fills it 100%, keeping the trailing ✕ pinned). */
-.drp__fullscreen-header > .drp__input-wrapper {
-  flex: 1 1 auto;
   min-width: 0;
 }
 
 .drp__fullscreen-header > .drp__input-wrapper > .drp__fullscreen-input {
-  flex: none;
-  width: 100%;
+  height: auto;
 }
 
 /* No title → don't waste a whole empty row on just the ✕. The `--fs-merged-header`

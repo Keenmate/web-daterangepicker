@@ -212,7 +212,7 @@ test.describe('named icons (icons input, C-CA-42)', () => {
         const clear = wrapper.locator('> .drp__input-clear');
         await expect(cal.locator('[data-drp-icon="calendar"] .drp__glyph--calendar')).toBeVisible();
         await expect(clear).toBeVisible();
-        // DOM order + geometry: input, ✕, calendar; the ✕ ends before the icon starts, both inside the input's padding box.
+        // DOM order + geometry: input, ✕, calendar (flex items of the field); the ✕ ends before the icon starts, the text before the ✕.
         expect(await wrapper.evaluate((w: Element) => [...w.children].map((c) => c.className.split(' ')[0])))
             .toEqual(['drp__input', 'drp__input-clear', 'drp__input-calendar']);
         const geo = () => wrapper.evaluate((w: Element) => {
@@ -220,27 +220,27 @@ test.describe('named icons (icons input, C-CA-42)', () => {
             const input = w.querySelector('input')!;
             const glyph = r('.drp__input-calendar [data-drp-icon] > *');
             return {
-                input: r('input'), clear: r('.drp__input-clear'), cal: r('.drp__input-calendar'), glyphW: glyph.width,
-                padEnd: parseFloat(getComputedStyle(input).paddingInlineEnd),
+                input: r('input'), wrapper: w.getBoundingClientRect(), clear: r('.drp__input-clear'), cal: r('.drp__input-calendar'), glyphW: glyph.width,
                 fontSize: parseFloat(getComputedStyle(input).fontSize),
                 pointerEvents: getComputedStyle(w.querySelector('.drp__input-calendar')!).pointerEvents,
             };
         });
         const g = await geo();
         expect(g.clear.right).toBeLessThanOrEqual(g.cal.left + 0.5);
-        expect(g.cal.right).toBeLessThan(g.input.right);
-        expect(g.input.right - g.padEnd).toBeLessThanOrEqual(g.clear.left + 0.5); // text never runs under the ✕
+        expect(g.cal.right).toBeLessThan(g.wrapper.right);
+        expect(g.input.right).toBeLessThanOrEqual(g.clear.left + 0.5); // text never runs under the ✕
         expect(g.glyphW).toBeCloseTo(g.fontSize, 0); // --drp-input-size-md-icon-size: 1em of the input font
         expect(g.pointerEvents).toBe('none');
         // A click on the icon reaches the input (opens the calendar).
         await page.mouse.click(g.cal.left + g.cal.width / 2, g.cal.top + g.cal.height / 2);
         await expect.poll(() => p.evaluate((el: any) => el.isOpen)).toBe(true);
         await p.evaluate((el: any) => el.close());
-        // RTL: logical insets mirror it — the icon at the left edge, the ✕ to its right.
+        // RTL: the flex row mirrors — the icon at the left edge, the ✕ to its right, the text after it.
         await p.evaluate((el: any) => { el.dir = 'rtl'; });
         const r = await geo();
         expect(r.cal.left).toBeLessThan(r.clear.left);
-        expect(r.cal.left).toBeGreaterThan(r.input.left);
+        expect(r.cal.left).toBeGreaterThan(r.wrapper.left);
+        expect(r.clear.right).toBeLessThanOrEqual(r.input.left + 0.5);
         await p.evaluate((el: any) => { el.removeAttribute('dir'); });
         // el.icons replaces it in place (the same slot element).
         await cal.locator('[data-drp-icon="calendar"]').evaluate((s: any) => { s.__probe = true; });
@@ -251,7 +251,7 @@ test.describe('named icons (icons input, C-CA-42)', () => {
         expect(await cal.locator('[data-drp-icon="calendar"]').evaluate((s: any) => s.__probe === true)).toBe(true);
     });
 
-    test('calendar: the icon follows input-size and dims with a disabled input', async ({ page }) => {
+    test('calendar: the icon follows input-size and dims with a disabled field', async ({ page }) => {
         const p = pickerById(page, 'named');
         const glyphW = () => p.locator('.drp__input-calendar [data-drp-icon] > *').evaluate((e: Element) => e.getBoundingClientRect().width);
         const md = await glyphW();
@@ -259,7 +259,9 @@ test.describe('named icons (icons input, C-CA-42)', () => {
         const xl = await glyphW();
         expect(xl).toBeGreaterThan(md);
         await p.evaluate((el: any) => { el.isDisabled = true; return el.whenSettled(); });
-        const op = await p.locator('.drp__input-calendar').evaluate((e: Element) => parseFloat(getComputedStyle(e).opacity));
+        // The disabled field (the wrapper) dims as a whole: icon opacity × field opacity.
+        const op = await p.locator('.drp__input-calendar').evaluate((e: Element) =>
+            parseFloat(getComputedStyle(e).opacity) * parseFloat(getComputedStyle(e.parentElement!).opacity));
         expect(op).toBeLessThan(0.6);
     });
 

@@ -7,15 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Changed — the field is a flex row (web-multiselect's layout) (2026-11-28)
+- **BREAKING (CSS):** the field box moved from `.drp__input` to `.drp__input-wrapper`. The wrapper now draws the
+  border, background, radius, height, inline padding, hover border, the `:focus-within` focus ring and the disabled
+  look; it is a flex row (`input`, ✕, calendar icon) with `--drp-input-gap` between them. `.drp__input` is
+  borderless and transparent (`flex: 1 1 auto; min-width: 0`), so long text scrolls inside it and never runs under
+  the icons; the ✕ and the calendar icon are plain flex items (no absolute positioning). Custom CSS targeting
+  `.drp__input`'s border / background / focus / height must target `.drp__input-wrapper`. The `--drp-input-*`
+  tokens (incl. `--drp-input-size-<size>-*`) keep their names and now apply to the wrapper; the size tier is
+  also set on the wrapper (`.drp__input-wrapper--<size>`, next to `.drp__input--<size>`).
+- **BREAKING (CSS):** `--drp-input-clear-inset` is removed → `--drp-input-gap` (default 0.6rem, ms's
+  `--ms-input-gap`) spaces the input, the ✕ and the calendar icon.
+- The floating calendar anchors to the field box (the wrapper), not the inner `<input>`; a press on the field
+  outside the text (its padding, the gap, the calendar icon) focuses the input and opens the calendar.
+
 ### Fixed — the input's calendar icon shows (named icon `calendar`) (2026-11-28)
 - The calendar icon in the input never showed: since 1.14.0-rc01 it was a `.drp__input::after`, which an `<input>`
   doesn't render. It is now a real element after the ✕ (`.drp__input-wrapper > .drp__input-calendar`), the named
   icon `calendar` (`icons` / `window.components.icons` / `renderIconCallback` replace it; repainted in place). Same
   tokens: `--drp-icon-calendar`, `--drp-input-size-<size>-icon-size`, `--drp-input-icon-opacity`; decorative
   (`pointer-events: none`, a click opens the calendar via the input), dimmed with a disabled input, RTL-mirrored.
-- The ✕ now sits before the calendar icon; `--drp-input-clear-inset` is the gap between the two (default 0.2rem,
-  was 0.6rem from the input's end). The input's end padding (now `padding-inline-end`, was a physical
-  `padding-right`) reserves room for both.
+- The ✕ now sits before the calendar icon (both flex items of the field, see the next section).
 
 ### Changed — clicks inside the calendar reach page listeners (2026-11-28)
 - The calendar no longer calls `stopPropagation()` on its clicks (a leftover of the pre-core outside-click

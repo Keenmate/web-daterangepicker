@@ -272,7 +272,8 @@ export function teardownPresentationChrome(picker: any) {
  */
 function createCalendarPopover(picker: any) {
     return createPopover({
-        reference: picker.input,
+        // The field box (the web component's .drp__input-wrapper: border + icons), else the bare input.
+        reference: (picker.input?.closest?.('.drp__input-wrapper') as HTMLElement | null) ?? picker.input,
         panel: picker.calendar,
         shouldKeepMounted: true,
         // A marker only: the calendar's own `drp__picker--visible` shows it.

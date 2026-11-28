@@ -241,6 +241,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | HTML `data-action="custom" data-id` in `showMessage` → `action` (`source: 'message'`, `dataset`) | ✓ | `context-callbacks.spec.ts` | `context-callbacks.html` |
 | Internal controls (nav arrows) do not fire `action`           | ✓      | `context-callbacks.spec.ts`  | `context-callbacks.html`  |
 | `onChange` twin receives the detail (same object as `change`) | ✓      | `context-callbacks.spec.ts`  | `context-callbacks.html`  |
+| Input field = web-multiselect flex row: `.drp__input-wrapper` box (border, `:focus-within` ring, size tier), borderless input, ✕ + calendar flex siblings spaced by `--drp-input-gap`, long text stops before the ✕, RTL mirror, xs / xl icons inside, a press on the icon / padding opens, popover anchors to the box | ✓ | `input-field.spec.ts` | `input-field.html` |
 | Action-button icons (core `renderIcon`): built-in mask, icon-font `<i class="drp__icon …">`, element `renderIconCallback` beats the page hook, `null` falls through, built-ins never reach a hook, re-render on change | ✓ | `icons.spec.ts` | `icons.html` |
 | `month-change` event after navigation (`visibleMonths`)       | ✓      | `context-callbacks.spec.ts`  | `context-callbacks.html`  |
 

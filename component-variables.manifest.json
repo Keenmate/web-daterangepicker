@@ -430,7 +430,7 @@
 
     { "name": "drp-input-clear-size", "category": "input", "usage": "Field-clear (✕) button hit-target size" },
     { "name": "drp-input-clear-icon-size", "category": "input", "usage": "Field-clear (✕) glyph mask size" },
-    { "name": "drp-input-clear-inset", "category": "input", "usage": "Gap between the field-clear (✕) button and the calendar icon after it" },
+    { "name": "drp-input-gap", "category": "input", "usage": "Gap between the flex items of the field (.drp__input-wrapper): the input, the ✕ and the calendar icon" },
     { "name": "drp-input-clear-color", "category": "input", "usage": "Field-clear (✕) glyph color" },
     { "name": "drp-input-clear-bg-hover", "category": "input", "usage": "Field-clear (✕) button hover background" },
 

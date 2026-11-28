@@ -68,7 +68,7 @@ test('unified-header-interactive: clicking the unified range header opens the un
 
 test.describe('motion', () => {
     const inputDuration = (p: Locator) =>
-        p.locator('.drp__input').evaluate((el) => getComputedStyle(el).transitionDuration);
+        p.locator('.drp__input-wrapper').evaluate((el) => getComputedStyle(el).transitionDuration);
 
     test('on by default, timed by the contract speed (normal = 0.15s)', async ({ page }) => {
         const p = pickerById(page, 'motion');

@@ -193,7 +193,7 @@ Key state. Public selection accessors are get/set (reactive — assigning re-ren
 ### Size System
 
 **Input field — attribute-driven 5-level scale (xs / sm / md / lg / xl):**
-- `input-size` is the only sizing attribute on the web component. It toggles `.drp__input--{size}` on the input element (and on the surrounding `.drp__input` wrapper). `md` is the unstyled default. Floating/modal modes only — inline mode has no input.
+- `input-size` is the only sizing attribute on the web component. It toggles `.drp__input-wrapper--{size}` on the field box (`.drp__input-wrapper`, a flex row: input, ✕, calendar icon, `--drp-input-gap`) and `.drp__input--{size}` on the borderless input. `md` is the unstyled default. Floating/modal modes only — inline mode has no input.
 - Per-size CSS hooks: `--drp-input-size-{size}-font`, `--drp-input-size-{size}-padding-v`, `--drp-input-size-{size}-padding-h`, `--drp-input-size-{size}-height`, `--drp-input-size-{size}-icon-size`.
 
 **Calendar — token-driven, not attribute-driven:**

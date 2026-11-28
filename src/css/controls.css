@@ -1,31 +1,117 @@
 /* ==============================================================================
    CONTROLS — input field + wrapper
    ==============================================================================
-   The text input (`.drp__input`) inside `.drp__input-wrapper`, which also holds
-   the inline ✕ (`.drp__input-clear`) and the calendar icon (`.drp__input-calendar`). Five size variants
-   (xs / sm / md / lg / xl) driven by `input-size` attribute on the host —
+   `.drp__input-wrapper` is the field (border, background, radius, height, inline
+   padding, hover + focus ring). The text input (`.drp__input`), the inline ✕
+   (`.drp__input-clear`) and the calendar icon (`.drp__input-calendar`) are its flex
+   children, in that DOM order, laid out in a row with `--drp-input-gap` between them
+   (web-multiselect's `.ms__input-wrapper` shape). The input is `flex: 1 1 auto;
+   min-width: 0`, so it only takes the room left of the icons — long text scrolls
+   inside the input's own box and never runs under them. RTL mirrors through the flex
+   direction. Five size variants (xs / sm / md / lg / xl) driven by the `input-size`
+   attribute on the host (`.drp__input-wrapper--<size>` + `.drp__input--<size>`) —
    md is the unstyled default. */
 
 /* ==============================================================================
-   INPUT FIELD (actual <input> tag)
+   THE FIELD (.drp__input-wrapper)
    ============================================================================== */
 
-.drp__input {
+.drp__input-wrapper {
+  /* The active size tier (md here; the --xs … --xl modifiers below swap it). */
+  --_drp-input-font: var(--drp-input-size-md-font);
+  --_drp-input-padding-v: var(--drp-input-size-md-padding-v);
+  --_drp-input-padding-h: var(--drp-input-size-md-padding-h);
+  --_drp-input-height: var(--drp-input-size-md-height);
+  --_drp-input-icon-size: var(--drp-input-size-md-icon-size);
+
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--drp-input-gap);
   width: 100%;
+  height: var(--_drp-input-height);
+  padding-inline: var(--_drp-input-padding-h);
+  /* The em-based --drp-input-size-*-icon-size vars resolve against this font size. */
   font-family: var(--drp-font-family);
-  font-size: var(--drp-input-size-md-font);
+  font-size: var(--_drp-input-font);
   line-height: var(--drp-line-height-normal);
   color: var(--drp-input-color);
   background-color: var(--drp-input-bg);
   border: var(--drp-input-border);
   border-radius: var(--drp-border-radius);
-  padding: var(--drp-input-size-md-padding-v) var(--drp-input-size-md-padding-h);
-  /* Room for the trailing calendar icon + the ✕ before it (see INPUT TRAILING ICONS). */
-  padding-inline-end: calc(var(--drp-input-size-md-padding-h) + var(--drp-input-size-md-icon-size) + var(--drp-input-clear-inset) + var(--drp-input-clear-size));
-  height: var(--drp-input-size-md-height);
-  box-sizing: border-box;
+  cursor: pointer;
   transition: border-color var(--drp-transition-normal) var(--drp-easing-snappy),
               box-shadow var(--drp-transition-normal) var(--drp-easing-snappy);
+}
+
+.drp__input-wrapper:hover:not(:focus-within):not(:has(> .drp__input:disabled)) {
+  border: var(--drp-input-border-hover);
+}
+
+.drp__input-wrapper:focus-within {
+  border: var(--drp-input-border-focus);
+  box-shadow: 0 0 0 var(--drp-input-focus-shadow-size) var(--drp-input-focus-shadow-color);
+}
+
+.drp__input-wrapper:has(> .drp__input:disabled) {
+  opacity: var(--drp-disabled-opacity);
+  cursor: not-allowed;
+  background-color: var(--drp-input-bg-disabled);
+}
+
+/* Input Size Variants */
+.drp__input-wrapper.drp__input-wrapper--xs {
+  --_drp-input-font: var(--drp-input-size-xs-font);
+  --_drp-input-padding-v: var(--drp-input-size-xs-padding-v);
+  --_drp-input-padding-h: var(--drp-input-size-xs-padding-h);
+  --_drp-input-height: var(--drp-input-size-xs-height);
+  --_drp-input-icon-size: var(--drp-input-size-xs-icon-size);
+}
+
+.drp__input-wrapper.drp__input-wrapper--sm {
+  --_drp-input-font: var(--drp-input-size-sm-font);
+  --_drp-input-padding-v: var(--drp-input-size-sm-padding-v);
+  --_drp-input-padding-h: var(--drp-input-size-sm-padding-h);
+  --_drp-input-height: var(--drp-input-size-sm-height);
+  --_drp-input-icon-size: var(--drp-input-size-sm-icon-size);
+}
+
+.drp__input-wrapper.drp__input-wrapper--lg {
+  --_drp-input-font: var(--drp-input-size-lg-font);
+  --_drp-input-padding-v: var(--drp-input-size-lg-padding-v);
+  --_drp-input-padding-h: var(--drp-input-size-lg-padding-h);
+  --_drp-input-height: var(--drp-input-size-lg-height);
+  --_drp-input-icon-size: var(--drp-input-size-lg-icon-size);
+}
+
+.drp__input-wrapper.drp__input-wrapper--xl {
+  --_drp-input-font: var(--drp-input-size-xl-font);
+  --_drp-input-padding-v: var(--drp-input-size-xl-padding-v);
+  --_drp-input-padding-h: var(--drp-input-size-xl-padding-h);
+  --_drp-input-height: var(--drp-input-size-xl-height);
+  --_drp-input-icon-size: var(--drp-input-size-xl-icon-size);
+}
+
+/* ==============================================================================
+   INPUT (the actual <input> tag — borderless, fills the row before the icons)
+   ============================================================================== */
+
+.drp__input {
+  flex: 1 1 auto;
+  min-width: 0; /* let the input shrink so text clips instead of overflowing the row */
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  /* Inline padding lives on the wrapper; the vertical padding keeps the old text box. */
+  padding: var(--_drp-input-padding-v) 0;
+  font: inherit;
+  color: var(--drp-input-color);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  cursor: pointer;
 }
 
 .drp__input::placeholder {
@@ -33,83 +119,19 @@
   opacity: 0.6;
 }
 
-.drp__input:hover:not(:disabled) {
-  border: var(--drp-input-border-hover);
-}
-
-.drp__input:focus {
-  outline: none;
-  border: var(--drp-input-border-focus);
-  box-shadow: 0 0 0 var(--drp-input-focus-shadow-size) var(--drp-input-focus-shadow-color);
-}
-
 .drp__input:disabled {
-  opacity: var(--drp-disabled-opacity);
   cursor: not-allowed;
-  background-color: var(--drp-input-bg-disabled);
-}
-
-/* Input Size Variants */
-.drp__input.drp__input--xs {
-  font-size: var(--drp-input-size-xs-font);
-  padding: var(--drp-input-size-xs-padding-v) var(--drp-input-size-xs-padding-h);
-  padding-inline-end: calc(var(--drp-input-size-xs-padding-h) + var(--drp-input-size-xs-icon-size) + var(--drp-input-clear-inset) + var(--drp-input-clear-size));
-  height: var(--drp-input-size-xs-height);
-}
-
-.drp__input.drp__input--sm {
-  font-size: var(--drp-input-size-sm-font);
-  padding: var(--drp-input-size-sm-padding-v) var(--drp-input-size-sm-padding-h);
-  padding-inline-end: calc(var(--drp-input-size-sm-padding-h) + var(--drp-input-size-sm-icon-size) + var(--drp-input-clear-inset) + var(--drp-input-clear-size));
-  height: var(--drp-input-size-sm-height);
-}
-
-.drp__input.drp__input--lg {
-  font-size: var(--drp-input-size-lg-font);
-  padding: var(--drp-input-size-lg-padding-v) var(--drp-input-size-lg-padding-h);
-  padding-inline-end: calc(var(--drp-input-size-lg-padding-h) + var(--drp-input-size-lg-icon-size) + var(--drp-input-clear-inset) + var(--drp-input-clear-size));
-  height: var(--drp-input-size-lg-height);
-}
-
-.drp__input.drp__input--xl {
-  font-size: var(--drp-input-size-xl-font);
-  padding: var(--drp-input-size-xl-padding-v) var(--drp-input-size-xl-padding-h);
-  padding-inline-end: calc(var(--drp-input-size-xl-padding-h) + var(--drp-input-size-xl-icon-size) + var(--drp-input-clear-inset) + var(--drp-input-clear-size));
-  height: var(--drp-input-size-xl-height);
-}
-
-/* ==============================================================================
-   INPUT (click target)
-   ============================================================================== */
-
-.drp__input {
-  position: relative;
-  cursor: pointer;
-  display: inline-block;
-  width: 100%;
 }
 
 /* ==============================================================================
    INLINE CLEAR (✕) BUTTON
    ==============================================================================
-   A positioned wrapper holds the <input> plus a trailing ✕ that clears the
-   selection + value. The button only shows while the field holds a value (the
-   web component toggles `--visible`). Mirrors web-multiselect's search clear. */
-
-.drp__input-wrapper {
-  position: relative;
-  display: inline-block;
-  width: 100%;
-}
+   A flex item after the input that clears the selection + value. Only shows while
+   the field holds a value (the web component toggles `--visible`). Mirrors
+   web-multiselect's `.ms__input-clear`: the flex row spaces it, no inset math. */
 
 .drp__input-clear {
-  position: absolute;
-  /* Before the calendar icon: its inset + its width + the gap. The input font size makes
-     the em-based icon-size vars resolve like they do on the input. */
-  font-size: var(--drp-input-size-md-font);
-  inset-inline-end: calc(var(--drp-input-size-md-padding-h) + var(--drp-input-size-md-icon-size) + var(--drp-input-clear-inset));
-  top: 50%;
-  transform: translateY(-50%);
+  flex: 0 0 auto;
   /* Hidden until the field has a value; the host toggles `--visible`. */
   display: none;
   align-items: center;
@@ -145,17 +167,13 @@
 /* ==============================================================================
    INPUT CALENDAR ICON (the `calendar` named icon, after the ✕)
    ==============================================================================
-   A sibling of the <input> inside .drp__input-wrapper (an <input> can't hold a
-   ::after). Decorative: pointer-events: none, so a click lands on the input. The
-   em-based --drp-input-size-*-icon-size vars resolve against the input font size. */
+   The last flex item of the field (an <input> can't hold a ::after). Decorative:
+   pointer-events: none, so a click lands on the field and opens the calendar. Sized
+   by the active tier's --drp-input-size-*-icon-size (em of the field font). */
 .drp__input-calendar {
-  position: absolute;
-  inset-inline-end: var(--drp-input-size-md-padding-h);
-  top: 50%;
-  transform: translateY(-50%);
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  font-size: var(--drp-input-size-md-font);
   color: var(--drp-input-color);
   opacity: var(--drp-input-icon-opacity);
   pointer-events: none;
@@ -163,72 +181,11 @@
 
 .drp__input-calendar > .drp__icon-slot {
   --_drp-icon-size: 1em;
-  font-size: var(--drp-input-size-md-icon-size);
-}
-
-.drp__input:disabled ~ .drp__input-calendar {
-  opacity: calc(var(--drp-input-icon-opacity) * var(--drp-disabled-opacity));
+  font-size: var(--_drp-input-icon-size);
 }
 
 .drp__glyph--calendar {
   --_drp-glyph: var(--drp-icon-calendar);
-}
-
-/* Size variants: the icon and the ✕ before it follow the input size. */
-.drp__input--xs ~ .drp__input-clear {
-  font-size: var(--drp-input-size-xs-font);
-  inset-inline-end: calc(var(--drp-input-size-xs-padding-h) + var(--drp-input-size-xs-icon-size) + var(--drp-input-clear-inset));
-}
-
-.drp__input--xs ~ .drp__input-calendar {
-  inset-inline-end: var(--drp-input-size-xs-padding-h);
-  font-size: var(--drp-input-size-xs-font);
-}
-
-.drp__input--xs ~ .drp__input-calendar > .drp__icon-slot {
-  font-size: var(--drp-input-size-xs-icon-size);
-}
-
-.drp__input--sm ~ .drp__input-clear {
-  font-size: var(--drp-input-size-sm-font);
-  inset-inline-end: calc(var(--drp-input-size-sm-padding-h) + var(--drp-input-size-sm-icon-size) + var(--drp-input-clear-inset));
-}
-
-.drp__input--sm ~ .drp__input-calendar {
-  inset-inline-end: var(--drp-input-size-sm-padding-h);
-  font-size: var(--drp-input-size-sm-font);
-}
-
-.drp__input--sm ~ .drp__input-calendar > .drp__icon-slot {
-  font-size: var(--drp-input-size-sm-icon-size);
-}
-
-.drp__input--lg ~ .drp__input-clear {
-  font-size: var(--drp-input-size-lg-font);
-  inset-inline-end: calc(var(--drp-input-size-lg-padding-h) + var(--drp-input-size-lg-icon-size) + var(--drp-input-clear-inset));
-}
-
-.drp__input--lg ~ .drp__input-calendar {
-  inset-inline-end: var(--drp-input-size-lg-padding-h);
-  font-size: var(--drp-input-size-lg-font);
-}
-
-.drp__input--lg ~ .drp__input-calendar > .drp__icon-slot {
-  font-size: var(--drp-input-size-lg-icon-size);
-}
-
-.drp__input--xl ~ .drp__input-clear {
-  font-size: var(--drp-input-size-xl-font);
-  inset-inline-end: calc(var(--drp-input-size-xl-padding-h) + var(--drp-input-size-xl-icon-size) + var(--drp-input-clear-inset));
-}
-
-.drp__input--xl ~ .drp__input-calendar {
-  inset-inline-end: var(--drp-input-size-xl-padding-h);
-  font-size: var(--drp-input-size-xl-font);
-}
-
-.drp__input--xl ~ .drp__input-calendar > .drp__icon-slot {
-  font-size: var(--drp-input-size-xl-icon-size);
 }
 
 /* ==============================================================================

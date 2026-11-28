@@ -1,0 +1,115 @@
+import { test, expect, pickerById, calendarOf } from './fixtures';
+import type { Locator } from '@playwright/test';
+
+/**
+ * The field is web-multiselect's flex layout: `.drp__input-wrapper` is the box (border, bg, radius, height,
+ * inline padding, `:focus-within` ring) and lays out the borderless `<input>`, the ✕ and the calendar icon in a
+ * row with `--drp-input-gap`. Fixture: test/input-field.html.
+ */
+test.beforeEach(async ({ page }) => {
+    await page.goto('/test/input-field.html');
+    await page.waitForFunction(() => !!customElements.get('web-daterangepicker'));
+    await page.evaluate(() => Promise.all([...document.querySelectorAll('web-daterangepicker')].map((el: any) => el.whenReady())));
+});
+
+const geo = (p: Locator) => p.locator('.drp__input-wrapper').evaluate((w: Element) => {
+    const rect = (e: Element) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; };
+    const cs = getComputedStyle(w);
+    const input = w.querySelector('.drp__input')!;
+    const ics = getComputedStyle(input);
+    return {
+        wrapper: rect(w), input: rect(input),
+        clear: rect(w.querySelector('.drp__input-clear')!), cal: rect(w.querySelector('.drp__input-calendar')!),
+        display: cs.display, gap: parseFloat(cs.columnGap), wrapperBorder: cs.borderTopWidth, wrapperShadow: cs.boxShadow,
+        inputBorder: ics.borderTopWidth, inputBg: ics.backgroundColor, inputPadInline: [ics.paddingLeft, ics.paddingRight],
+        inputFlex: [ics.flexGrow, ics.minWidth],
+        positions: [...w.children].map((c) => getComputedStyle(c).position),
+    };
+});
+
+test('the wrapper is the flex field box; the input is borderless; ✕ and calendar are static flex siblings after it', async ({ page }) => {
+    const p = pickerById(page, 'field');
+    await expect(p.locator('.drp__input-clear')).toBeVisible();
+    const g = await geo(p);
+    expect(g.display).toBe('flex');
+    expect(g.wrapperBorder).not.toBe('0px');
+    expect(g.inputBorder).toBe('0px');
+    expect(g.inputBg).toBe('rgba(0, 0, 0, 0)');
+    expect(g.inputPadInline).toEqual(['0px', '0px']);
+    expect(g.inputFlex).toEqual(['1', '0px']);
+    expect(g.positions).toEqual(['static', 'static', 'static']);
+    expect(await p.locator('.drp__input-wrapper').evaluate((w: Element) => [...w.children].map((c) => c.className.split(' ')[0])))
+        .toEqual(['drp__input', 'drp__input-clear', 'drp__input-calendar']);
+    // In order, inside the box.
+    expect(g.input.left).toBeGreaterThan(g.wrapper.left);
+    expect(g.input.right).toBeLessThanOrEqual(g.clear.left + 0.5);
+    expect(g.clear.right).toBeLessThanOrEqual(g.cal.left + 0.5);
+    expect(g.cal.right).toBeLessThan(g.wrapper.right);
+});
+
+test('--drp-input-gap spaces the input, the ✕ and the calendar icon', async ({ page }) => {
+    const p = pickerById(page, 'field');
+    expect((await geo(p)).gap).toBeCloseTo(6, 0); // 0.6 × --drp-rem (10px)
+    await p.evaluate((el: HTMLElement) => el.style.setProperty('--drp-input-gap', '20px'));
+    const g = await geo(p);
+    expect(g.gap).toBe(20);
+    expect(g.cal.left - g.clear.right).toBeCloseTo(20, 0);
+    expect(g.clear.left - g.input.right).toBeCloseTo(20, 0);
+});
+
+test('long text never runs under the icons (the input ends before the ✕ and scrolls inside)', async ({ page }) => {
+    const p = pickerById(page, 'long');
+    await expect(p.locator('.drp__input-clear')).toBeVisible();
+    const g = await geo(p);
+    expect(g.input.right).toBeLessThanOrEqual(g.clear.left + 0.5);
+    expect(g.cal.right).toBeLessThanOrEqual(g.wrapper.right);
+    expect(await p.locator('.drp__input').evaluate((i: HTMLInputElement) => i.scrollWidth > i.clientWidth)).toBe(true);
+});
+
+test('focus: the ring is on the wrapper (:focus-within), not the input', async ({ page }) => {
+    const p = pickerById(page, 'field');
+    expect((await geo(p)).wrapperShadow).toBe('none');
+    await p.locator('.drp__input').focus();
+    await expect.poll(async () => (await geo(p)).wrapperShadow).not.toBe('none');
+    expect(await p.locator('.drp__input').evaluate((i: Element) => getComputedStyle(i).outlineStyle)).toBe('none');
+});
+
+test('a press on the calendar icon / the field padding focuses the input and opens the calendar; the popover anchors to the box', async ({ page }) => {
+    const p = pickerById(page, 'field');
+    const g = await geo(p);
+    await page.mouse.click((g.cal.left + g.cal.right) / 2, (g.cal.top + g.cal.bottom) / 2);
+    await expect(calendarOf(p)).toBeVisible();
+    expect(await p.evaluate((el: any) => el.shadowRoot.activeElement?.classList.contains('drp__input'))).toBe(true);
+    const box = await calendarOf(p).boundingBox();
+    expect(Math.abs(box!.x - g.wrapper.left)).toBeLessThan(1.5); // bottom-start of the box, not of the inner input
+    await p.evaluate((el: any) => el.close());
+    await page.locator('h1').click();
+    await expect.poll(() => p.evaluate((el: any) => el.isOpen)).toBe(false);
+    // The inline-start padding (before the text).
+    await page.mouse.click(g.wrapper.left + 3, (g.wrapper.top + g.wrapper.bottom) / 2);
+    await expect.poll(() => p.evaluate((el: any) => el.isOpen)).toBe(true);
+});
+
+test('RTL: the row mirrors — calendar at the left edge, then the ✕, then the text', async ({ page }) => {
+    const g = await geo(pickerById(page, 'rtl'));
+    expect(g.cal.left).toBeGreaterThan(g.wrapper.left);
+    expect(g.cal.right).toBeLessThanOrEqual(g.clear.left + 0.5);
+    expect(g.clear.right).toBeLessThanOrEqual(g.input.left + 0.5);
+    expect(g.input.right).toBeLessThan(g.wrapper.right);
+});
+
+test('xs and xl: the size tier is on the wrapper, the icons stay inside the box', async ({ page }) => {
+    for (const [id, height] of [['xs', 31], ['xl', 41]] as const) {
+        const p = pickerById(page, id);
+        await expect(p.locator('.drp__input-wrapper')).toHaveClass(new RegExp(`drp__input-wrapper--${id}`));
+        await expect(p.locator('.drp__input-clear')).toBeVisible();
+        const g = await geo(p);
+        expect(g.wrapper.bottom - g.wrapper.top).toBeCloseTo(height, 0);
+        for (const r of [g.clear, g.cal, g.input]) {
+            expect(r.left).toBeGreaterThanOrEqual(g.wrapper.left);
+            expect(r.right).toBeLessThanOrEqual(g.wrapper.right);
+            expect(r.top).toBeGreaterThanOrEqual(g.wrapper.top - 0.5);
+            expect(r.bottom).toBeLessThanOrEqual(g.wrapper.bottom + 0.5);
+        }
+    }
+});

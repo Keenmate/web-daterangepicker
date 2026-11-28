@@ -292,13 +292,15 @@
   --drp-input-focus-shadow-size: 3px;
   --drp-input-icon-opacity: 0.6;
 
-  /* Inline clear (✕) button — appears at the input's inline end, before the
-     calendar icon, while it holds a value; clears the selection + value. Mirrors
-     web-multiselect's search clear affordance. --drp-input-clear-inset = the gap
-     between the ✕ button and the calendar icon. */
+  /* The field (.drp__input-wrapper) is a flex row: input, ✕, calendar icon;
+     --drp-input-gap = the gap between them (web-multiselect's --ms-input-gap). */
+  --drp-input-gap: calc(0.6 * var(--drp-rem));        /* 6px */
+
+  /* Inline clear (✕) button — a flex item after the input, before the calendar
+     icon, while the field holds a value; clears the selection + value. Mirrors
+     web-multiselect's search clear affordance. */
   --drp-input-clear-size: calc(2.4 * var(--drp-rem));
   --drp-input-clear-icon-size: calc(1.4 * var(--drp-rem));
-  --drp-input-clear-inset: calc(0.2 * var(--drp-rem));
   --drp-input-clear-color: var(--base-input-icon-color, var(--drp-text-secondary));
   --drp-input-clear-bg-hover: var(--base-input-icon-bg-hover, var(--drp-primary-bg));
   /* ==========================================================================

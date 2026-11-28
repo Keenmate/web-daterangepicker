@@ -544,9 +544,9 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
     if (isHidden) {
       this.#shadow.appendChild(input);
     } else {
-      // Wrap the visible input so the inline ✕ clear button can pin to its trailing
-      // edge. The clear appears only while the field holds a value (see
-      // #updateInputClear) and clears the selection without stealing focus.
+      // The wrapper is the field box (flex row: input, ✕, calendar icon). The clear
+      // appears only while the field holds a value (see #updateInputClear) and clears
+      // the selection without stealing focus.
       const wrapper = document.createElement('div');
       wrapper.className = 'drp__input-wrapper';
       const clear = document.createElement('button');
@@ -563,10 +563,22 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
       // 'input' too), and keep the form value fresh on manual edits.
       observeTextInput(input, () => this.#updateInputClear());
       // The calendar icon at the inline end, after the ✕ (named icon `calendar`; decorative —
-      // pointer-events: none, so a click lands on the input and opens the calendar).
+      // pointer-events: none, so a click lands on the field and opens the calendar).
       const calendarIcon = document.createElement('span');
       calendarIcon.className = 'drp__input-calendar';
       calendarIcon.innerHTML = drpIconSlot('calendar', this);
+      // A press on the field outside the <input> (its inline padding, the gap, the
+      // decorative calendar icon) acts on the input: keep focus off the wrapper, focus
+      // the input and forward the click (opens the calendar like a click on the text).
+      const isOnInputOrClear = (e: Event) => e.target === input || clear.contains(e.target as Node);
+      wrapper.addEventListener('mousedown', (e) => {
+        if (isOnInputOrClear(e)) return;
+        e.preventDefault();
+        input.focus();
+      });
+      wrapper.addEventListener('click', (e) => {
+        if (!isOnInputOrClear(e)) input.click();
+      });
       wrapper.appendChild(input);
       wrapper.appendChild(clear);
       wrapper.appendChild(calendarIcon);
@@ -892,9 +904,15 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
   #reconcileInputSizeStyles(): void {
     const input = this.#inputElement;
     if (!input) return;
+    const wrapper = this.#inputWrapper;
     input.classList.remove('drp__input--xs', 'drp__input--sm', 'drp__input--lg', 'drp__input--xl');
+    wrapper?.classList.remove('drp__input-wrapper--xs', 'drp__input-wrapper--sm', 'drp__input-wrapper--lg', 'drp__input-wrapper--xl');
     const size = (this.config.inputSize as string) || 'md';
-    if (size && size !== 'md') input.classList.add(`drp__input--${size}`);
+    if (size && size !== 'md') {
+      input.classList.add(`drp__input--${size}`);
+      // The wrapper is the field box: it carries the size tier (height / font / padding / icons).
+      wrapper?.classList.add(`drp__input-wrapper--${size}`);
+    }
   }
 
   /**

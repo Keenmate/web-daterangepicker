@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Test — the input field (flex row)</title>
+    <link rel="stylesheet" href="test-fixtures.css">
+    <style>
+        web-daterangepicker { display: block; max-width: 340px; margin-bottom: 12px; }
+        #long { max-width: 180px; }
+    </style>
+</head>
+<body>
+    <h1>input field — .drp__input-wrapper is the field box</h1>
+    <p>Targeted by <code>e2e/input-field.spec.ts</code>. The wrapper draws the box and lays out the input,
+    the ✕ and the calendar icon in a flex row with <code>--drp-input-gap</code>.</p>
+
+    <div class="fixture">
+        <div class="fixture-label">single with a value (✕ shown)</div>
+        <web-daterangepicker id="field" selection-mode="single" value="2026-06-18"
+            initial-date="2026-06-15"></web-daterangepicker>
+    </div>
+
+    <div class="fixture">
+        <div class="fixture-label">narrow range with a long value</div>
+        <web-daterangepicker id="long" selection-mode="range" value="2026-06-10 - 2026-06-24"
+            initial-date="2026-06-15"></web-daterangepicker>
+    </div>
+
+    <div class="fixture" dir="rtl">
+        <div class="fixture-label">RTL</div>
+        <web-daterangepicker id="rtl" selection-mode="single" value="2026-06-18"
+            initial-date="2026-06-15"></web-daterangepicker>
+    </div>
+
+    <div class="fixture">
+        <div class="fixture-label">input-size xs / xl</div>
+        <web-daterangepicker id="xs" input-size="xs" selection-mode="single" value="2026-06-18"
+            initial-date="2026-06-15"></web-daterangepicker>
+        <web-daterangepicker id="xl" input-size="xl" selection-mode="single" value="2026-06-18"
+            initial-date="2026-06-15"></web-daterangepicker>
+    </div>
+
+    <script type="module" src="/src/index.ts"></script>
+</body>
+</html>

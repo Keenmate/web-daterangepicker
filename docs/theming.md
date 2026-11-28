@@ -244,6 +244,15 @@ keeping input heights consistent across `web-multiselect` and
 `web-daterangepicker`. For the full size-token reference (font, padding,
 spacing), see [`SIZES.md`](../SIZES.md).
 
+### The field box
+
+The field is a flex row (web-multiselect's layout): `.drp__input-wrapper` draws the box (border, background,
+radius, height, inline padding, hover border, the `:focus-within` focus ring, the disabled look) and holds the
+borderless `<input>` (`.drp__input`, `flex: 1 1 auto; min-width: 0`), the ✕ (`.drp__input-clear`) and the calendar
+icon (`.drp__input-calendar`), spaced by `--drp-input-gap` (default 0.6rem). The `--drp-input-*` tokens style the
+wrapper; `input-size` sets `.drp__input-wrapper--<size>` (height, font, `-padding-h`, `-icon-size`) — the input
+keeps `-padding-v`. Injected CSS (`getCustomStylesCallback`) targets the wrapper for the box, the input for the text.
+
 ### Recipes — customizing input height
 
 ```css

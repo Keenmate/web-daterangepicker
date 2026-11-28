@@ -29,10 +29,11 @@ test('default placement: calendar top is below the input bottom (opens downward)
     expect(calBox!.y).toBeGreaterThanOrEqual(inputBox!.y + inputBox!.height - 10);
 });
 
-test('the input → calendar gap is --base-dropdown-offset (4 by default, follows the host)', async ({ page }) => {
+test('the field → calendar gap is --base-dropdown-offset (4 by default, follows the host)', async ({ page }) => {
     const p = pickerById(page, 'below');
     const gap = async () => {
-        const input = (await p.locator('input').boundingBox())!;
+        // The field box (.drp__input-wrapper) is the anchor — the inner <input> is borderless inside it.
+        const input = (await p.locator('.drp__input-wrapper').boundingBox())!;
         const cal = (await calendarOf(p).boundingBox())!;
         return Math.round(cal.y - (input.y + input.height));
     };

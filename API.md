@@ -1979,234 +1979,52 @@ The callback receives a context with the following properties (plus `controller`
 
 ### Input Field Styling
 
-**The component cannot style the `<input>` element directly due to Shadow DOM encapsulation.**
+The field lives in the element's **shadow DOM** — page CSS like `web-daterangepicker input { … }` does not reach it,
+and there is no light-DOM / slotted `<input>`. Style it through the `--drp-input-*` custom properties (set on
+`web-daterangepicker` or any ancestor) or `getCustomStylesCallback` / `custom-styles` (CSS injected into the shadow root).
 
-#### Why This Happens
+#### Structure
 
-The date picker is built as a web component using Shadow DOM for style encapsulation. This architectural decision provides several benefits:
-
-- **Style isolation**: Component styles don't leak to your page
-- **Predictable styling**: Your global CSS doesn't break the calendar
-- **Encapsulation**: Clean API boundary between component and consumer
-
-However, Shadow DOM creates a barrier:
-- The `<input>` element lives in the **light DOM** (your page)
-- The calendar popup lives in the **shadow DOM** (component internals)
-- Styles inside shadow DOM **cannot reach out** to style light DOM elements
-
-#### What the Component Provides
-
-The component adds minimal decoration to the input:
+The field is a flex row (web-multiselect's layout). `.drp__input-wrapper` is the **field box**; the `<input>`, the ✕
+and the calendar icon are its flex children, in this order:
 
 ```html
-<div class="drp__input-wrapper">
-  <input type="text" class="drp__input" />
-  <button class="drp__input-clear">…</button>          <!-- the ✕ (named icon `clearSelection`) -->
-  <span class="drp__input-calendar">…</span>          <!-- the calendar icon (named icon `calendar`) -->
+<div class="drp__input-wrapper drp__input-wrapper--lg">   <!-- the box: border, bg, radius, height, padding, focus ring -->
+  <input type="text" class="drp__input drp__input--lg" />  <!-- borderless, transparent, flex: 1 1 auto; min-width: 0 -->
+  <button class="drp__input-clear">…</button>              <!-- the ✕ (named icon `clearSelection`), only with a value -->
+  <span class="drp__input-calendar">…</span>              <!-- the calendar icon (named icon `calendar`), decorative -->
 </div>
 ```
 
-**Available CSS custom properties (for the icons):**
+- The wrapper draws the border, background, radius, height and inline padding, the hover border, the
+  `:focus-within` focus ring and the disabled look. Long text scrolls inside the `<input>` and never runs under the
+  icons; RTL mirrors through the flex row.
+- `input-size` (`xs` / `sm` / `lg` / `xl`; `md` = default) sets `.drp__input-wrapper--<size>` and `.drp__input--<size>`.
+- The floating calendar anchors to the wrapper. A press on the field outside the text (padding, gap, calendar icon)
+  focuses the input.
+
+#### CSS custom properties
+
+- `--drp-input-bg`, `--drp-input-color`, `--drp-input-border`, `--drp-input-border-color`,
+  `--drp-input-border-hover`, `--drp-input-border-focus`, `--drp-input-focus-shadow-size`,
+  `--drp-input-focus-shadow-color`, `--drp-input-bg-disabled`, `--drp-input-placeholder-color` - The field box and text
+- `--drp-input-size-<size>-height` / `-font` / `-padding-h` / `-padding-v` / `-icon-size` - Per `input-size` tier
+  (`-padding-h` = the wrapper's inline padding, `-padding-v` = the input's vertical padding, `-icon-size` = the calendar icon)
+- `--drp-input-gap` - Gap between the input, the ✕ and the calendar icon (default 0.6rem)
+- `--drp-input-clear-size`, `--drp-input-clear-icon-size`, `--drp-input-clear-color`, `--drp-input-clear-bg-hover` - The ✕
 - `--drp-icon-calendar` - The calendar glyph (mask image); `icons: { calendar: … }` replaces it by name
-- `--drp-input-size-<size>-icon-size` - Calendar icon size per `input-size`
 - `--drp-input-icon-opacity` - Opacity of the calendar icon
-- `--drp-input-clear-inset` - Gap between the ✕ and the calendar icon
-
-#### How to Style Your Input
-
-**You must style the input element using your own CSS** in your application:
 
 ```css
-/* Your global CSS or component styles */
-web-daterangepicker input {
-  padding: 0.75rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.375rem;
-  font-size: 1rem;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-web-daterangepicker input:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-web-daterangepicker input:disabled {
-  background-color: #f3f4f6;
-  cursor: not-allowed;
-  opacity: 0.6;
+web-daterangepicker {
+  --drp-input-border: 2px solid #3b82f6;
+  --drp-input-border-focus: 2px solid #1d4ed8;
+  --drp-input-gap: 4px;
 }
 ```
 
-#### Wrapper Class Approach
-
-The component adds a `.drp-date-picker-input` wrapper class that you can target:
-
-```css
-/* Style the wrapper */
-.drp-date-picker-input {
-  position: relative;
-}
-
-/* Style the input inside the wrapper */
-.drp-date-picker-input input {
-  padding: 0.75rem 2.5rem 0.75rem 0.75rem; /* Extra padding-right for icon */
-  border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  transition: border-color 150ms;
-}
-
-.drp-date-picker-input input:hover {
-  border-color: #9ca3af;
-}
-
-.drp-date-picker-input input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-```
-
-#### Alternative: Use Your Own Input
-
-Instead of letting the component create the input, you can provide your own pre-styled input:
-
-```html
-<web-daterangepicker>
-  <input
-    type="text"
-    class="my-custom-input"
-    placeholder="Select date"
-  />
-</web-daterangepicker>
-```
-
-```css
-/* Your custom input class */
-.my-custom-input {
-  /* Full control over input styling */
-  padding: 1rem;
-  border: 2px solid #3b82f6;
-  border-radius: 9999px;
-  font-size: 1.125rem;
-  /* ... */
-}
-```
-
-#### What DOES Work
-
-These CSS properties **do work** on the input element:
-
-✅ All basic styling:
-- `padding`, `margin`, `border`, `border-radius`
-- `background-color`, `color`, `font-size`, `font-family`
-- `width`, `height`, `box-sizing`
-- Pseudo-classes: `:hover`, `:focus`, `:disabled`, `:placeholder`
-- Transitions and animations
-
-✅ Flexbox/Grid parent styling:
-- Wrap the `<web-daterangepicker>` in a flex/grid container
-- Control layout and positioning normally
-
-#### What Does NOT Work
-
-These approaches **will not work**:
-
-❌ Trying to style from inside shadow DOM:
-```css
-/* Inside component styles - THIS WON'T WORK */
-input {
-  border: 1px solid red; /* Cannot reach light DOM */
-}
-```
-
-❌ CSS variables in shadow DOM to style input:
-```css
-/* Inside component - THIS WON'T WORK */
-:host {
-  --input-border-color: red;
-}
-
-/* Light DOM input cannot access shadow DOM variables */
-```
-
-❌ Using `::part()` or `::slotted()` on input:
-- Input is not in a slot or exposed as a part
-
-#### Framework-Specific Examples
-
-**Vue 3 / Scoped Styles:**
-```vue
-<template>
-  <web-daterangepicker></web-daterangepicker>
-</template>
-
-<style scoped>
-/* :deep() pierces component boundary */
-web-daterangepicker :deep(input) {
-  padding: 1rem;
-  border: 1px solid #ccc;
-}
-</style>
-```
-
-**React / CSS Modules:**
-```jsx
-<div className={styles.pickerWrapper}>
-  <web-daterangepicker></web-daterangepicker>
-</div>
-```
-
-```css
-/* styles.module.css */
-.pickerWrapper input {
-  padding: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 0.5rem;
-}
-```
-
-**Svelte:**
-```svelte
-<web-daterangepicker></web-daterangepicker>
-
-<style>
-  :global(web-daterangepicker input) {
-    padding: 1rem;
-    border: 1px solid #ccc;
-  }
-</style>
-```
-
-#### Design System Integration
-
-If you're using a design system (Material UI, Bootstrap, Tailwind, etc.), apply your input classes directly:
-
-**Tailwind CSS:**
-```html
-<web-daterangepicker>
-  <input
-    type="text"
-    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-  />
-</web-daterangepicker>
-```
-
-**Bootstrap:**
-```html
-<web-daterangepicker>
-  <input type="text" class="form-control" />
-</web-daterangepicker>
-```
-
-#### Summary
-
-- ✅ **Calendar styling**: Fully controlled by component `--drp-*` CSS custom properties
-- ❌ **Input styling**: Must be handled by you in your application CSS
-- 💡 **Reason**: Shadow DOM encapsulation keeps calendar styles isolated but prevents styling light DOM elements
-- 🎯 **Solution**: Style `web-daterangepicker input` selector in your global/component CSS
+For anything the tokens don't cover, inject CSS into the shadow root (`getCustomStylesCallback` / `custom-styles`)
+and target `.drp__input-wrapper` (the box) / `.drp__input` (the text).
 
 ---
 

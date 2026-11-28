@@ -436,6 +436,8 @@ Available size values (consistent across all): xs, sm, md (default), lg, xl
 
 Size attributes:
 - input-size: Input field size (floating mode only)
+  The field box is .drp__input-wrapper (flex row: borderless input, X, calendar icon; gap --drp-input-gap);
+  the --drp-input-* tokens and the focus ring (:focus-within) are on the wrapper, not on .drp__input.
 - spacing: Calendar spacing scale
 - font-size: Calendar font size scale
 - cell-size: Calendar day cell size
