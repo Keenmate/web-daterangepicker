@@ -173,9 +173,19 @@ test('returning false on a wheel row click leaves the column where it is', async
     await open(page, 'wheel');
     const col = p.locator('[data-wheel-list="hours"]');
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    // The wheel centres on the current hour: click a row next to it that is already fully in view, so click()'s
+    // own scroll-into-view moves nothing (scrolling the wheel would pick a value).
+    const value = await col.evaluate((c) => {
+        const box = c.getBoundingClientRect(), mid = (box.top + box.bottom) / 2;
+        const rows = Array.from(c.querySelectorAll<HTMLElement>('[data-wheel-value]')).filter((r) => {
+            const b = r.getBoundingClientRect();
+            return b.top >= box.top && b.bottom <= box.bottom && !(b.top <= mid && b.bottom >= mid);
+        });
+        return rows[0]!.dataset.wheelValue!;
+    });
     const before = await col.evaluate((c) => c.scrollTop);
     await p.evaluate((el: any) => { el.beforeScrollCallback = () => false; return el.whenSettled(); });
-    await p.locator('[data-wheel-list="hours"] [data-wheel-value="12"]').click();
+    await p.locator(`[data-wheel-list="hours"] [data-wheel-value="${value}"]`).click();
     await page.waitForTimeout(300);
     expect(await col.evaluate((c) => c.scrollTop)).toBe(before);
 });

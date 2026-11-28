@@ -104,10 +104,12 @@ test('an action with shortcut: Mod+T shows a keycap and runs on the chord while 
     const today = p.locator('.drp__button--today');
     await expect(today.locator('kbd.drp__button-shortcut')).toHaveText(/^(Ctrl\+T|⌘T)$/);
     await expect(p.locator('.drp__button--clear kbd')).toHaveCount(0);
+    // Press the modifier the keycap names: Playwright's Desktop Safari reports a Mac UA (Mod = ⌘) on any host OS.
+    const chord = (await today.locator('kbd').textContent()) === '⌘T' ? 'Meta+t' : 'Control+t';
 
     // focus is in the input (a typing target) — a chord with a modifier still fires
     await expect(inputOf(p)).toBeFocused();
-    await page.keyboard.press('ControlOrMeta+t');
+    await page.keyboard.press(chord);
     await expect.poll(() => page.evaluate(() => (window as any).__shortcutActions)).toEqual(['today']);
     await expect(inputOf(p)).not.toHaveValue('');
 });
