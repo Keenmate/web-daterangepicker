@@ -386,7 +386,7 @@ export function renderDays(picker: any, monthIndex: number, date: Date) {
                     date: dayData.date,
                     dateString: Validation.formatDateKey(dayData.date),
                     dayNumber: dayData.day,
-                    isDayDisabled: picker.isDateDisabled(dayData.date),
+                    isDayDisabled: picker.isDayDisabled(dayData.date, dateInfo),
                     isSelected: false, // Will be set below
                     isStartDate: false,
                     isEndDate: false,
@@ -439,10 +439,8 @@ export function renderDays(picker: any, monthIndex: number, date: Date) {
             // Check for special date info (for styling classes and disabled state)
             const dateInfo = picker.getDayMetadata(dayData.date);
 
-            // Check if date is disabled - use dateInfo.isDayDisabled if available, otherwise standard validation
-            const isDayDisabled = (dateInfo && dateInfo.isDayDisabled !== undefined)
-                ? dateInfo.isDayDisabled
-                : picker.isDateDisabled(dayData.date);
+            // One answer for the cell and every day ctx: metadata override, else the date rules
+            const isDayDisabled = picker.isDayDisabled(dayData.date, dateInfo);
 
             if (isDayDisabled) {
                 classes.push('drp__day--disabled');
@@ -610,7 +608,7 @@ function processRenderCallbacks(picker: any, monthIndex: number, daysContainer: 
         }
 
         // Build DayRenderContext object
-        const isDayDisabled = picker.isDateDisabled(date);
+        const isDayDisabled = picker.isDayDisabled(date); // metadata override included — same answer as the cell
         const isToday = picker.isToday(date);
         const isWeekend = date.getDay() === 0 || date.getDay() === 6;
 

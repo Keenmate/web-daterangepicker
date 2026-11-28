@@ -58,6 +58,18 @@
     </div>
 
     <div class="fixture">
+        <div class="fixture-label">metadata-disabled day (specialDates isDayDisabled) — renderDayCallback ctx records isDayDisabled</div>
+        <web-daterangepicker id="meta-disabled-render" selection-mode="single"
+            initial-date="2026-06-15"></web-daterangepicker>
+    </div>
+
+    <div class="fixture">
+        <div class="fixture-label">metadata-disabled day (getDateMetadataCallback) — renderDayContentCallback ctx records isDayDisabled</div>
+        <web-daterangepicker id="meta-disabled-content" selection-mode="single"
+            initial-date="2026-06-15"></web-daterangepicker>
+    </div>
+
+    <div class="fixture">
         <div class="fixture-label">getUnifiedHeaderCallback — replaces unified-header text</div>
         <web-daterangepicker id="unified-header" selection-mode="range"
             initial-date="2026-06-15" visible-month-count="3"
@@ -113,6 +125,27 @@
                 off: true
             }
         ];
+
+        // One "is this day disabled" answer: the ctx must agree with the cell for a metadata-disabled day.
+        window.__dayDisabledRender = {};
+        {
+            const el = document.getElementById('meta-disabled-render');
+            el.specialDates = [{ date: '2026-06-18', badgeText: 'X', isDayDisabled: true }];
+            el.renderDayCallback = ({ dateString, isDayDisabled }) => {
+                window.__dayDisabledRender[dateString] = isDayDisabled;
+                return null;
+            };
+        }
+        window.__dayDisabledContent = {};
+        {
+            const el = document.getElementById('meta-disabled-content');
+            el.getDateMetadataCallback = ({ dateString }) =>
+                dateString === '2026-06-19' ? { isDayDisabled: true } : null;
+            el.renderDayContentCallback = ({ dateString, isDayDisabled }) => {
+                window.__dayDisabledContent[dateString] = isDayDisabled;
+                return null;
+            };
+        }
 
         document.getElementById('unified-header').getUnifiedHeaderCallback = ({ firstMonth, lastMonth, monthNames }) =>
             `${monthNames[firstMonth.getMonth()]} → ${monthNames[lastMonth.getMonth()]}`;

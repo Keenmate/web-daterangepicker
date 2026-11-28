@@ -26,6 +26,22 @@ test('renderDayCallback returning an HTMLElement fully replaces the day content'
     await expect(dayByDate(p, '2026-06-20').locator('[data-testid="fullday"]')).toHaveText('★');
 });
 
+test('a metadata-disabled day (specialDates) reports isDayDisabled: true in the renderDayCallback ctx, like its cell', async ({ page }) => {
+    const p = await open(page, 'meta-disabled-render');
+
+    await expect(dayByDate(p, '2026-06-18')).toHaveClass(/drp__day--disabled/);
+    await expect.poll(() => page.evaluate(() => (window as any).__dayDisabledRender['2026-06-18'])).toBe(true);
+    expect(await page.evaluate(() => (window as any).__dayDisabledRender['2026-06-17'])).toBe(false);
+});
+
+test('a metadata-disabled day (getDateMetadataCallback) reports isDayDisabled: true in the renderDayContentCallback ctx', async ({ page }) => {
+    const p = await open(page, 'meta-disabled-content');
+
+    await expect(dayByDate(p, '2026-06-19')).toHaveClass(/drp__day--disabled/);
+    await expect.poll(() => page.evaluate(() => (window as any).__dayDisabledContent['2026-06-19'])).toBe(true);
+    expect(await page.evaluate(() => (window as any).__dayDisabledContent['2026-06-20'])).toBe(false);
+});
+
 // =============================================================================
 // getCustomStylesCallback
 // =============================================================================

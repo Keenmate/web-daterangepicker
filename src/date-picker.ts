@@ -1151,6 +1151,17 @@ class DateRangePickerEngine {
     }
 
     /**
+     * THE "is this day disabled" answer — the cell's disabled state and every day ctx
+     * (`renderDayCallback`, `renderDayContentCallback`, tooltip callbacks) read it.
+     * A day's metadata `isDayDisabled` (getMonthDataCallback / getDateMetadataCallback /
+     * specialDates via `isDayDisabledMember`) wins; otherwise the rule-based isDateDisabled().
+     * Pass `metadata` when it is already looked up (avoids a second getDateMetadataCallback call).
+     */
+    isDayDisabled(date: Date, metadata: DayMetadata | null = this.getDayMetadata(date)): boolean {
+        return metadata?.isDayDisabled ?? this.isDateDisabled(date);
+    }
+
+    /**
      * Get additional info for a date (special styling, labels, etc.)
      * Priority: bulkMetadataCache > callback > specialDates
      */

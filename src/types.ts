@@ -1070,7 +1070,7 @@ export interface DayContext extends PickerRenderContext {
   dayNumber: number;           // Day of month (1-31)
 
   // State flags
-  isDayDisabled: boolean;      // THIS DAY is disabled (cannot be picked); the component's state is `isDisabled`
+  isDayDisabled: boolean;      // THIS DAY is disabled (cannot be picked) — the date rules or the day's metadata `isDayDisabled`, same answer as the cell (getDateMetadataCallback's own ctx: the date rules only); the component's state is `isDisabled`
   isSelected?: boolean;        // Day is selected (single mode or start/end in range mode)
   isStartDate?: boolean;       // Day is the range start date
   isEndDate?: boolean;         // Day is the range end date
