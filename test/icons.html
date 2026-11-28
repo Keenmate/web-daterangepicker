@@ -26,6 +26,18 @@
             initial-date="2026-06-15"></web-daterangepicker>
     </div>
 
+    <div class="fixture">
+        <div class="fixture-label">named icons (prevMonth / nextMonth / clearSelection / closeMessage) — el.icons / page map set by the spec</div>
+        <web-daterangepicker id="named" selection-mode="single" value="2026-06-18"
+            initial-date="2026-06-15"></web-daterangepicker>
+    </div>
+
+    <div class="fixture">
+        <div class="fixture-label">icons JSON attribute</div>
+        <web-daterangepicker id="named-attr" selection-mode="single" positioning-mode="inline"
+            initial-date="2026-06-15" icons='{"nextMonth":"<b class=\"attr-next\">&gt;</b>"}'></web-daterangepicker>
+    </div>
+
     <script type="module" src="/src/index.ts"></script>
 </body>
 </html>

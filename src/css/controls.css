@@ -172,11 +172,47 @@
   background: var(--drp-input-clear-bg-hover);
 }
 
-.drp__input-clear::before {
-  content: '';
-  width: var(--drp-input-clear-icon-size);
-  height: var(--drp-input-clear-icon-size);
+/* The ✕ = the picker's `clearSelection` icon (core renderIcon, `icons` map). */
+.drp__input-clear > .drp__icon-slot {
+  --_drp-icon-size: var(--drp-input-clear-icon-size);
+}
+
+.drp__glyph--clearSelection {
+  --_drp-glyph: var(--drp-icon-clear);
+}
+
+/* ==============================================================================
+   THE PICKER'S OWN ICONS (core renderIcon `defaults`, src/icons.ts DRP_ICONS)
+   ==============================================================================
+   An icon slot (`[data-drp-icon]`) is sized by its owner (--_drp-icon-size); the icon
+   inside fills it. The default glyph is a span masked from its --drp-icon-* token in
+   currentColor; el.icons / window.components.icons / the renderIconCallback hooks
+   replace it by name (the slot still sizes the replacement). `:is(*, .km-icon)`
+   outranks core's `.km-icon` 1em box. */
+.drp__icon-slot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--_drp-icon-size);
+  line-height: 1;
+}
+
+.drp__icon-slot > :is(*, .km-icon) {
+  flex: none;
+  width: var(--_drp-icon-size);
+  height: var(--_drp-icon-size);
+  font-size: var(--_drp-icon-size);
+}
+
+.drp__glyph {
+  display: block;
   background-color: currentColor;
-  -webkit-mask: var(--drp-icon-clear) center / contain no-repeat;
-          mask: var(--drp-icon-clear) center / contain no-repeat;
+  -webkit-mask: var(--_drp-glyph) center / contain no-repeat;
+          mask: var(--_drp-glyph) center / contain no-repeat;
+}
+
+.drp__glyph-text {
+  text-align: center;
+  line-height: 1;
 }

@@ -25,9 +25,10 @@ function hostVar(page: Page, id: string, name: string) {
     );
 }
 
-function pseudoBefore(page: Page, selector: string, prop: string) {
-    return page.locator(selector).evaluate(
-        (el, p) => getComputedStyle(el, '::before')[p as any] as string,
+/** A computed style of the default glyph inside a nav button (the `prevMonth` / `nextMonth` icon slot). */
+function navGlyph(page: Page, selector: string, prop: string) {
+    return page.locator(`${selector} .drp__glyph`).evaluate(
+        (el, p) => getComputedStyle(el)[p as any] as string,
         prop,
     );
 }
@@ -56,8 +57,8 @@ test('--drp-icon-clear follows --drp-icon-close (shared ✕ glyph)', async ({ pa
 });
 
 test('prev/next nav share ONE directional chevron glyph (single mask)', async ({ page }) => {
-    const prevMask = await pseudoBefore(page, '#default-icon .drp__nav--prev', 'maskImage');
-    const nextMask = await pseudoBefore(page, '#default-icon .drp__nav--next', 'maskImage');
+    const prevMask = await navGlyph(page, '#default-icon .drp__nav--prev', 'maskImage');
+    const nextMask = await navGlyph(page, '#default-icon .drp__nav--next', 'maskImage');
     expect(prevMask).toBe(nextMask);
     expect(prevMask).not.toBe('none');
     expect(prevMask).toContain('data:image/svg+xml');
@@ -69,7 +70,7 @@ test('the shared chevron is rotated per direction (prev 180°, next 0°)', async
 
     // …and the rotation is actually applied to the prev glyph: rotate(180deg)
     // serialises to a matrix whose first component is exactly -1.
-    const prevTransform = await pseudoBefore(page, '#default-icon .drp__nav--prev', 'transform');
+    const prevTransform = await navGlyph(page, '#default-icon .drp__nav--prev', 'transform');
     expect(prevTransform).toMatch(/^matrix\(-1,/);
 });
 

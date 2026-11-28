@@ -305,18 +305,32 @@ first one's tooltip).
 ICONS IN BUTTONS
 ----------------
 `text` is set as PLAIN TEXT - HTML in `text` is no longer injected. `icon` /
-`getIconCallback` are part of the core ActionItem shape. For icon glyphs on the
-footer buttons, style a cssClass:
+`getIconCallback` are part of the core ActionItem shape; the icon string goes
+through core renderIcon: markup raw -> el.icons -> page window.components.icons
+('web-daterangepicker.<name>' before '<name>') -> built-in name ('check',
+'close', ... masked from --base-icon-<name>) -> el.renderIconCallback -> page
+window.components.renderIconCallback -> ASCII class names
+(<i class="drp__icon fa-solid fa-star">, the icon font's CSS must reach the
+shadow root via customStyles) -> text.
 
 el.actionButtons = [
-  { action: 'today', text: 'Today', cssClass: 'with-icon icon-today', tooltip: 'Jump to today' },
-  { action: 'clear', text: 'Clear', isDanger: true }
+  { action: 'today', text: 'Today', icon: 'fa-regular fa-calendar', tooltip: 'Jump to today' },
+  { id: 'go', text: 'Go', icon: 'rocket' },
+  { action: 'clear', text: 'Clear', icon: 'close', isDanger: true }
 ];
+el.renderIconCallback = (name) => name === 'rocket' ? '<svg viewBox="0 0 24 24">...</svg>' : null;
 
-el.getCustomStylesCallback = () => `
-  .with-icon { display: inline-flex; align-items: center; gap: 0.375rem; }
-  .icon-today::before { content: '\\1F4C5'; }
-`;
+THE PICKER'S OWN ICONS (icons map)
+----------------------------------
+Named icons: prevMonth / nextMonth (month arrows), clearSelection (input X),
+closeMessage (message X). Replace by name, like labels:
+
+el.icons = { prevMonth: 'fa-solid fa-chevron-left', nextMonth: 'fa-solid fa-chevron-right' };
+// <web-daterangepicker icons='{"clearSelection":"close"}'>
+window.components.icons = { 'web-daterangepicker.closeMessage': '✖' };   // page-wide
+
+Changing a map / hook later repaints the icons in place (selection kept).
+Each icon is a child of its button (.drp__glyph--prevMonth), not ::before.
 
 BUSINESS PERIOD PRESETS
 -----------------------

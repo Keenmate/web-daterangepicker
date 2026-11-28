@@ -13,7 +13,7 @@
  * Dependencies: @keenmate/web-components-core (escapeHtml, positioning, actions)
  */
 
-import type { ShowMessageOptions, DatePickerOptions, DateRange, FormatOptions, TimeFormatOptions, SelectedTime, MonthDisplay, DecoratedDate, DayMetadata, DateRangePickerLabels, DateRangePickerAction, DateRangePickerActionItem, DateRangePickerActionEventDetail, LoaderTarget, LockAspect, PickerContext, PickerRenderContext, ChangeEventDetail, DateRangePickerController, SelectionCountContext } from './types';
+import type { ShowMessageOptions, DatePickerOptions, DateRange, FormatOptions, TimeFormatOptions, SelectedTime, MonthDisplay, DecoratedDate, DayMetadata, DateRangePickerLabels, DateRangePickerIconName, DateRangePickerAction, DateRangePickerActionItem, DateRangePickerActionEventDetail, LoaderTarget, LockAspect, PickerContext, PickerRenderContext, ChangeEventDetail, DateRangePickerController, SelectionCountContext } from './types';
 import * as Validation from './date-picker-validation';
 import * as DateFormat from './date-format';
 import * as Rendering from './date-picker-rendering';
@@ -27,6 +27,7 @@ import { createLabels, createLabelsView, resolveLocaleSettings, getMonthNames, g
 import { drpLogger, navigationLogger } from './logger';
 import { createTooltip, type TooltipHandle, type PopoverHandle } from '@keenmate/web-components-core/positioning';
 import { createRovingFocus, type RovingFocus } from '@keenmate/web-components-core/a11y';
+import { drpIconSlot, repaintIconSlots } from './icons';
 import { adoptStyles, createAsyncRunner, type PointerDrag, createPresentationContext, deepActiveElement, registerOverlay, type OverlayHandle, escapeHtml, getEnvironment, ICON_CSS, isImeEnter, observeTextInput, renderIcon, withComponentContext, type ModalSession, type PresentationContext } from '@keenmate/web-components-core';
 import { formatShortcut, isTypingTarget, matchesShortcut, normalizeActionItems, readActionDataset, resolveActionItem, runAction, type ActionSource } from '@keenmate/web-components-core/actions';
 // Import styles for static injection (only used when injectGlobalStyles is called)
@@ -350,6 +351,7 @@ class DateRangePickerEngine {
             renderSummaryCallback: options.renderSummaryCallback,
             renderLoadingCallback: options.renderLoadingCallback ?? null,
             renderIconCallback: options.renderIconCallback ?? null,
+            icons: options.icons ?? null, // unused by the engine: renderIcon reads it off the host (el.icons)
             beforeSelectCallback: options.beforeSelectCallback,
             beforeMonthChangeCallback: options.beforeMonthChangeCallback,
             beforeScrollCallback: options.beforeScrollCallback,
@@ -1447,9 +1449,9 @@ class DateRangePickerEngine {
             const rangeAction = this.options.isUnifiedHeaderInteractive ? ' data-drp-action="toggle-unified-rolling"' : '';
 
             this.unifiedHeader.innerHTML = `
-                <button class="drp__nav drp__nav--prev" data-drp-action="unified-prev"></button>
+                <button class="drp__nav drp__nav--prev" data-drp-action="unified-prev">${this.iconSlot('prevMonth')}</button>
                 <div class="drp__unified-range${rangeClass}"${rangeAction}></div>
-                <button class="drp__nav drp__nav--next" data-drp-action="unified-next"></button>
+                <button class="drp__nav drp__nav--next" data-drp-action="unified-next">${this.iconSlot('nextMonth')}</button>
             `;
 
             // Create unified rolling selector
@@ -1501,9 +1503,9 @@ class DateRangePickerEngine {
                     <div class="drp__month-year"></div>
                 </div>`
                 : `<div class="drp__header">
-                    <button class="drp__nav drp__nav--prev" data-drp-action="prev" data-month-index="${i}"></button>
+                    <button class="drp__nav drp__nav--prev" data-drp-action="prev" data-month-index="${i}">${this.iconSlot('prevMonth')}</button>
                     <div class="drp__month-year" data-drp-action="toggle-rolling" data-month-index="${i}"></div>
-                    <button class="drp__nav drp__nav--next" data-drp-action="next" data-month-index="${i}"></button>
+                    <button class="drp__nav drp__nav--next" data-drp-action="next" data-month-index="${i}">${this.iconSlot('nextMonth')}</button>
                 </div>`;
 
             monthCalendar.innerHTML = `
@@ -1628,7 +1630,7 @@ class DateRangePickerEngine {
         this.messageElement.className = 'drp__message';
         this.messageElement.innerHTML = `
             <span class="drp__message-text"></span>
-            <button class="drp__message-close" data-drp-action="hide-message" aria-label="${escapeHtml(this.labels.text('ariaLabels.close'))}">&times;</button>
+            <button class="drp__message-close" data-drp-action="hide-message" aria-label="${escapeHtml(this.labels.text('ariaLabels.close'))}">${this.iconSlot('closeMessage')}</button>
         `;
         this.calendar.appendChild(this.messageElement);
 
@@ -1768,13 +1770,15 @@ class DateRangePickerEngine {
                 return;
             }
 
-            const action = target.dataset.drpAction;
-            const monthIndexAttr = target.dataset.monthIndex;
+            // The internal control the click landed in — a nav button's icon slot is inside it.
+            const actionEl = target.closest<HTMLElement>('[data-drp-action]');
+            const action = actionEl && this.calendar.contains(actionEl) ? actionEl.dataset.drpAction : undefined;
+            const monthIndexAttr = action ? actionEl!.dataset.monthIndex : undefined;
             const monthIndex = monthIndexAttr ? parseInt(monthIndexAttr) : 0;
 
             // Check if navigation button is disabled (respects rollingYearRange/rollingMonthRange boundaries)
             if (action === 'prev' || action === 'next' || action === 'unified-prev' || action === 'unified-next') {
-                const button = target as HTMLButtonElement;
+                const button = actionEl as HTMLButtonElement;
                 if (button.disabled || button.classList.contains('drp__nav--disabled')) {
                     return;
                 }
@@ -3295,6 +3299,21 @@ class DateRangePickerEngine {
     /** Full-lock convenience: `true` when every aspect is locked; setting it locks/unlocks all. */
     get readonly(): boolean { return Lock.ALL_LOCK_ASPECTS.every(a => this._lockedAspects.has(a)); }
     set readonly(value: boolean) { if (value) Lock.lock(this); else Lock.unlock(this); }
+
+    /** An icon slot of drp's own named icon (`prevMonth` / `nextMonth` / `closeMessage`, core `renderIcon`). */
+    private iconSlot(name: DateRangePickerIconName): string {
+        return drpIconSlot(name, this.options.hostElement ?? null, this.options.renderIconCallback ?? null);
+    }
+
+    /**
+     * Re-render every icon in place — the nav arrows (`data-drp-icon` slots) and the action buttons — the
+     * element's `iconsChanged()` path (`icons`, the page-wide `window.components.icons` or a
+     * `renderIconCallback` changed). Keeps the selection, the shown months and an open calendar.
+     */
+    repaintIcons(): void {
+        repaintIconSlots(this.calendar, this.options.hostElement ?? null, this.options.renderIconCallback ?? null);
+        this.renderCalendar(); // the action bar re-renders with the calendar
+    }
 
     // Rendering methods - wrappers for pure functions
     renderCalendar() {

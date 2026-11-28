@@ -92,35 +92,36 @@
   border: var(--drp-nav-border);
 }
 
-/* Prev/next arrows: one directional Lucide chevron mask (--drp-icon-chevron, points
-   right), rotated per direction — font-independent, unlike the old ‹ › text glyphs
-   which shifted with the page font. Both directions share the single glyph so a
-   theme skins the chevron once (via --base-icon-chevron / --drp-icon-chevron). */
-.drp__nav--prev::before,
-.drp__nav--next::before {
-  content: '';
-  width: var(--drp-nav-icon-size);
-  height: var(--drp-nav-icon-size);
-  background-color: currentColor;
-  -webkit-mask: var(--drp-icon-chevron) center / contain no-repeat;
-          mask: var(--drp-icon-chevron) center / contain no-repeat;
+/* Prev/next arrows: the picker's `prevMonth` / `nextMonth` icons (core renderIcon,
+   `icons` map). The default glyph is one directional Lucide chevron mask
+   (--drp-icon-chevron, points right), rotated per direction — font-independent, and a
+   theme skins the chevron once (via --base-icon-chevron / --drp-icon-chevron). A
+   replacement icon (el.icons / window.components.icons / renderIconCallback) is drawn
+   as is, sized by the slot. */
+.drp__nav > .drp__icon-slot {
+  --_drp-icon-size: var(--drp-nav-icon-size);
 }
 
-.drp__nav--prev::before {
+.drp__glyph--prevMonth,
+.drp__glyph--nextMonth {
+  --_drp-glyph: var(--drp-icon-chevron);
+}
+
+.drp__glyph--prevMonth {
   transform: rotate(var(--drp-nav-icon-rotate-prev, 180deg));
 }
 
-.drp__nav--next::before {
+.drp__glyph--nextMonth {
   transform: rotate(var(--drp-nav-icon-rotate-next, 0deg));
 }
 
 /* RTL: the header mirrors (prev sits on the right), so the chevrons swap their
    rotations — each points outward, in its visual direction. */
-:host(:dir(rtl)) .drp__nav--prev::before {
+:host(:dir(rtl)) .drp__glyph--prevMonth {
   transform: rotate(var(--drp-nav-icon-rotate-next, 0deg));
 }
 
-:host(:dir(rtl)) .drp__nav--next::before {
+:host(:dir(rtl)) .drp__glyph--nextMonth {
   transform: rotate(var(--drp-nav-icon-rotate-prev, 180deg));
 }
 

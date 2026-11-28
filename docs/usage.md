@@ -25,7 +25,7 @@ page see the README quick start; for theming see
   - [Month navigation & bulk metadata loading (`beforeMonthChangeCallback` / `getMonthDataCallback`)](#month-navigation--bulk-metadata-loading-beforemonthchangecallback--getmonthdatacallback)
   - [Scrolling (`beforeScrollCallback`)](#scrolling-beforescrollcallback)
   - [Messages & actions](#messages--actions)
-  - [Action-button icons](#action-button-icons)
+  - [Icons](#icons)
   - [Labels (i18n)](#labels-i18n)
   - [Locking (read-only)](#locking-read-only)
   - [Responsive rules](#responsive-rules)
@@ -50,6 +50,7 @@ properties use camelCase (`selectionMode`).
 | `defer` | `boolean` | `false` | Hold the first build until `el.release()` / removing the attribute (core; property `shouldDefer`) |
 | `locale` | `string` | unset | BCP-47 locale for the shown date format (unset `date-format-mask`), `Intl` month / weekday names, the `auto` week start and `{ctx.count}` numbers. Unset (`el.locale` reads `null`; `auto` = unset) = the page-wide `window.components.locale`, else the browser language |
 | `labels` | JSON | English | UI strings, partial — see [Labels](#labels-i18n) |
+| `icons` | JSON | — | Icon overrides by name (`prevMonth`, `nextMonth`, `clearSelection`, `closeMessage`) — see [Icons](#icons) |
 | `week-start-day` | `'auto' \| 0–6` | `'auto'` | First day of week (0 = Sunday, 1 = Monday, …; `'auto'` detects from locale) |
 | `min-date` | `string` | — | Minimum selectable date (`YYYY-MM-DD`) |
 | `rolling-year-range` | `string` | shown year ±1 | Years offered by the rolling year selector: `2024`, `2022-2026`, relative `-5:+5` (signed sides count from today's year) or mixed `2020:+2`. A malformed value warns and keeps the previous one |
@@ -867,13 +868,36 @@ picker.hideMessage();
 - `data-action="today" | "now" | "clear" | "apply"` — runs that built-in, then fires the `action` event.
 - The message's own ✕ close button is internal and fires nothing; to dismiss from your own button, handle its `action` event and call `hideMessage()`.
 
-### Action-button icons
+### Icons
 
-A footer button's `icon` (`actionButtons`) goes through core `renderIcon`: markup raw, a built-in name
-(`check`, `close`, …) as a masked glyph, then the element's `renderIconCallback`, the page-wide
-`window.components.renderIconCallback` (`null` = "not mine"), an icon-font class list
-(`<i class="drp__icon fa-solid fa-flag">`), anything else as text. Changing
-`window.components.renderIconCallback` later repaints the icons (selection and an open calendar stay).
+The picker's own icons have **names**, and a footer button's `icon` (`actionButtons`) is an icon string — both
+render through core `renderIcon`. Replace a named icon like a label, by name:
+
+| Name | Where | Default |
+|------|-------|---------|
+| `prevMonth` | the "previous month" arrow (per-month and unified header) | chevron masked from `--drp-icon-chevron`, rotated (`--drp-nav-icon-rotate-prev`) |
+| `nextMonth` | the "next month" arrow | the same chevron (`--drp-nav-icon-rotate-next`) |
+| `clearSelection` | the ✕ inside the input (clears the selection) | masked from `--drp-icon-clear` |
+| `closeMessage` | the × closing the message bar (`showMessage`) | the text `×` |
+
+```javascript
+picker.icons = { prevMonth: 'fa-solid fa-chevron-left', nextMonth: 'fa-solid fa-chevron-right' }; // this picker
+// or the JSON attribute: <web-daterangepicker icons='{"clearSelection":"fa-solid fa-xmark"}'>
+window.components.icons = { 'web-daterangepicker.closeMessage': '✖', clearSelection: 'close' };   // every picker on the page
+```
+
+A value is an icon string, read by the same rules as a button `icon`: markup raw, the `icons` map, the page-wide
+flat `window.components.icons` (`'web-daterangepicker.<name>'` before `'<name>'`), a built-in name (`check`,
+`close`, `chevron`, … — a masked `--base-icon-<name>` glyph; never sent to a hook), the element's
+`renderIconCallback`, the page-wide `window.components.renderIconCallback` (`null` = "not mine"), then the picker's own
+glyph (for its names), an icon-font class list (`<i class="drp__icon fa-solid fa-flag">`), anything else as text.
+The maps apply to button `icon` strings too. Unmapped names keep their look. A replacement is drawn as is — no
+rotation and no RTL mirroring (the default chevron points outward in RTL; give an RTL page direction-aware icons).
+
+Each named icon is a child element of its button (`.drp__nav > [data-drp-icon] > .drp__glyph--prevMonth`), not the
+button's `::before` — custom CSS aimed at `.drp__nav--prev::before` / `.drp__input-clear::before` must target the child.
+Changing `icons`, `window.components.icons`, `renderIconCallback` or `window.components.renderIconCallback` after the
+picker rendered repaints the icons in place (selection, the shown months and an open calendar stay).
 An icon font's CSS must reach the shadow root — load it through `customStyles` / the page-wide
 `window.components['web-daterangepicker'].customStyles` (an `@import` is hoisted to the document head so
 its `@font-face` loads; see [theming](theming.md)).

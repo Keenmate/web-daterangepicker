@@ -1,4 +1,4 @@
-import { test, expect, pickerById, dayByDate } from './fixtures';
+import { test, expect, pickerById, dayByDate, open } from './fixtures';
 
 /**
  * Action-button icons are data read by core `renderIcon` (SPEC §12.33): markup raw, a built-in name masked (no hook
@@ -115,5 +115,102 @@ test.describe('page-wide renderIconCallback assigned after render (core iconsCha
         await expect(word.locator('b[data-test-icon]')).toHaveCount(1);
         expect(await p.evaluate((el: any) => el.isOpen)).toBe(true);
         await expect(dayByDate(p, '2026-06-18')).toHaveClass(/drp__day--selected/);
+    });
+});
+
+/**
+ * The picker's own named icons (rulebook C-CA-42): `prevMonth` / `nextMonth` (the nav arrows), `clearSelection`
+ * (the input ✕). `el.icons` / the `icons` JSON attribute / the page-wide `window.components.icons`
+ * (`'web-daterangepicker.<name>'` before `'<name>'`) replace one by name; unmapped names keep the masked glyph.
+ */
+test.describe('named icons (icons input, C-CA-42)', () => {
+    test.afterEach(async ({ page }) => {
+        await page.evaluate(() => { (window as any).components.icons = null; });
+    });
+
+    const slot = (p: any, sel: string, name: string) => p.locator(`${sel} [data-drp-icon="${name}"]`);
+
+    test('defaults: every named slot holds the masked drp glyph', async ({ page }) => {
+        const p = await open(page, 'named');
+        await expect(slot(p, '.drp__nav--prev', 'prevMonth').locator('.drp__glyph--prevMonth')).toHaveCount(1);
+        await expect(slot(p, '.drp__nav--next', 'nextMonth').locator('.drp__glyph--nextMonth')).toHaveCount(1);
+        await expect(slot(p, '.drp__input-clear', 'clearSelection').locator('.drp__glyph--clearSelection')).toHaveCount(1);
+    });
+
+    test('an el.icons entry replaces a named icon; the others keep their glyph', async ({ page }) => {
+        const p = await open(page, 'named');
+        await p.evaluate((el: any) => {
+            el.icons = { prevMonth: '<b class="my-prev">&lt;</b>', clearSelection: 'fa-solid fa-xmark' };
+            return el.whenSettled();
+        });
+        await expect(slot(p, '.drp__nav--prev', 'prevMonth').locator('b.my-prev')).toHaveCount(1);
+        await expect(slot(p, '.drp__input-clear', 'clearSelection').locator('i.drp__icon.fa-solid.fa-xmark')).toHaveCount(1);
+        await expect(slot(p, '.drp__nav--next', 'nextMonth').locator('.drp__glyph--nextMonth')).toHaveCount(1);
+        // The nav still works through the replaced icon.
+        await p.locator('.drp__nav--prev b.my-prev').first().click();
+        await expect(p.locator('.drp__month-year').first()).toContainText('May');
+    });
+
+    test('closeMessage: the message × is text by default and replaced by name; closing still works', async ({ page }) => {
+        const p = await open(page, 'named');
+        await p.evaluate((el: any) => el.showMessage('Heads up', { variant: 'info' }));
+        const close = p.locator('.drp__message-close');
+        await expect(close.locator('[data-drp-icon="closeMessage"]')).toHaveText('×');
+        await expect(close).toBeVisible();
+        await p.evaluate((el: any) => { el.icons = { closeMessage: 'fa-solid fa-xmark' }; return el.whenSettled(); });
+        await expect(close.locator('[data-drp-icon="closeMessage"] i.drp__icon.fa-xmark')).toHaveCount(1);
+        await close.click();
+        await expect(p.locator('.drp__message')).not.toHaveClass(/drp__message--visible/);
+    });
+
+    test('the icons JSON attribute replaces a named icon', async ({ page }) => {
+        const p = pickerById(page, 'named-attr');
+        await expect(slot(p, '.drp__nav--next', 'nextMonth').locator('b.attr-next')).toHaveCount(1);
+        await expect(slot(p, '.drp__nav--prev', 'prevMonth').locator('.drp__glyph--prevMonth')).toHaveCount(1);
+    });
+
+    test('the page-wide window.components.icons replaces a named icon ("web-daterangepicker.<name>" first); el.icons wins', async ({ page }) => {
+        const p = await open(page, 'named');
+        await page.evaluate(() => {
+            (window as any).components.icons = {
+                'web-daterangepicker.nextMonth': '<b data-page-tag>t</b>',
+                nextMonth: '<b data-page-plain>p</b>',
+                prevMonth: '<b data-page-prev>p</b>',
+            };
+        });
+        await expect(slot(p, '.drp__nav--next', 'nextMonth').locator('b[data-page-tag]')).toHaveCount(1);
+        await expect(slot(p, '.drp__nav--prev', 'prevMonth').locator('b[data-page-prev]')).toHaveCount(1);
+        await p.evaluate((el: any) => { el.icons = { prevMonth: '<b data-el-prev>e</b>' }; return el.whenSettled(); });
+        await expect(slot(p, '.drp__nav--prev', 'prevMonth').locator('b[data-el-prev]')).toHaveCount(1);
+        // Cleared → back to the glyph.
+        await p.evaluate((el: any) => { el.icons = null; return el.whenSettled(); });
+        await page.evaluate(() => { (window as any).components.icons = null; });
+        await expect(slot(p, '.drp__nav--next', 'nextMonth').locator('.drp__glyph--nextMonth')).toHaveCount(1);
+        await expect(slot(p, '.drp__nav--prev', 'prevMonth').locator('.drp__glyph--prevMonth')).toHaveCount(1);
+    });
+
+    test('changing el.icons at runtime repaints in place: selection, shown month and the open calendar kept', async ({ page }) => {
+        const p = await open(page, 'named');
+        await p.locator('.drp__nav--next').first().click();
+        await expect(p.locator('.drp__month-year').first()).toContainText('July');
+        await dayByDate(p, '2026-07-09').click();
+        await p.evaluate((el: any) => el.open());
+        await expect.poll(() => p.evaluate((el: any) => el.isOpen)).toBe(true);
+        const month = await p.locator('.drp__month-year').first().textContent();
+        await p.evaluate((el: any) => { el.icons = { nextMonth: '<b class="late-next">&gt;</b>' }; return el.whenSettled(); });
+        await expect(slot(p, '.drp__nav--next', 'nextMonth').locator('b.late-next')).toHaveCount(1);
+        expect(await p.evaluate((el: any) => el.isOpen)).toBe(true);
+        await expect(p.locator('.drp__month-year').first()).toHaveText(month!);
+        await expect(dayByDate(p, '2026-07-09')).toHaveClass(/drp__day--selected/);
+    });
+
+    test('the element renderIconCallback sees the named icons (not built-in names) and a change repaints them', async ({ page }) => {
+        const p = await open(page, 'named');
+        await p.evaluate((el: any) => {
+            el.renderIconCallback = (name: string) => (name === 'clearSelection' ? '<b class="hook-clear">x</b>' : null);
+            return el.whenSettled();
+        });
+        await expect(slot(p, '.drp__input-clear', 'clearSelection').locator('b.hook-clear')).toHaveCount(1);
+        await expect(slot(p, '.drp__nav--prev', 'prevMonth').locator('.drp__glyph--prevMonth')).toHaveCount(1);
     });
 });

@@ -93,7 +93,7 @@ button visibility, conditional buttons → action-buttons.txt
 disabled buttons, button state → action-buttons.txt
 dynamic button text → action-buttons.txt
 button tooltips → action-buttons.txt
-button icons, font awesome → action-buttons.txt
+button icons, font awesome, icons map (prevMonth / nextMonth / clearSelection / closeMessage) → action-buttons.txt
 preset ranges, quick select → action-buttons.txt
 last week, this month, quarter → action-buttons.txt
 commit-mode behavior → action-buttons.txt

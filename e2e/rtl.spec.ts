@@ -20,11 +20,11 @@ test.beforeEach(async ({ page }) => {
     await page.goto(PAGE);
 });
 
-/** The rendered `transform` of a nav button's chevron (::before). */
+/** The rendered `transform` of a nav button's chevron (the default `prevMonth` / `nextMonth` glyph). */
 function chevronTransform(p: Locator, cls: 'prev' | 'next'): Promise<string> {
     return p.evaluate((el, c) => {
-        const btn = el.shadowRoot!.querySelector(`.drp__nav--${c}`)!;
-        return getComputedStyle(btn, '::before').transform;
+        const glyph = el.shadowRoot!.querySelector(`.drp__nav--${c} .drp__glyph`)!;
+        return getComputedStyle(glyph).transform;
     }, cls);
 }
 

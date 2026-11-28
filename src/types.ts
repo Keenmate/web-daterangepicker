@@ -653,9 +653,16 @@ export interface DateRangePickerConfig {
    * after the built-in names (`check`, `close`, … — reserved, never sent here) and before
    * the page-wide `window.components.renderIconCallback`. Return markup, `''` for no icon,
    * or `null` / `undefined` for "not mine" (the page hook, then the icon-font / text rules
-   * decide). `ctx.item` is the action item.
+   * decide). `ctx.item` is the action item; the drp's own icon names (see {@link DateRangePickerIconName}) come
+   * with no extras.
    */
   renderIconCallback?: RenderIconCallback | null;
+
+  /**
+   * Icon overrides by name (core `renderIcon`, SPEC §12.33) — like `labels`, for icons. See
+   * {@link DateRangePickerIconName}. Read off the host element (`el.icons`) by core `renderIcon`.
+   */
+  icons?: DateRangePickerIcons | null;
 
   /**
    * Callback to customize unified header range display text
@@ -817,6 +824,25 @@ export interface DatePickerOptions extends Omit<DateRangePickerConfig, ElementOn
   isRtl?: () => boolean;
   container?: HTMLElement; // Where to append the calendar (default: document.body)
 }
+
+/**
+ * The picker's own icon names — the keys of the `icons` input (core `renderIcon`, SPEC §12.33, rulebook C-CA-42):
+ * - `prevMonth` / `nextMonth` — the month navigation arrows (per-month headers and the unified header)
+ * - `clearSelection` — the ✕ inside the input (clears the selection)
+ * - `closeMessage` — the × closing the message bar (`showMessage`)
+ *
+ * The defaults are glyphs masked from the `--drp-icon-chevron` (rotated per direction, mirrored in RTL) and
+ * `--drp-icon-clear` tokens; `closeMessage` is the text `×`. A replacement is drawn as is (no rotation, no RTL mirroring).
+ */
+export type DateRangePickerIconName = 'prevMonth' | 'nextMonth' | 'clearSelection' | 'closeMessage';
+
+/**
+ * The `icons` input: icon overrides by name ({@link DateRangePickerIconName}) → an icon string (markup, a core
+ * built-in name such as `chevron`, icon-font classes such as `fa-solid fa-chevron-left`, or text). Partial — an
+ * unmapped name keeps the drp glyph. The map also applies to action-button `icon` strings. Property (object) or JSON
+ * attribute (`icons='{"prevMonth":"fa-solid fa-chevron-left"}'`).
+ */
+export type DateRangePickerIcons = Partial<Record<DateRangePickerIconName, string>>;
 
 /**
  * The UI strings (`labels` input; English defaults, set any subset). A dynamic text passes its

@@ -46,6 +46,11 @@
   transition: opacity var(--drp-transition-normal) var(--drp-easing-snappy);
 }
 
+/* The × = the picker's `closeMessage` icon (core renderIcon, `icons` map); the default is text. */
+.drp__message-close > .drp__icon-slot {
+  --_drp-icon-size: var(--drp-font-size-lg);
+}
+
 .drp__message-close:hover {
   opacity: 1;
 }

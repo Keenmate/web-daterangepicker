@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Added — named icons + the `icons` input (rulebook C-CA-42) (2026-11-28)
+- The picker's own icons have names — `prevMonth` / `nextMonth` (the month arrows, per-month and unified header),
+  `clearSelection` (the input ✕), `closeMessage` (the message ×) — and render through core `renderIcon` with
+  `defaults` (`src/icons.ts` `DRP_ICONS`; look unchanged). New `icons` input (`toObject({ validate: isIconMap })`,
+  property or JSON attribute, `on: 'update'`) and the page-wide `window.components.icons`
+  (`'web-daterangepicker.<name>'` first) replace one by name; the maps also apply to action-button `icon` strings.
+  The element's / page `renderIconCallback` sees the names. New types `DateRangePickerIconName` / `DateRangePickerIcons`.
+- `iconsChanged()` repaints every icon in place (`data-drp-icon` slots + the action bar) — selection, shown months
+  and an open calendar kept; an own `renderIconCallback` change does the same.
+- **BREAKING (CSS):** the arrows / input ✕ are child elements (`.drp__glyph--prevMonth` …), no longer the button's
+  `::before`; custom CSS on `.drp__nav--prev::before` & co. must target the child.
+- A click inside an internal control (`data-drp-action`: nav arrows, month header, message ×) acts on the control,
+  not only a click on its own box.
+
 ### Added — render callbacks get `labels` / `isReadonly` / `isDisabled` and re-run in place when they change (2026-11-28)
 - Every render / display callback's ctx (`PickerRenderContext`: `DayContext`, `MonthHeaderContext`, `UnifiedHeaderContext`,
   `SummaryContext`) carries `labels` (core `createLabelsView`), `isReadonly` and `isDisabled` (the component's effective

@@ -61,7 +61,7 @@ export type {
     ChangeEventDetail, MonthChangeEventDetail, ReadyEventDetail, OpenEventDetail, CloseEventDetail, ValueFormatErrorEventDetail,
     LoaderTarget, LockAspect,
     // Supporting types
-    DayMetadata, DecoratedDate, DateRangePickerLabels
+    DayMetadata, DecoratedDate, DateRangePickerLabels, DateRangePickerIconName, DateRangePickerIcons
 } from './types';
 
 // Form-value serialization types (for typing getValueFormatCallback / value-format)

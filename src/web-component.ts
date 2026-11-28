@@ -20,8 +20,10 @@
  *   - `update`  — everything the engine can patch in place → `updateOptions()`.
  * A mixed batch runs `reinit()` only (the rebuild absorbs the update keys).
  */
+import { drpIconSlot, repaintIconSlots } from './icons';
 import {
   BlissElement,
+  isIconMap,
   toBool,
   toEnum,
   toInt,
@@ -181,7 +183,8 @@ Empty selection: \`''\` (\`text\` / \`json\`), no fields (\`array\`). \`getValue
   { configKey: 'renderSummaryCallback',        converter: cb(), on: 'update', type: '(ctx: SummaryContext) => string | Node | null | undefined | false', description: 'Render the range summary (core `renderSlot`). A string is HTML, a Node is mounted, `null` / `undefined` draws the default (`N days, N nights`), `false` hides the summary. Property-only.' },
   { configKey: 'renderLoadingCallback',        converter: cb(), on: 'update', type: '(ctx: LoaderRenderContext) => void | (() => void)', description: 'Draw every loader (`showLoader()` targets, the one around async callbacks): fill `ctx.containerElement` (`ctx.context` = `calendar` | `message` | `summary`), optionally return a cleanup. Beats the page-wide `window.components.renderLoadingCallback`; unset = that, else the default `.drp__loader` (the shared `--base-loader-*` contract). Property-only.' },
   { configKey: 'translateCallback',            converter: cb(), on: 'update', type: '(ctx: LabelTranslateContext) => string | null | undefined', description: 'Own label translator of this picker (core `/locale`): asked for every label key the instance `labels` did not set, before the page-wide `window.components.locale.translateCallback`. `ctx` = `{ component, key, template, params, locale }` (`key` is the full key, `web-daterangepicker.buttons.today`; `params.ctx` = the label context, raw — `params.ctx.count` a number). Return a string, or `null` / `undefined` for "not mine" (the page-wide callback, then the page dictionary, then English). Changing it re-renders the labels. Property-only.' },
-  { configKey: 'renderIconCallback',           converter: cb(), on: 'update', type: '(name: string, ctx: IconRenderContext) => string | null | undefined', description: 'Map an action-button `icon` name to markup (core `renderIcon`). Asked after the built-in names (`check`, `close`, … — reserved, never sent here) and before the page-wide `window.components.renderIconCallback`. Return markup, an empty string for no icon, or `null` / `undefined` for "not mine" (the page hook, then an icon-font class list → `<i class="drp__icon …">`, else text). `ctx` = `{ component, element, prefix, item }`. Property-only.' },
+  { configKey: 'renderIconCallback',           converter: cb(), on: 'update', type: '(name: string, ctx: IconRenderContext) => string | null | undefined', description: 'Map an action-button `icon` name, or one of the picker’s own icon names (`prevMonth`, `nextMonth`, `clearSelection`, `closeMessage` — see `icons`), to markup (core `renderIcon`). Asked after the `icons` / page-wide maps and the built-in names (`check`, `close`, … — reserved, never sent here) and before the page-wide `window.components.renderIconCallback`. Return markup, an empty string for no icon, or `null` / `undefined` for "not mine" (the page hook, then an icon-font class list → `<i class="drp__icon …">`, else text). `ctx` = `{ component, element, prefix, item }` (an action button) or no extras (an own icon name). Changing it repaints the icons in place. Property-only.' },
+  { configKey: 'icons',                        attribute: 'icons',                         converter: toObject({ validate: isIconMap }), on: 'update', type: 'DateRangePickerIcons', description: 'Icon overrides by name (core `renderIcon`, SPEC §12.33) — like `labels`, for icons. The picker’s own icon names: `prevMonth` / `nextMonth` (the month navigation arrows, per-month and unified header), `clearSelection` (the ✕ inside the input), `closeMessage` (the × closing the message bar). A value is an icon string: markup, a built-in name (`chevron`), icon-font classes (`fa-solid fa-chevron-left`) or text; the map also applies to action-button `icon` strings. Order: markup → this map → page-wide `window.components.icons` (`web-daterangepicker.<name>` before `<name>`) → built-in → `renderIconCallback` → the page hook → the picker’s own glyphs (masked from the `--drp-icon-chevron` / `--drp-icon-clear` tokens, the text `×` for `closeMessage`; a replacement is drawn as is — no rotation / RTL mirroring). Partial; property (object) or JSON attribute (`icons=\'{"prevMonth":"fa-solid fa-chevron-left"}\'`). A change repaints the icons in place (selection, shown months, an open calendar kept).' },
   { configKey: 'getUnifiedHeaderCallback',     converter: cb(), on: 'update', type: '(ctx: UnifiedHeaderContext) => string', description: 'Render the unified grid header label.' },
   { configKey: 'getMonthHeaderCallback',       converter: cb(), on: 'update', type: '(ctx: MonthHeaderContext) => string', description: 'Render a per-column month header label.' },
   { configKey: 'getCustomStylesCallback',      converter: cb(), on: 'update', type: '(ctx: PickerContext) => string | null', description: 'Return a CSS string injected into the Shadow DOM (core `createCustomStyles`, after the page-wide `window.components[\'web-daterangepicker\'].customStyles` layer, so it overrides it). Wins over `custom-styles` when both are set. An `@import` is also linked in the document head (fonts). Raw CSS: never pass untrusted input. Property-only.' },
@@ -234,6 +237,8 @@ const READONLY_ASPECTS: LockAspect[] = ['selection', 'actions', 'open'];
 const NON_PICKER_KEYS = new Set([
   'defaultValue', 'placeholder', 'isDisabled', 'isReadonly', 'isRequired', 'inputSize',
   'presentation', 'getCustomStylesCallback', 'customStyles',
+  // Read off the host by core renderIcon; a change repaints through iconsChanged().
+  'icons',
   'name', 'valueFormat', 'valueFormatMask', 'valueSeparator', 'getValueFormatCallback',
   'placeholderFormatMask', 'placeholderTimeFormatMask',
 ]);
@@ -387,6 +392,9 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
     }
     // After the picker patch: the hint reads the picker's effective date mask.
     if (isPlaceholderChange) this.#writePlaceholder();
+    // A new own icon hook: the drp's named icons (input ✕, nav arrows) repaint too — core fires
+    // iconsChanged() for an `icons` change only.
+    if ('renderIconCallback' in partial && !('icons' in partial)) this.iconsChanged();
   }
 
   /**
@@ -546,6 +554,7 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
       clear.className = 'drp__input-clear';
       clear.setAttribute('aria-label', this.#labels.text('ariaLabels.clear'));
       clear.tabIndex = -1;
+      clear.innerHTML = drpIconSlot('clearSelection', this);
       // mousedown+preventDefault so the tap doesn't blur the field first; the clear
       // runs on click and re-focuses the input.
       clear.addEventListener('mousedown', (e) => e.preventDefault());
@@ -935,13 +944,14 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
   // ── page-wide icon hook (core `iconsChanged`, SPEC §12.33) ────────────────
 
   /**
-   * `window.components.renderIconCallback` changed after the picker rendered (core hook —
-   * overriding opts in). The action-button icons are the only `renderIcon` output; the
-   * in-place re-render repaints them (the action bar is re-rendered with the calendar) —
-   * no rebuild, so selection, navigation and an open calendar survive.
+   * The `icons` map, the page-wide `window.components.icons` or a `renderIconCallback` changed (core hook —
+   * overriding opts in; C-CA-40, C-CA-42): repaint every icon in place — the input ✕ (`clearSelection`), the nav
+   * arrows (`prevMonth` / `nextMonth`), the message × (`closeMessage`) and the action buttons. No rebuild, so selection, the shown months and an open
+   * calendar survive. `icons` is a NON_PICKER_KEY: the picker reads it off the host through renderIcon.
    */
   protected override iconsChanged(): void {
-    this.#picker?.renderCalendar();
+    repaintIconSlots(this.#inputWrapper, this);
+    this.#picker?.repaintIcons();
   }
 
   // ── responsive presentation (SPEC §12.9) ──────────────────────────────────
