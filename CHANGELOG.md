@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Added — a value too long for the field ends in an ellipsis + a full-value tooltip (2026-11-28)
+- `.drp__input` has `text-overflow: ellipsis` (unfocused; focused = the normal scrolling text) instead of
+  clipping mid-character. Hovering a field whose text is clipped shows the whole value in the drp tooltip
+  (`.drp__tooltip` + `.drp__value-tooltip`, core `createTooltip`, the day / action-button tooltip look and
+  `--drp-tooltip-*` tokens). None while the text fits, while the input has focus, while the calendar is open,
+  or on a device without hover (phone sheet: ellipsis only); disabled / readonly fields keep it. Clipping is
+  measured at every show, so value changes and resizes need no observer.
+
 ### Changed — the field is a flex row (web-multiselect's layout) (2026-11-28)
 - **BREAKING (CSS):** the field box moved from `.drp__input` to `.drp__input-wrapper`. The wrapper now draws the
   border, background, radius, height, inline padding, hover border, the `:focus-within` focus ring and the disabled

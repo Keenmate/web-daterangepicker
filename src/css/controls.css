@@ -6,8 +6,8 @@
    (`.drp__input-clear`) and the calendar icon (`.drp__input-calendar`) are its flex
    children, in that DOM order, laid out in a row with `--drp-input-gap` between them
    (web-multiselect's `.ms__input-wrapper` shape). The input is `flex: 1 1 auto;
-   min-width: 0`, so it only takes the room left of the icons — long text scrolls
-   inside the input's own box and never runs under them. RTL mirrors through the flex
+   min-width: 0`, so it only takes the room left of the icons — long text ends in an ellipsis
+   (scrolls while focused) and never runs under them. RTL mirrors through the flex
    direction. Five size variants (xs / sm / md / lg / xl) driven by the `input-size`
    attribute on the host (`.drp__input-wrapper--<size>` + `.drp__input--<size>`) —
    md is the unstyled default. */
@@ -112,6 +112,11 @@
   border-radius: 0;
   outline: none;
   cursor: pointer;
+  /* A value too long for the field ends in an ellipsis (unfocused; focused = the
+     normal scrolling text). Hovering shows the full value in a tooltip (web-component.ts). */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .drp__input::placeholder {

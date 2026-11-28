@@ -113,3 +113,48 @@ test('xs and xl: the size tier is on the wrapper, the icons stay inside the box'
         }
     }
 });
+
+// --- a value too long for the field: ellipsis + full-value tooltip -------------------------------
+
+const hoverInput = async (p: Locator) => {
+    await p.page().mouse.move(0, 0);
+    const box = (await p.locator('.drp__input').boundingBox())!;
+    await p.page().mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+};
+const isClipped = (p: Locator) => p.locator('.drp__input').evaluate((i: HTMLInputElement) => i.scrollWidth > i.clientWidth + 1);
+
+test('a clipped value ends in an ellipsis; hovering the field shows the full value in the drp tooltip', async ({ page }) => {
+    const p = pickerById(page, 'range-md-160');
+    expect(await isClipped(p)).toBe(true);
+    expect(await p.locator('.drp__input').evaluate((i) => getComputedStyle(i).textOverflow)).toBe('ellipsis');
+    await hoverInput(p);
+    const tip = p.locator('.drp__value-tooltip');
+    await expect(tip).toBeVisible();
+    await expect(tip).toHaveText(await p.locator('.drp__input').inputValue());
+    await expect(tip).toHaveClass(/drp__tooltip/);
+    // Focus (typing) hides it and keeps it hidden.
+    await p.locator('.drp__input').click();
+    await expect(tip).toBeHidden();
+});
+
+test('a value that fits shows no tooltip; widening a clipped field until it fits drops it', async ({ page }) => {
+    const fits = pickerById(page, 'range-md-300');
+    expect(await isClipped(fits)).toBe(false);
+    await hoverInput(fits);
+    await page.waitForTimeout(500);
+    await expect(fits.locator('.drp__value-tooltip')).toHaveCount(0);
+
+    const p = pickerById(page, 'range-md-160');
+    await p.evaluate((el: HTMLElement) => { el.style.width = '400px'; });
+    expect(await isClipped(p)).toBe(false);
+    await hoverInput(p);
+    await page.waitForTimeout(500);
+    await expect(p.locator('.drp__value-tooltip')).toHaveCount(0);
+});
+
+test('a disabled clipped field still shows its full value on hover', async ({ page }) => {
+    const p = pickerById(page, 'range-md-160');
+    await p.evaluate(async (el: any) => { el.isDisabled = true; await el.whenSettled(); });
+    await hoverInput(p);
+    await expect(p.locator('.drp__value-tooltip')).toHaveText('06/10/2026 - 06/24/2026');
+});

@@ -251,7 +251,9 @@ radius, height, inline padding, hover border, the `:focus-within` focus ring, th
 borderless `<input>` (`.drp__input`, `flex: 1 1 auto; min-width: 0`), the ✕ (`.drp__input-clear`) and the calendar
 icon (`.drp__input-calendar`), spaced by `--drp-input-gap` (default 0.6rem). The `--drp-input-*` tokens style the
 wrapper; `input-size` sets `.drp__input-wrapper--<size>` (height, font, `-padding-h`, `-icon-size`) — the input
-keeps `-padding-v`. Injected CSS (`getCustomStylesCallback`) targets the wrapper for the box, the input for the text.
+keeps `-padding-v`. A value too long for the field ends in an ellipsis (`text-overflow: ellipsis` on the input;
+focused = the normal scrolling text); hovering such a field shows the full value in the tooltip
+(`.drp__tooltip.drp__value-tooltip`, devices with hover only). Injected CSS (`getCustomStylesCallback`) targets the wrapper for the box, the input for the text.
 
 ### Recipes — customizing input height
 
@@ -393,8 +395,8 @@ defaults to the effective title size.
 
 ## Tooltip width
 
-One tooltip surface (`.drp__tooltip`) serves the day-cell, badge and action-button
-tooltips, so one set of width tokens sizes all three:
+One tooltip surface (`.drp__tooltip`) serves the day-cell, badge, action-button and full-value (a clipped
+field, `.drp__value-tooltip`) tooltips, so one set of width tokens sizes them all:
 
 | Token | Default | Effect |
 |---|---|---|

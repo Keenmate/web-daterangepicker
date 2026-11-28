@@ -46,6 +46,7 @@ import {
   type Presentation,
 } from '@keenmate/web-components-core';
 import { DateRangePickerEngine } from './date-picker';
+import { createTooltip, type TooltipHandle } from '@keenmate/web-components-core/positioning';
 import { DEFAULT_LABELS } from './date-picker-locales';
 import { createLabels, resolveLocaleSettings } from '@keenmate/web-components-core/locale';
 import { toWeekStartDay, toDisabledWeekdays, toDisabledDates, toPipeList, toYearRange } from './converters';
@@ -299,6 +300,8 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
   // Positioned wrapper around the visible input + its inline ✕ clear button.
   #inputWrapper?: HTMLDivElement;
   #inputClearButton?: HTMLButtonElement;
+  // Full-value tooltip over the field while its text is clipped (ellipsis).
+  #valueTooltip?: TooltipHandle;
   #customStyles: CustomStylesHandle | null = null;
   // Light-DOM hidden <input>(s) that carry the selection into form submission
   // (core createFormInputs, SPEC §12.21). Children of the host, so they sit inside
@@ -417,6 +420,7 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
    */
   protected override disconnect(): void {
     this.#picker?.deactivate();
+    this.#valueTooltip?.hide();
   }
 
   /**
@@ -439,6 +443,8 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
    * form input(s). The element is inert afterwards.
    */
   protected override destroyCallback(): void {
+    this.#valueTooltip?.destroy();
+    this.#valueTooltip = undefined;
     this.#picker?.destroy();
     this.#picker = undefined;
     this.#formInputs.clear();
@@ -480,6 +486,8 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
       // Remove the wrapper (visible input) or the bare hidden input, and reset refs
       // so #ensureInput rebuilds the right shell.
       (this.#inputWrapper ?? this.#inputElement).remove();
+      this.#valueTooltip?.destroy();
+      this.#valueTooltip = undefined;
       this.#inputElement = undefined;
       this.#inputWrapper = undefined;
       this.#inputClearButton = undefined;
@@ -585,6 +593,7 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
       this.#shadow.appendChild(wrapper);
       this.#inputWrapper = wrapper;
       this.#inputClearButton = clear;
+      this.#valueTooltip = this.#createValueTooltip(wrapper, input);
     }
 
     this.#inputElement = input;
@@ -592,6 +601,37 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
       this.#reconcileInputSizeStyles();
       this.#updateInputClear();
     }
+  }
+
+  /**
+   * The full-value tooltip: a long value shows an ellipsis in the field (controls.css) and
+   * hovering the field shows the whole text — the drp tooltip look (`.drp__tooltip`, the
+   * same core `createTooltip` as the day / action-button tooltips), mounted in the shadow
+   * root. Clipping is measured at every show (`scrollWidth > clientWidth + 1`), so a value
+   * change or a resize needs no observer. None while the text fits, while the input has
+   * focus (typing — focusing hides a shown one), while the calendar is open, or on a
+   * device without hover (phone sheet mode: ellipsis only). Disabled / readonly keep it —
+   * the value is still worth reading. Text content (never HTML).
+   */
+  #createValueTooltip(wrapper: HTMLElement, input: HTMLInputElement): TooltipHandle {
+    const arrow = document.createElement('div');
+    arrow.className = 'drp__tooltip-arrow';
+    input.addEventListener('focus', () => this.#valueTooltip?.hide());
+    return createTooltip({
+      trigger: wrapper,
+      content: () => input.value,
+      container: this.#shadow,
+      placement: 'top',
+      offset: 6,
+      arrow,
+      delay: { show: 300, hide: 100 },
+      cssClass: 'drp__tooltip drp__value-tooltip',
+      visibleClass: 'drp__tooltip--visible',
+      beforeShowCallback: () => getEnvironment().canHover
+        && !input.matches(':focus')
+        && !this.#picker?.isOpen
+        && input.scrollWidth > input.clientWidth + 1,
+    });
   }
 
   /** Show the inline ✕ only while the visible field holds a value and is editable. */
