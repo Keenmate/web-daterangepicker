@@ -116,7 +116,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | Custom `date-format-mask` (YYYY-MM-DD, DD.MM.YYYY, etc.)      | ✓      | `input-behavior.spec.ts`     | `input-behavior.html`     |
 | Progressive parsing: calendar follows valid typed segments    | ✓      | `input-behavior.spec.ts`     | `input-behavior.html`     |
 | Typed date → value: single / range commit (`el.value`, form field, one `change`), DD.MM.YYYY, incomplete / impossible = no change, beforeSelectCallback adjust / reject, apply (Enter = Apply, Apply button) / manual (`commit()`) staging; datetime typing = fixme (not implemented); clearing (emptied text / footer Clear / ✕ / beforeSelectCallback `null`) commits an empty value + one `change` (none when empty), staged in apply / manual (Apply / Enter / `commit()`, close discards); opening on a committed range = no change; a discard restores the committed text / ✕ / value (open + closed calendar); multiple apply / manual: a discard restores the committed days (+ text, ✕, after `selectedDates`), Apply / `commit()` commit them; apply / manual × (typed date / ✕ / pick) × (Tab away / click elsewhere / Escape), calendar open + closed: leaving the field discards (calendar + year/month selector = inside; Apply click, Enter, `commit()` before leaving, an app button calling `commit()` still commit) | ✓ | `typed-value.spec.ts` | `typed-value.html` |
-| `input-size` variants (xs, sm, md, lg, xl)                    | ✓      | `sizing-theming.spec.ts`     | `sizing-theming.html`     |
+| Sizing = `--drp-rem` (presets 8 / 10 / 14 px scale the field, its icons and the calendar popup proportionally; `--drp-input-height` tweak; a removed `input-size` attribute is ignored) | ✓ | `sizing-theming.spec.ts` | `sizing-theming.html` |
 | `placeholder-format-mask` fills placeholder when no explicit one | ✓   | `api-extras.spec.ts`         | `api-extras.html`         |
 
 ## 7. Date restrictions
@@ -174,7 +174,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | Dev: custom CSS setting a `--drp-*` variable no style reads warns once per name with a "Did you mean" hint (core `lintCssVars`, G26) | ✓ | `custom-styles.spec.ts` | `custom-styles.html` |
 | A disabled picker's hidden form inputs are not submitted (own `disabled`, set at creation or later) | ✓ | `form-association.spec.ts` | `form-association.html` |
 | `week-start-day="auto"` follows the `locale` input (also on a live locale change) | ✓ | `locale.spec.ts` | `locale.html` |
-| Closed sets refused through core `input-rejected`: `input-size`, `calendar-placement`, `week-start-day`, `disabled-weekdays`, `month-names`, `weekday-names` | ✓ | `sizing-theming.spec.ts`, `locale.spec.ts` | `sizing-theming.html`, `locale.html` |
+| Closed sets refused through core `input-rejected`: `calendar-placement`, `week-start-day`, `disabled-weekdays`, `month-names`, `weekday-names` | ✓ | `sizing-theming.spec.ts`, `locale.spec.ts` | `sizing-theming.html`, `locale.html` |
 | Calendar popover (core `createPopover`): resize close, unrelated-scroller scroll keeps it open, a page `open()` keeps it open through its click, Escape in a compact field reverts the edit first | ✓ | `floating-placement.spec.ts`, `time-picker.spec.ts` | `floating-placement.html`, `time-picker.html` |
 | Modal page scroll lock (core `lockBodyScroll`, `<html>` overflow-x clamp) | ✓ | `positioning-modes.spec.ts` | `positioning-modes.html` |
 | `beforeSelectCallback`: accept / `false` / `DateRange[]` (adjust to N ranges, replaces the previous selection) | ✓ | `callbacks.spec.ts`  | `callbacks.html`          |
@@ -241,7 +241,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | HTML `data-action="custom" data-id` in `showMessage` → `action` (`source: 'message'`, `dataset`) | ✓ | `context-callbacks.spec.ts` | `context-callbacks.html` |
 | Internal controls (nav arrows) do not fire `action`           | ✓      | `context-callbacks.spec.ts`  | `context-callbacks.html`  |
 | `onChange` twin receives the detail (same object as `change`) | ✓      | `context-callbacks.spec.ts`  | `context-callbacks.html`  |
-| Input field = web-multiselect flex row: `.drp__input-wrapper` box (border, `:focus-within` ring, size tier), borderless input, ✕ + calendar flex siblings spaced by `--drp-input-gap`, long text stops before the ✕, RTL mirror, xs / xl icons inside, a press on the icon / padding opens, popover anchors to the box | ✓ | `input-field.spec.ts` | `input-field.html` |
+| Input field = web-multiselect flex row: `.drp__input-wrapper` box (border, `:focus-within` ring), borderless input, ✕ + calendar flex siblings spaced by `--drp-input-gap`, long text stops before the ✕, RTL mirror, `--drp-rem` 8 / 14 px icons inside, the ✕ glyph = the calendar icon and its box = glyph + 0.4em at rem 8–14, a press on the icon / padding opens, popover anchors to the box | ✓ | `input-field.spec.ts` | `input-field.html` |
 | Action-button icons (core `renderIcon`): built-in mask, icon-font `<i class="drp__icon …">`, element `renderIconCallback` beats the page hook, `null` falls through, built-ins never reach a hook, re-render on change | ✓ | `icons.spec.ts` | `icons.html` |
 | `month-change` event after navigation (`visibleMonths`)       | ✓      | `context-callbacks.spec.ts`  | `context-callbacks.html`  |
 
@@ -264,7 +264,6 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 
 | Feature                                                       | Status | Spec | Fixture |
 | ------------------------------------------------------------- | :----: | ---- | ------- |
-| `input-size` variants (xs, sm, md, lg, xl)                    | ✓      | `sizing-theming.spec.ts`     | `sizing-theming.html`     |
 | `spacing` / `font-size` / `cell-size` scale variants          | n/a    | _attributes documented in CLAUDE.md but not implemented (see FINDINGS.md #11)_ |         |
 | CSS-variable overrides flow through                           | ✓      | `sizing-theming.spec.ts`     | `sizing-theming.html`     |
 

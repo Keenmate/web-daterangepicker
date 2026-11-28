@@ -423,37 +423,21 @@ import '@keenmate/web-daterangepicker';
 
 SIZING
 ------
-Use size attributes directly on the web component:
+There is NO size attribute (no input-size / spacing / font-size / cell-size). Everything — the field,
+the calendar popup, the icons — scales off one unit, --drp-rem (default 10px), set on the element:
 
-<web-daterangepicker
-  input-size="lg"
-  spacing="lg"
-  font-size="lg"
-  cell-size="lg">
-</web-daterangepicker>
+<web-daterangepicker style="--drp-rem: 12px"></web-daterangepicker>
 
-Available size values (consistent across all): xs, sm, md (default), lg, xl
+Presets are just --drp-rem values: xs 8px, sm 9px, md 10px (default), lg 12px, xl 14px
+(input height = 3.5 x --drp-rem, font = 1.4 x --drp-rem).
 
-Size attributes:
-- input-size: Input field size (floating mode only)
-  The field box is .drp__input-wrapper (flex row: borderless input, X, calendar icon; gap --drp-input-gap);
-  the --drp-input-* tokens and the focus ring (:focus-within) are on the wrapper, not on .drp__input.
-- spacing: Calendar spacing scale
-- font-size: Calendar font size scale
-- cell-size: Calendar day cell size
-
-Example - compact picker:
-<web-daterangepicker input-size="sm" spacing="sm" font-size="sm" cell-size="sm">
-</web-daterangepicker>
-
-Example - large picker:
-<web-daterangepicker input-size="xl" spacing="lg" font-size="lg" cell-size="lg">
-</web-daterangepicker>
-
-CSS classes also available for calendar (applied internally):
-- Font: drp-font-xs, drp-font-sm, drp-font-md, drp-font-lg, drp-font-xl
-- Spacing: drp-spacing-xs, drp-spacing-sm, drp-spacing-md, drp-spacing-lg, drp-spacing-xl
-- Cell: drp-cell-xs, drp-cell-sm, drp-cell-md, drp-cell-lg, drp-cell-xl
+One-off tweaks — the field metrics (all off --drp-rem):
+- --drp-input-height, --drp-input-font-size, --drp-input-padding-v, --drp-input-padding-h
+- --drp-input-icon-size (1em = the calendar icon; the X glyph matches it, its box = that + 0.4em)
+- --drp-input-gap, --drp-input-clear-size, --drp-input-clear-icon-size
+The field box is .drp__input-wrapper (flex row: borderless input, X, calendar icon; gap --drp-input-gap);
+the --drp-input-* tokens and the focus ring (:focus-within) are on the wrapper, not on .drp__input.
+Calendar tokens: --drp-spacing-*, --drp-font-size-* (override one on the host).
 
 FORM INTEGRATION (value model)
 ------------------------------

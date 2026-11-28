@@ -98,10 +98,9 @@ test('RTL: the row mirrors — calendar at the left edge, then the ✕, then the
     expect(g.input.right).toBeLessThan(g.wrapper.right);
 });
 
-test('xs and xl: the size tier is on the wrapper, the icons stay inside the box', async ({ page }) => {
-    for (const [id, height] of [['xs', 31], ['xl', 41]] as const) {
+test('--drp-rem 8px and 14px scale the field (3.5 rem tall); the icons stay inside the box', async ({ page }) => {
+    for (const [id, height] of [['rem8', 28], ['rem14', 49]] as const) {
         const p = pickerById(page, id);
-        await expect(p.locator('.drp__input-wrapper')).toHaveClass(new RegExp(`drp__input-wrapper--${id}`));
         await expect(p.locator('.drp__input-clear')).toBeVisible();
         const g = await geo(p);
         expect(g.wrapper.bottom - g.wrapper.top).toBeCloseTo(height, 0);
@@ -114,32 +113,34 @@ test('xs and xl: the size tier is on the wrapper, the icons stay inside the box'
     }
 });
 
-test('the ✕ scales with the size tier: its glyph = the calendar glyph, its box = glyph + a small rim, both centered', async ({ page }) => {
+test('the ✕ scales with --drp-rem: its glyph = the calendar glyph, its box = glyph + a small rim, both centered', async ({ page }) => {
     const p = pickerById(page, 'field');
-    const sizes = ['xs', 'sm', 'md', 'lg', 'xl'];
+    const rems = [8, 9, 10, 12, 14]; // the xs / sm / md / lg / xl presets
     const boxes: number[] = [];
-    for (const size of sizes) {
-        await p.evaluate(async (el: any, s) => { el.setAttribute('input-size', s); await el.whenSettled(); }, size);
-        if (size !== 'md') await expect(p.locator('.drp__input-wrapper')).toHaveClass(new RegExp(`drp__input-wrapper--${size}`)); // md = the base rule
+    for (const rem of rems) {
+        await p.evaluate((el: HTMLElement, r) => { el.style.setProperty('--drp-rem', `${r}px`); }, rem);
         const m = await p.locator('.drp__input-wrapper').evaluate((w: Element) => {
             const r = (s: string) => w.querySelector(s)!.getBoundingClientRect();
             const clear = r('.drp__input-clear'), clearGlyph = r('.drp__input-clear .drp__icon-slot > *'), calGlyph = r('.drp__input-calendar .drp__icon-slot > *');
             const mid = (b: DOMRect) => b.top + b.height / 2;
             return { clearW: clear.width, clearGlyphW: clearGlyph.width, calGlyphW: calGlyph.width,
+                fontSize: parseFloat(getComputedStyle(w).fontSize),
                 clearMid: mid(clear), clearGlyphMid: mid(clearGlyph), calGlyphMid: mid(calGlyph), wrapperMid: mid(w.getBoundingClientRect()) };
         });
-        expect(m.clearGlyphW, size).toBeCloseTo(m.calGlyphW, 1);
-        expect(m.clearW, size).toBeGreaterThan(m.clearGlyphW + 3);
-        expect(m.clearW, size).toBeLessThan(m.clearGlyphW + 8);
-        for (const y of [m.clearMid, m.clearGlyphMid, m.calGlyphMid]) expect(Math.abs(y - m.wrapperMid), size).toBeLessThanOrEqual(1);
+        const tag = `rem ${rem}`;
+        expect(m.fontSize, tag).toBeCloseTo(1.4 * rem, 1);
+        expect(m.calGlyphW, tag).toBeCloseTo(m.fontSize, 0); // calendar icon = 1em
+        expect(m.clearGlyphW, tag).toBeCloseTo(m.calGlyphW, 1);
+        expect(m.clearW, tag).toBeCloseTo(m.clearGlyphW + 0.4 * m.fontSize, 0); // box = glyph + 0.4em
+        for (const y of [m.clearMid, m.clearGlyphMid, m.calGlyphMid]) expect(Math.abs(y - m.wrapperMid), tag).toBeLessThanOrEqual(1);
         boxes.push(m.clearW);
     }
     expect(boxes[0]).toBeLessThan(24);
     for (let i = 1; i < boxes.length; i++) expect(boxes[i]).toBeGreaterThan(boxes[i - 1]);
 });
 
-test('--drp-input-clear-size / --drp-input-clear-icon-size still override the tier defaults', async ({ page }) => {
-    const p = pickerById(page, 'xs');
+test('--drp-input-clear-size / --drp-input-clear-icon-size still override the field defaults', async ({ page }) => {
+    const p = pickerById(page, 'rem8');
     await p.evaluate((el: HTMLElement) => { el.style.setProperty('--drp-input-clear-size', '30px'); el.style.setProperty('--drp-input-clear-icon-size', '20px'); });
     const m = await p.locator('.drp__input-clear').evaluate((b: Element) => ({
         box: b.getBoundingClientRect().width, glyph: b.querySelector('.drp__icon-slot > *')!.getBoundingClientRect().width,
@@ -158,7 +159,7 @@ const hoverInput = async (p: Locator) => {
 const isClipped = (p: Locator) => p.locator('.drp__input').evaluate((i: HTMLInputElement) => i.scrollWidth > i.clientWidth + 1);
 
 test('a clipped value ends in an ellipsis; hovering the field shows the full value in the drp tooltip', async ({ page }) => {
-    const p = pickerById(page, 'range-md-160');
+    const p = pickerById(page, 'range-10-160');
     expect(await isClipped(p)).toBe(true);
     expect(await p.locator('.drp__input').evaluate((i) => getComputedStyle(i).textOverflow)).toBe('ellipsis');
     await hoverInput(p);
@@ -172,13 +173,13 @@ test('a clipped value ends in an ellipsis; hovering the field shows the full val
 });
 
 test('a value that fits shows no tooltip; widening a clipped field until it fits drops it', async ({ page }) => {
-    const fits = pickerById(page, 'range-md-300');
+    const fits = pickerById(page, 'range-10-300');
     expect(await isClipped(fits)).toBe(false);
     await hoverInput(fits);
     await page.waitForTimeout(500);
     await expect(fits.locator('.drp__value-tooltip')).toHaveCount(0);
 
-    const p = pickerById(page, 'range-md-160');
+    const p = pickerById(page, 'range-10-160');
     await p.evaluate((el: HTMLElement) => { el.style.width = '400px'; });
     expect(await isClipped(p)).toBe(false);
     await hoverInput(p);
@@ -187,7 +188,7 @@ test('a value that fits shows no tooltip; widening a clipped field until it fits
 });
 
 test('a disabled clipped field still shows its full value on hover', async ({ page }) => {
-    const p = pickerById(page, 'range-md-160');
+    const p = pickerById(page, 'range-10-160');
     await p.evaluate(async (el: any) => { el.isDisabled = true; await el.whenSettled(); });
     await hoverInput(p);
     await expect(p.locator('.drp__value-tooltip')).toHaveText('06/10/2026 - 06/24/2026');

@@ -120,10 +120,8 @@ nights calculation, hotel summary → basic-usage.txt
 
 SIZING & APPEARANCE
 -------------------
-input-size attribute → basic-usage.txt
-spacing attribute → basic-usage.txt
-font-size attribute → basic-usage.txt
-cell-size attribute → basic-usage.txt
+--drp-rem sizing (presets xs 8px … xl 14px; no size attribute) → basic-usage.txt
+--drp-input-* field metrics → basic-usage.txt
 size xs sm md lg xl → basic-usage.txt
 drp-font, drp-spacing, drp-cell classes → basic-usage.txt
 custom css, styling → custom-rendering.txt
@@ -209,9 +207,7 @@ show-today-button → action-buttons.txt
 show-clear-button → action-buttons.txt
 commit-mode → action-buttons.txt
 locale → basic-usage.txt
-input-size → basic-usage.txt
-spacing → basic-usage.txt
-font-size → basic-usage.txt
+--drp-rem → basic-usage.txt
 cell-size → basic-usage.txt
 
 PROPERTIES (Web Component)
@@ -301,7 +297,7 @@ Custom buttons
   → basic-usage.txt (show/hide built-in buttons)
 
 Styling
-  → basic-usage.txt (size attributes: input-size, spacing, font-size, cell-size)
+  → basic-usage.txt (sizing: --drp-rem presets, --drp-input-* metrics)
   → custom-rendering.txt (per-date styling, badges)
   → action-buttons.txt (button styling)
 
@@ -329,7 +325,7 @@ Problem: Wrong date format
 → basic-usage.txt (date-format-mask)
 
 Problem: Calendar too small/large
-→ basic-usage.txt (input-size, spacing, font-size, cell-size attributes)
+→ basic-usage.txt (--drp-rem presets — no size attribute)
 
 Problem: Need preset date ranges
 → action-buttons.txt (custom preset buttons)

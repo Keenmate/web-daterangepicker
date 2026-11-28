@@ -1,56 +1,30 @@
-# Input Size Variables
+# Size Variables
 
-This document shows the input size CSS variables aligned with `@keenmate/web-multiselect` for consistent styling across Keenmate components.
+Everything scales off one unit, `--drp-rem` (default `10px`) — the same model as `@keenmate/web-multiselect`
+(`--ms-rem`). There is no size attribute: set `--drp-rem` on the element (or a theme layer) and the field, the
+calendar popup and the icons scale together. The presets are just `--drp-rem` values:
 
-## Input Font Sizes
+| Preset | `--drp-rem` | Input height (3.5×) | Input font (1.4×) |
+|--------|-------------|---------------------|-------------------|
+| xs | `8px` | 28px | 11px |
+| sm | `9px` | 31px | 13px |
+| md (default) | `10px` | 35px | 14px |
+| lg | `12px` | 42px | 17px |
+| xl | `14px` | 49px | 20px |
 
-| Size | Variable | Value | Pixels |
-|------|----------|-------|--------|
-| xs | `--drp-input-size-xs-font` | `calc(1.2 * var(--drp-rem))` | 12px |
-| sm | `--drp-input-size-sm-font` | `calc(1.3 * var(--drp-rem))` | 13px |
-| md | `--drp-input-size-md-font` | `calc(1.4 * var(--drp-rem))` | 14px |
-| lg | `--drp-input-size-lg-font` | `calc(1.6 * var(--drp-rem))` | 16px |
-| xl | `--drp-input-size-xl-font` | `calc(1.8 * var(--drp-rem))` | 18px |
+## Input Field
 
-## Input Vertical Padding
+One set of field metrics; override one for a targeted tweak.
 
-| Size | Variable | Value | Pixels |
-|------|----------|-------|--------|
-| xs | `--drp-input-size-xs-padding-v` | `calc(0.4 * var(--drp-rem))` | 4px |
-| sm | `--drp-input-size-sm-padding-v` | `calc(0.5 * var(--drp-rem))` | 5px |
-| md | `--drp-input-size-md-padding-v` | `calc(0.8 * var(--drp-rem))` | 8px |
-| lg | `--drp-input-size-lg-padding-v` | `calc(1.0 * var(--drp-rem))` | 10px |
-| xl | `--drp-input-size-xl-padding-v` | `calc(1.2 * var(--drp-rem))` | 12px |
-
-## Input Horizontal Padding
-
-| Size | Variable | Value | Pixels |
-|------|----------|-------|--------|
-| xs | `--drp-input-size-xs-padding-h` | `calc(0.8 * var(--drp-rem))` | 8px |
-| sm | `--drp-input-size-sm-padding-h` | `calc(0.8 * var(--drp-rem))` | 8px |
-| md | `--drp-input-size-md-padding-h` | `calc(1.2 * var(--drp-rem))` | 12px |
-| lg | `--drp-input-size-lg-padding-h` | `calc(1.4 * var(--drp-rem))` | 14px |
-| xl | `--drp-input-size-xl-padding-h` | `calc(1.6 * var(--drp-rem))` | 16px |
-
-## Input Heights
-
-| Size | Variable | Value | Pixels |
-|------|----------|-------|--------|
-| xs | `--drp-input-size-xs-height` | `calc(3.1 * var(--drp-rem))` | 31px |
-| sm | `--drp-input-size-sm-height` | `calc(3.3 * var(--drp-rem))` | 33px |
-| md | `--drp-input-size-md-height` | `calc(3.5 * var(--drp-rem))` | 35px |
-| lg | `--drp-input-size-lg-height` | `calc(3.8 * var(--drp-rem))` | 38px |
-| xl | `--drp-input-size-xl-height` | `calc(4.1 * var(--drp-rem))` | 41px |
-
-## Icon Sizes
-
-| Size | Variable | Value |
-|------|----------|-------|
-| xs | `--drp-input-size-xs-icon-size` | 0.75em |
-| sm | `--drp-input-size-sm-icon-size` | 0.875em |
-| md | `--drp-input-size-md-icon-size` | 1em |
-| lg | `--drp-input-size-lg-icon-size` | 1.125em |
-| xl | `--drp-input-size-xl-icon-size` | 1.25em |
+| Variable | Value | Pixels (at 10px) |
+|----------|-------|------------------|
+| `--drp-input-height` | `calc(var(--base-input-size-md-height, 3.5) * var(--drp-rem))` | 35px |
+| `--drp-input-font-size` | `calc(var(--base-font-size-sm, 1.4) * var(--drp-rem))` | 14px |
+| `--drp-input-padding-v` | `calc(0.8 * var(--drp-rem))` | 8px |
+| `--drp-input-padding-h` | `calc(1.2 * var(--drp-rem))` | 12px |
+| `--drp-input-gap` | `calc(0.6 * var(--drp-rem))` | 6px |
+| `--drp-input-icon-size` | `1em` (of the field font) — the calendar icon; the ✕ glyph matches it | 14px |
+| `--drp-input-clear-icon-size` / `--drp-input-clear-size` | unset = `--drp-input-icon-size` / that + `0.4em` | 14px / 19.6px |
 
 ---
 
@@ -85,6 +59,5 @@ These are the base font size variables used throughout the component (not input-
 ## Notes
 
 - All values are based on `--drp-rem: 10px` (default)
-- Input sizes are aligned with `@keenmate/web-multiselect` for consistency
+- The input metrics match web-multiselect's `--ms-input-*` (height 3.5×, font 1.4×, inline padding 1.2×)
 - The base typography scale matches web-multiselect exactly
-- Input font sizes use a slightly different scale optimized for form inputs

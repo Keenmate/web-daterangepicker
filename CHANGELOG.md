@@ -15,13 +15,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or on a device without hover (phone sheet: ellipsis only); disabled / readonly fields keep it. Clipping is
   measured at every show, so value changes and resizes need no observer.
 
-### Changed — the input's ✕ scales with `input-size` (2026-11-28)
-- The ✕ follows the size tier like the calendar icon: its glyph defaults to the tier icon size
-  (`--drp-input-size-<size>-icon-size`, same as the calendar) and its button to that + `0.4em` (a hover rim),
-  instead of a fixed 14px glyph in a 24px box at every tier (at xs the ✕ outgrew the calendar and left ~11px
-  gaps). `--drp-input-clear-icon-size` / `--drp-input-clear-size` are now unset knobs: set either to override.
-- Tier icon sizes: xs `0.75em` → `0.95em`, sm `0.875em` → `1em`, md `1em`, lg `1.125em` → `1.0625em`,
-  xl `1.25em` → `1.125em` (≈ the text size at every tier; xs/sm were tiny, lg/xl ✕ looked heavy).
+### Removed — BREAKING: `input-size`; the picker sizes only through `--drp-rem` (web-multiselect's model) (2026-11-28)
+- **BREAKING:** the `input-size` attribute / `inputSize` property and the `.drp__input--<size>` /
+  `.drp__input-wrapper--<size>` classes are removed. Like web-multiselect, the field, the calendar popup and the
+  icons all scale off one unit, `--drp-rem`; the presets are just `--drp-rem` values:
+
+  | Was | Now |
+  |---|---|
+  | `input-size="xs"` | `style="--drp-rem: 8px"` |
+  | `input-size="sm"` | `style="--drp-rem: 9px"` |
+  | `input-size="md"` (default) | nothing (`--drp-rem: 10px`) |
+  | `input-size="lg"` | `style="--drp-rem: 12px"` |
+  | `input-size="xl"` | `style="--drp-rem: 14px"` |
+
+  An `input-size` attribute left in markup is simply unknown (ignored).
+- **BREAKING (CSS):** the 25 `--drp-input-size-<size>-{font,padding-v,padding-h,height,icon-size}` variables are
+  removed; the field has one set of metrics (the former md tier), all off `--drp-rem`, named like web-multiselect's
+  `--ms-input-*`: `--drp-input-size-md-font` → `--drp-input-font-size`, `--drp-input-size-md-height` →
+  `--drp-input-height`, `--drp-input-size-md-padding-v` → `--drp-input-padding-v`, `--drp-input-size-md-padding-h`
+  → `--drp-input-padding-h` (the old, unused `--drp-input-padding-h` now drives the field), `--drp-input-size-md-icon-size`
+  → `--drp-input-icon-size`. The ✕ glyph = `--drp-input-icon-size`, its button = that + `0.4em`;
+  `--drp-input-clear-size` / `--drp-input-clear-icon-size` / `--drp-input-gap` / `--drp-input-icon-opacity` unchanged.
+- `--drp-month-min-width` (280px) / `--drp-month-min-width-inline` (250px) are now `28` / `25 × --drp-rem` (same at
+  10px), so a smaller or larger `--drp-rem` scales the calendar popup's width too.
+
+### Changed — the input's ✕ matches the calendar icon (2026-11-28)
+- The ✕ glyph defaults to the field's icon size (`--drp-input-icon-size`, same as the calendar) and its button to
+  that + `0.4em` (a hover rim), instead of a fixed 14px glyph in a 24px box, so it scales with `--drp-rem`.
+  `--drp-input-clear-icon-size` / `--drp-input-clear-size` are now unset knobs: set either to override.
 
 ### Changed — the field is a flex row (web-multiselect's layout) (2026-11-28)
 - **BREAKING (CSS):** the field box moved from `.drp__input` to `.drp__input-wrapper`. The wrapper now draws the
@@ -30,8 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   borderless and transparent (`flex: 1 1 auto; min-width: 0`), so long text scrolls inside it and never runs under
   the icons; the ✕ and the calendar icon are plain flex items (no absolute positioning). Custom CSS targeting
   `.drp__input`'s border / background / focus / height must target `.drp__input-wrapper`. The `--drp-input-*`
-  tokens (incl. `--drp-input-size-<size>-*`) keep their names and now apply to the wrapper; the size tier is
-  also set on the wrapper (`.drp__input-wrapper--<size>`, next to `.drp__input--<size>`).
+  tokens apply to the wrapper.
 - **BREAKING (CSS):** `--drp-input-clear-inset` is removed → `--drp-input-gap` (default 0.6rem, ms's
   `--ms-input-gap`) spaces the input, the ✕ and the calendar icon.
 - The floating calendar anchors to the field box (the wrapper), not the inner `<input>`; a press on the field
@@ -41,7 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The calendar icon in the input never showed: since 1.14.0-rc01 it was a `.drp__input::after`, which an `<input>`
   doesn't render. It is now a real element after the ✕ (`.drp__input-wrapper > .drp__input-calendar`), the named
   icon `calendar` (`icons` / `window.components.icons` / `renderIconCallback` replace it; repainted in place). Same
-  tokens: `--drp-icon-calendar`, `--drp-input-size-<size>-icon-size`, `--drp-input-icon-opacity`; decorative
+  tokens: `--drp-icon-calendar`, `--drp-input-icon-size`, `--drp-input-icon-opacity`; decorative
   (`pointer-events: none`, a click opens the calendar via the input), dimmed with a disabled input, RTL-mirrored.
 - The ✕ now sits before the calendar icon (both flex items of the field, see the next section).
 
@@ -722,9 +742,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that targets `.drp-loader` must follow. The `--drp-loader-*` tokens and the
   `drp-loader-spin` keyframes keep their names. The page-wide hook is
   `window.components.renderLoadingCallback` (the docs still said `renderLoaderCallback`).
-- **`input-size` and `calendar-placement` are closed sets** (`toEnum`): an unknown
+- **`calendar-placement` is a closed set** (`toEnum`): an unknown
   value is refused (warns, `input-rejected`, keeps the previous one) instead of
-  adding a `drp__input--<anything>` class / reaching the positioning engine.
+  reaching the positioning engine.
   `calendar-placement` stays nullable (unset = `bottom-start`).
 - **Malformed `week-start-day`, `disabled-weekdays`, `month-names`, `weekday-names`
   are refused through core** (warn + `input-rejected`, the previous value stays). They

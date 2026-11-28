@@ -163,9 +163,14 @@ unified callback satisfies the spirit of the check.
 
 ## C-BV-1 / C-BV-4 / theme-designer integration — `--base-input-size-*-height` taxonomy alignment
 
-The picker reads five `--base-input-size-{xs,sm,md,lg,xl}-height`
-variables in `src/css/variables.css:235-259` to drive the input-size
-scale (per `input-size="xs|sm|md|lg|xl"` attribute). The validator
+**Update 2.0.0-rc07:** the `input-size` attribute and its tiers are gone
+(sizing = `--drp-rem` presets, web-multiselect's model). The picker now
+reads only `--base-input-size-md-height` (in `--drp-input-height`), like
+web-multiselect's `--ms-input-height`; the note below is historical.
+
+The picker read five `--base-input-size-{xs,sm,md,lg,xl}-height`
+variables in `src/css/variables.css` to drive the input-size
+scale (per the former `input-size="xs|sm|md|lg|xl"` attribute). The validator
 cross-cuts this against the BlissFramework canonical `--base-*`
 taxonomy because cross-component reads must be on the agreed list —
 otherwise consumers using the Theme Designer or pure-admin to

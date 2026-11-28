@@ -69,7 +69,6 @@ properties use camelCase (`selectionMode`).
 | `fullscreen-autofocus` | `boolean` | `false` | Phone full-screen only: move the input into the sheet header (as `show-fullscreen-input`; the sheet is modal) and focus it on open (pops the soft keyboard). Default off — the sheet opens with the calendar visible, keyboard closed. |
 | `show-fullscreen-input` | `boolean` | `false` | Phone full-screen only: move the input into the sheet header (numeric keypad). The heading (the `headers.fullscreen` label) is not shown alongside it. |
 | `show-summary` | `boolean` | `true` | Show range-mode days/nights summary block. `false` = omit entirely (no empty-div jump). |
-| `input-size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Input field size (floating mode only) |
 | `name` | `string` | — | HTML form field name. Set it to submit the selection in a `<form>` (see [Form integration](#form-integration)) |
 | `value-format` | `'text' \| 'json' \| 'array'` | `'text'` | How the submitted value (and `el.value`) is serialized (see [Form integration](#form-integration)) |
 | `value-format-mask` | `string` | ISO (`YYYY-MM-DD`, `HH:mm[:ss]`, `YYYY-MM-DDTHH:mm[:ss]`) | How each date is written in the submitted value / `el.value`, and parsed from the `value` attribute / property |
@@ -879,7 +878,7 @@ render through core `renderIcon`. Replace a named icon like a label, by name:
 | `prevMonth` | the "previous month" arrow (per-month and unified header) | chevron masked from `--drp-icon-chevron`, rotated (`--drp-nav-icon-rotate-prev`) |
 | `nextMonth` | the "next month" arrow | the same chevron (`--drp-nav-icon-rotate-next`) |
 | `clearSelection` | the ✕ inside the input (clears the selection) | masked from `--drp-icon-clear` |
-| `calendar` | the calendar icon at the input's inline end, after the ✕ (decorative — a click goes to the input) | masked from `--drp-icon-calendar`, sized by `--drp-input-size-<size>-icon-size`, `--drp-input-icon-opacity` |
+| `calendar` | the calendar icon at the input's inline end, after the ✕ (decorative — a click goes to the input) | masked from `--drp-icon-calendar`, sized by `--drp-input-icon-size`, `--drp-input-icon-opacity` |
 | `closeMessage` | the × closing the message bar (`showMessage`) | the text `×` |
 | `close` | the ✕ of the phone full-screen sheet (core sheet header) | the built-in `close` glyph (`--drp-sheet-close-icon`) |
 

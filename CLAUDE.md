@@ -192,16 +192,16 @@ Key state. Public selection accessors are get/set (reactive — assigning re-ren
 
 ### Size System
 
-**Input field — attribute-driven 5-level scale (xs / sm / md / lg / xl):**
-- `input-size` is the only sizing attribute on the web component. It toggles `.drp__input-wrapper--{size}` on the field box (`.drp__input-wrapper`, a flex row: input, ✕, calendar icon, `--drp-input-gap`) and `.drp__input--{size}` on the borderless input. `md` is the unstyled default. Floating/modal modes only — inline mode has no input.
-- Per-size CSS hooks: `--drp-input-size-{size}-font`, `--drp-input-size-{size}-padding-v`, `--drp-input-size-{size}-padding-h`, `--drp-input-size-{size}-height`, `--drp-input-size-{size}-icon-size`.
+**Input field — one unit, `--drp-rem` (web-multiselect's model, no size attribute):**
+- There is NO sizing attribute (`input-size` was removed in 2.0.0-rc07). The field box (`.drp__input-wrapper`, a flex row: input, ✕, calendar icon, `--drp-input-gap`) has one set of metrics, all off `--drp-rem`: `--drp-input-height` (3.5×), `--drp-input-font-size` (1.4×), `--drp-input-padding-v` (0.8×), `--drp-input-padding-h` (1.2×), `--drp-input-icon-size` (1em = the calendar icon; ✕ glyph = it, ✕ box = it + 0.4em). Presets are `--drp-rem` values: xs 8px / sm 9px / md 10px / lg 12px / xl 14px.
+- The full-screen header field swaps the private `--_drp-input-*` vars (fullscreen.css).
 
 **Calendar — token-driven, not attribute-driven:**
 Internal partials consume `--drp-spacing-{xs,sm,md,lg,xl}` and `--drp-font-size-{2xs,xs,sm,base,lg,xl,2xl}` from `variables.css`. These are CSS custom-property tokens for theming, not BEM classes. There is no `spacing` / `font-size` / `cell-size` HTML attribute, and no `.drp-spacing-*` / `.drp-font-*` / `.drp-cell-*` class. To rescale the whole calendar, set `--drp-rem` (default `10px`) on the host element — every size token is `calc(N * var(--drp-rem))`. To override an individual token, set it on the host: `web-daterangepicker { --drp-spacing-md: 20px; }`.
 
 **Example:**
 ```html
-<web-daterangepicker input-size="lg" style="--drp-rem: 12px"></web-daterangepicker>
+<web-daterangepicker style="--drp-rem: 12px"></web-daterangepicker>  <!-- the lg preset -->
 ```
 
 ## Build System

@@ -767,8 +767,6 @@ export interface DateRangePickerConfig {
   isReadonly?: boolean;
   /** Required (`required` attribute): no complete value → `validity.valueMissing` (core SPEC §6.6). */
   isRequired?: boolean;
-  /** `xs` | `sm` | `md` | `lg` | `xl`. */
-  inputSize?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   name?: string | null;
   valueFormat?: 'text' | 'json' | 'array';
   valueFormatMask?: string | null;
@@ -781,7 +779,7 @@ export interface DateRangePickerConfig {
 
 /** Element-level inputs the internal engine does not take. */
 type ElementOnlyInput = 'presentation' | 'defaultValue' | 'placeholder' | 'isDisabled' | 'isReadonly' | 'isRequired'
-  | 'inputSize' | 'name' | 'valueFormat' | 'valueFormatMask' | 'valueSeparator' | 'getValueFormatCallback'
+  | 'name' | 'valueFormat' | 'valueFormatMask' | 'valueSeparator' | 'getValueFormatCallback'
   | 'placeholderFormatMask' | 'placeholderTimeFormatMask' | 'customStyles';
 
 /**

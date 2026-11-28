@@ -78,10 +78,10 @@ selection-hover states, pastel theme, **the four time-picker UIs
 themed in one shot**, and the **classifier retheming panel** (three
 pickers with identical data, different `--drp-holiday-color` /
 `--drp-event-color` / `--drp-badge-*` overrides). Then the sizing
-system: the 5-level input-size scale (`xs` / `sm` / `md` / `lg` /
-`xl`), the `--drp-rem` calendar scaling recipe, per-token spacing/font
+system: the `--drp-rem` presets (`xs` 8px / `sm` 9px / `md` 10px / `lg`
+12px / `xl` 14px — no size attribute), the `--drp-rem` calendar scaling recipe, per-token spacing/font
 overrides, the `--base-*` typography controls, and the full `--drp-*`
-reference list. Cross-references the input-size table in
+reference list. Cross-references the sizing table in
 [`theming.md`](./theming.md).
 
 ### Responsive & mobile — [`examples-responsive.html`](../examples-responsive.html)

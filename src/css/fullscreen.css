@@ -35,8 +35,8 @@
 
 /* `show-fullscreen-input`: the relocated field (.drp__input-wrapper — the input, its ✕
    and the calendar icon) fills the header row before the sheet ✕. Its height follows
-   the content (no fixed tier height) and it scales with the sheet's --drp-rem through
-   the wrapper's active-tier vars (the input inherits font + vertical padding). */
+   the content (no fixed field height) and it scales with the sheet's --drp-rem through
+   the wrapper's private field vars (the input inherits font + vertical padding). */
 .drp__fullscreen-header > .drp__input-wrapper {
   --_drp-input-font: var(--drp-fullscreen-input-font-size, var(--_drp-sheet-title-font-size));
   --_drp-input-padding-v: calc(0.9 * var(--drp-fullscreen-rem));

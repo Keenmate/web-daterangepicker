@@ -229,7 +229,7 @@ test.describe('named icons (icons input, C-CA-42)', () => {
         expect(g.clear.right).toBeLessThanOrEqual(g.cal.left + 0.5);
         expect(g.cal.right).toBeLessThan(g.wrapper.right);
         expect(g.input.right).toBeLessThanOrEqual(g.clear.left + 0.5); // text never runs under the ✕
-        expect(g.glyphW).toBeCloseTo(g.fontSize, 0); // --drp-input-size-md-icon-size: 1em of the input font
+        expect(g.glyphW).toBeCloseTo(g.fontSize, 0); // --drp-input-icon-size: 1em of the input font
         expect(g.pointerEvents).toBe('none');
         // A click on the icon reaches the input (opens the calendar).
         await page.mouse.click(g.cal.left + g.cal.width / 2, g.cal.top + g.cal.height / 2);
@@ -251,13 +251,13 @@ test.describe('named icons (icons input, C-CA-42)', () => {
         expect(await cal.locator('[data-drp-icon="calendar"]').evaluate((s: any) => s.__probe === true)).toBe(true);
     });
 
-    test('calendar: the icon follows input-size and dims with a disabled field', async ({ page }) => {
+    test('calendar: the icon scales with --drp-rem and dims with a disabled field', async ({ page }) => {
         const p = pickerById(page, 'named');
         const glyphW = () => p.locator('.drp__input-calendar [data-drp-icon] > *').evaluate((e: Element) => e.getBoundingClientRect().width);
         const md = await glyphW();
-        await p.evaluate((el: any) => { el.inputSize = 'xl'; return el.whenSettled(); });
+        await p.evaluate((el: HTMLElement) => { el.style.setProperty('--drp-rem', '14px'); });
         const xl = await glyphW();
-        expect(xl).toBeGreaterThan(md);
+        expect(xl).toBeCloseTo(md * 1.4, 0);
         await p.evaluate((el: any) => { el.isDisabled = true; return el.whenSettled(); });
         // The disabled field (the wrapper) dims as a whole: icon opacity × field opacity.
         const op = await p.locator('.drp__input-calendar').evaluate((e: Element) =>

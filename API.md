@@ -142,7 +142,6 @@ All attributes can be set directly on the `<web-daterangepicker>` HTML element.
 | `disabled` | `boolean` | `false` | Disable the control (like a native input: no interaction — the floating calendar does not open, an inline calendar is inert and greyed — not focusable, not submitted; calls from code keep working). Reflects (a form-associated host is disabled by its own `disabled` attribute). An ancestor `<fieldset disabled>` disables it too (core `isEffectivelyDisabled`) without changing `el.isDisabled`. |
 | `readonly` | `boolean` | `false` | Read-only, like a native input (core SPEC §6.4): the user cannot change the value — no day / time picks, typing, Today / Now / Clear / Apply or action buttons, and the floating calendar does not open — but the input stays focusable, an inline calendar can still be browsed month to month, and the value is submitted. Calls from code (`value`, `selectedDate`, `el.controller`, …) keep working. Reflects. Locks the aspects `selection`, `actions`, `open`; use `lock()` / `lockedAspects` for other combinations. |
 | `required` | `boolean` | `false` | Required, like a native input (core SPEC §6.6): while the picker has no complete value the host is invalid (`validity.valueMissing`, message = the `errors.required` label, default "Select a date.") and a form refuses to submit (`<form novalidate>` submits). "No complete value" = nothing the form would submit: no date (single), no complete range — a half-picked range (start only) or typed text that has not been committed counts as empty — no date / range (multiple), no time (time / datetime). A read-only or disabled picker is never missing (native). Sets `aria-required` and `:state(required)` (the native `:required` does not match a custom element). Independent of the `getValueFormatCallback` error (`customError`). Reflects. |
-| `input-size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Input size scale: `xs` \| `sm` \| `md` \| `lg` \| `xl` (floating only). |
 | `presentation` | `'auto' \| 'floating' \| 'modal' \| 'fullscreen'` | `'auto'` | How a `floating` picker opens (SPEC §12.9, via web-components-core). `auto` (default) follows the device: the floating popover on desktop, a centered `modal` on tablets, a full-screen sheet on phones (touch-primary + shorter viewport side < 600px, orientation-robust). `floating` / `modal` / `fullscreen` force that presentation on any device. Ignored when `positioning-mode` is `inline`. Resolved reactively from the device/viewport environment; tune it per device class with the core `responsive` rules. |
 | `fullscreen-autofocus` | `boolean` | `false` | In the phone full-screen overlay, move the date input into the sheet header (as `show-fullscreen-input` does: the sheet is modal, the page behind it inert) and focus it on open (pops the soft keyboard for type-to-fill). Default off: the sheet opens with the calendar visible and the keyboard closed. No effect in floating/modal presentations. |
 | `show-fullscreen-input` | `boolean` | `false` | In the phone full-screen overlay, relocate the date input into the header so it is visible and typeable above the sheet (with a numeric keypad; the mask supplies the separators). Takes over the header row, so fullscreen-title is not shown alongside it. No effect in floating/modal presentations. |
@@ -232,20 +231,9 @@ The `disabled-dates-handling` attribute controls behavior when selecting ranges 
   placeholder-format-mask="dd/mm/aaaa">
 </web-daterangepicker>
 
-<!-- Size variants - coordinated input and calendar sizing -->
-<web-daterangepicker
-  input-size="sm"
-  spacing="sm"
-  font-size="sm"
-  cell-size="sm">
-</web-daterangepicker>
-
-<web-daterangepicker
-  input-size="lg"
-  spacing="lg"
-  font-size="lg"
-  cell-size="lg">
-</web-daterangepicker>
+<!-- Sizing - one unit scales the field, the calendar and the icons (presets: xs 8px, sm 9px, md 10px, lg 12px, xl 14px) -->
+<web-daterangepicker style="--drp-rem: 9px"></web-daterangepicker>
+<web-daterangepicker style="--drp-rem: 12px"></web-daterangepicker>
 ```
 
 ---
@@ -1078,43 +1066,23 @@ drawing with `renderLoadingCallback` or `window.components.renderLoadingCallback
 | `--drp-loader-color` | `var(--drp-accent-color)` | Loader color |
 | `--drp-loader-overlay-bg` | translucent scrim | Overlay background |
 
-### Input Size Variants
+### Input Field
 
-Five size variants for the input element, customizable via CSS variables:
+One set of field metrics, all off `--drp-rem` (no size attribute — scale the whole picker with `--drp-rem`:
+xs `8px`, sm `9px`, md `10px` (default), lg `12px`, xl `14px`; tweak one metric with its variable):
 
 | Property | Default | Description |
 |----------|---------|-------------|
-| `--drp-input-size-xs-font` | `0.75rem` | Extra small font size |
-| `--drp-input-size-xs-padding-v` | `0.25rem` | Extra small vertical padding |
-| `--drp-input-size-xs-padding-h` | `0.25rem` | Extra small horizontal padding |
-| `--drp-input-size-xs-height` | `1.5rem` | Extra small height |
-| `--drp-input-size-xs-icon-size` | `0.95em` | Extra small icon size |
-| `--drp-input-size-sm-font` | `0.875rem` | Small font size |
-| `--drp-input-size-sm-padding-v` | `0.25rem` | Small vertical padding |
-| `--drp-input-size-sm-padding-h` | `0.5rem` | Small horizontal padding |
-| `--drp-input-size-sm-height` | `2rem` | Small height |
-| `--drp-input-size-sm-icon-size` | `1em` | Small icon size |
-| `--drp-input-size-md-font` | `1rem` | Medium font size (default) |
-| `--drp-input-size-md-padding-v` | `0.5rem` | Medium vertical padding |
-| `--drp-input-size-md-padding-h` | `0.75rem` | Medium horizontal padding |
-| `--drp-input-size-md-height` | `2.5rem` | Medium height |
-| `--drp-input-size-md-icon-size` | `1em` | Medium icon size |
-| `--drp-input-size-lg-font` | `1.125rem` | Large font size |
-| `--drp-input-size-lg-padding-v` | `1rem` | Large vertical padding |
-| `--drp-input-size-lg-padding-h` | `1rem` | Large horizontal padding |
-| `--drp-input-size-lg-height` | `3rem` | Large height |
-| `--drp-input-size-lg-icon-size` | `1.0625em` | Large icon size |
-| `--drp-input-size-xl-font` | `1.25rem` | Extra large font size |
-| `--drp-input-size-xl-padding-v` | `1rem` | Extra large vertical padding |
-| `--drp-input-size-xl-padding-h` | `1.5rem` | Extra large horizontal padding |
-| `--drp-input-size-xl-height` | `3.5rem` | Extra large height |
-| `--drp-input-size-xl-icon-size` | `1.125em` | Extra large icon size |
+| `--drp-input-height` | `calc(3.5 * var(--drp-rem))` (35px) | Field height |
+| `--drp-input-font-size` | `calc(1.4 * var(--drp-rem))` (14px) | Field text size |
+| `--drp-input-padding-v` | `calc(0.8 * var(--drp-rem))` (8px) | The input's vertical padding |
+| `--drp-input-padding-h` | `calc(1.2 * var(--drp-rem))` (12px) | The field's inline padding |
+| `--drp-input-icon-size` | `1em` | The calendar icon (em of the field font); the ✕ glyph matches it |
 
 ### Other
 
 | Property | Default | Description |
 |----------|---------|-------------|
-| `--drp-input-padding-h` | `0.75rem` | Input horizontal padding |
 | `--drp-grid-rows` | `2` | Grid rows of `month-layout="grid"` (the `grid-rows` attribute wins) |
 | `--drp-grid-columns` | `3` | Grid columns of `month-layout="grid"` (the `grid-columns` attribute wins) |
 
@@ -1597,7 +1565,6 @@ The web component provides convenient property accessors for JavaScript:
 | `isDisabled` | `boolean` | Read/Write | Disable the control (like a native input: no interaction — the floating calendar does not open, an inline calendar is inert and greyed — not focusable, not submitted; calls from code keep working). Reflects (a form-associated host is disabled by its own `disabled` attribute). An ancestor `<fieldset disabled>` disables it too (core `isEffectivelyDisabled`) without changing `el.isDisabled`. |
 | `isReadonly` | `boolean` | Read/Write | Read-only, like a native input (core SPEC §6.4): the user cannot change the value — no day / time picks, typing, Today / Now / Clear / Apply or action buttons, and the floating calendar does not open — but the input stays focusable, an inline calendar can still be browsed month to month, and the value is submitted. Calls from code (`value`, `selectedDate`, `el.controller`, …) keep working. Reflects. Locks the aspects `selection`, `actions`, `open`; use `lock()` / `lockedAspects` for other combinations. |
 | `isRequired` | `boolean` | Read/Write | Required, like a native input (core SPEC §6.6): while the picker has no complete value the host is invalid (`validity.valueMissing`, message = the `errors.required` label, default "Select a date.") and a form refuses to submit (`<form novalidate>` submits). "No complete value" = nothing the form would submit: no date (single), no complete range — a half-picked range (start only) or typed text that has not been committed counts as empty — no date / range (multiple), no time (time / datetime). A read-only or disabled picker is never missing (native). Sets `aria-required` and `:state(required)` (the native `:required` does not match a custom element). Independent of the `getValueFormatCallback` error (`customError`). Reflects. |
-| `inputSize` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | Read/Write | Input size scale: `xs` \| `sm` \| `md` \| `lg` \| `xl` (floating only). |
 | `presentation` | `'auto' \| 'floating' \| 'modal' \| 'fullscreen'` | Read/Write | How a `floating` picker opens (SPEC §12.9, via web-components-core). `auto` (default) follows the device: the floating popover on desktop, a centered `modal` on tablets, a full-screen sheet on phones (touch-primary + shorter viewport side < 600px, orientation-robust). `floating` / `modal` / `fullscreen` force that presentation on any device. Ignored when `positioning-mode` is `inline`. Resolved reactively from the device/viewport environment; tune it per device class with the core `responsive` rules. |
 | `shouldFullscreenAutofocus` | `boolean` | Read/Write | In the phone full-screen overlay, move the date input into the sheet header (as `show-fullscreen-input` does: the sheet is modal, the page behind it inert) and focus it on open (pops the soft keyboard for type-to-fill). Default off: the sheet opens with the calendar visible and the keyboard closed. No effect in floating/modal presentations. |
 | `isFullscreenInputShown` | `boolean` | Read/Write | In the phone full-screen overlay, relocate the date input into the header so it is visible and typeable above the sheet (with a numeric keypad; the mask supplies the separators). Takes over the header row, so fullscreen-title is not shown alongside it. No effect in floating/modal presentations. |
@@ -1999,7 +1966,7 @@ and the calendar icon are its flex children, in this order:
 - The wrapper draws the border, background, radius, height and inline padding, the hover border, the
   `:focus-within` focus ring and the disabled look. Long text scrolls inside the `<input>` and never runs under the
   icons; RTL mirrors through the flex row.
-- `input-size` (`xs` / `sm` / `lg` / `xl`; `md` = default) sets `.drp__input-wrapper--<size>` and `.drp__input--<size>`.
+- No size attribute: `--drp-rem` scales the field with the calendar (presets xs 8px … xl 14px); the `--drp-input-*` metrics tweak one value.
 - The floating calendar anchors to the wrapper. A press on the field outside the text (padding, gap, calendar icon)
   focuses the input.
 
@@ -2008,10 +1975,10 @@ and the calendar icon are its flex children, in this order:
 - `--drp-input-bg`, `--drp-input-color`, `--drp-input-border`, `--drp-input-border-color`,
   `--drp-input-border-hover`, `--drp-input-border-focus`, `--drp-input-focus-shadow-size`,
   `--drp-input-focus-shadow-color`, `--drp-input-bg-disabled`, `--drp-input-placeholder-color` - The field box and text
-- `--drp-input-size-<size>-height` / `-font` / `-padding-h` / `-padding-v` / `-icon-size` - Per `input-size` tier
+- `--drp-input-height` / `--drp-input-font-size` / `--drp-input-padding-h` / `--drp-input-padding-v` / `--drp-input-icon-size` - The field metrics, all off `--drp-rem`
   (`-padding-h` = the wrapper's inline padding, `-padding-v` = the input's vertical padding, `-icon-size` = the calendar icon and the ✕ glyph)
 - `--drp-input-gap` - Gap between the input, the ✕ and the calendar icon (default 0.6rem)
-- `--drp-input-clear-size`, `--drp-input-clear-icon-size` - The ✕ button / glyph size; unset = the tier icon size (+ `0.4em` for the button)
+- `--drp-input-clear-size`, `--drp-input-clear-icon-size` - The ✕ button / glyph size; unset = `--drp-input-icon-size` (+ `0.4em` for the button)
 - `--drp-input-clear-color`, `--drp-input-clear-bg-hover` - The ✕
 - `--drp-icon-calendar` - The calendar glyph (mask image); `icons: { calendar: … }` replaces it by name
 - `--drp-input-icon-opacity` - Opacity of the calendar icon

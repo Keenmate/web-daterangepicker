@@ -79,7 +79,6 @@ const PICKER_MODES = ['date', 'time', 'datetime'] as const;
 const HOUR_CYCLES = ['h12', 'h24'] as const;
 const TIME_DISPLAYS = ['rolls', 'clock', 'wheel', 'compact'] as const;
 const VALUE_FORMATS = ['text', 'json', 'array'] as const;
-const INPUT_SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
 const PLACEMENTS = [
   'top', 'top-start', 'top-end', 'right', 'right-start', 'right-end',
   'bottom', 'bottom-start', 'bottom-end', 'left', 'left-start', 'left-end',
@@ -166,7 +165,6 @@ Empty selection: \`''\` (\`text\` / \`json\`), no fields (\`array\`). \`getValue
   { configKey: 'isDisabled',                   attribute: 'disabled',                      converter: toBool('presence'), shouldReflect: true, on: 'update', description: 'Disable the control (like a native input: no interaction — the floating calendar does not open, an inline calendar is inert and greyed — not focusable, not submitted; calls from code keep working). Reflects (a form-associated host is disabled by its own `disabled` attribute). An ancestor `<fieldset disabled>` disables it too (core `isEffectivelyDisabled`) without changing `el.isDisabled`.' },
   { configKey: 'isReadonly',                   attribute: 'readonly',                      converter: toBool('presence'), shouldReflect: true, on: 'update', description: 'Read-only, like a native input (core SPEC §6.4): the user cannot change the value — no day / time picks, typing, Today / Now / Clear / Apply or action buttons, and the floating calendar does not open — but the input stays focusable, an inline calendar can still be browsed month to month, and the value is submitted. Calls from code (`value`, `selectedDate`, `el.controller`, …) keep working. Reflects. Locks the aspects `selection`, `actions`, `open`; use `lock()` / `lockedAspects` for other combinations.' },
   { configKey: 'isRequired',                   attribute: 'required',                      converter: toBool('presence'), shouldReflect: true, on: 'update', description: 'Required, like a native input (core SPEC §6.6): while the picker has no complete value the host is invalid (`validity.valueMissing`, message = the `errors.required` label, default "Select a date.") and a form refuses to submit (`<form novalidate>` submits). "No complete value" = nothing the form would submit: no date (single), no complete range — a half-picked range (start only) or typed text that has not been committed counts as empty — no date / range (multiple), no time (time / datetime). A read-only or disabled picker is never missing (native). Sets `aria-required` and `:state(required)` (the native `:required` does not match a custom element). Independent of the `getValueFormatCallback` error (`customError`). Reflects.' },
-  { configKey: 'inputSize',                    attribute: 'input-size',                    converter: toEnum(INPUT_SIZES, { default: 'md' }), on: 'update', description: 'Input size scale: `xs` | `sm` | `md` | `lg` | `xl` (floating only).' },
   { configKey: 'presentation',                 attribute: 'presentation',                  converter: toEnum(PRESENTATIONS, { default: 'auto' }), shouldReflect: true, on: 'update', description: 'How a `floating` picker opens (SPEC §12.9, via web-components-core). `auto` (default) follows the device: the floating popover on desktop, a centered `modal` on tablets, a full-screen sheet on phones (touch-primary + shorter viewport side < 600px, orientation-robust). `floating` / `modal` / `fullscreen` force that presentation on any device. Ignored when `positioning-mode` is `inline`. Resolved reactively from the device/viewport environment; tune it per device class with the core `responsive` rules.' },
   { configKey: 'shouldFullscreenAutofocus',    attribute: 'fullscreen-autofocus',          converter: toBool('default-false'), on: 'update', description: 'In the phone full-screen overlay, move the date input into the sheet header (as `show-fullscreen-input` does: the sheet is modal, the page behind it inert) and focus it on open (pops the soft keyboard for type-to-fill). Default off: the sheet opens with the calendar visible and the keyboard closed. No effect in floating/modal presentations.' },
   { configKey: 'isFullscreenInputShown',       attribute: 'show-fullscreen-input',         converter: toBool('default-false'), on: 'update', description: 'In the phone full-screen overlay, relocate the date input into the header so it is visible and typeable above the sheet (with a numeric keypad; the mask supplies the separators). Takes over the header row, so fullscreen-title is not shown alongside it. No effect in floating/modal presentations.' },
@@ -236,7 +234,7 @@ const EVENTS = [
 const READONLY_ASPECTS: LockAspect[] = ['selection', 'actions', 'open'];
 
 const NON_PICKER_KEYS = new Set([
-  'defaultValue', 'placeholder', 'isDisabled', 'isReadonly', 'isRequired', 'inputSize',
+  'defaultValue', 'placeholder', 'isDisabled', 'isReadonly', 'isRequired',
   'presentation', 'getCustomStylesCallback', 'customStyles',
   // Read off the host by core renderIcon; a change repaints through iconsChanged().
   'icons',
@@ -368,7 +366,6 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
       this.#picker.setReadonly(!!partial.isReadonly);
       this.#updateInputClear();
     }
-    if ('inputSize' in partial) this.#reconcileInputSizeStyles();
     // The masks feed the derived placeholder hint (no-op for an explicit placeholder).
     // (`locale` too: an unset date mask follows it.)
     const isPlaceholderChange = 'placeholderFormatMask' in partial || 'placeholderTimeFormatMask' in partial
@@ -597,10 +594,7 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
     }
 
     this.#inputElement = input;
-    if (!isHidden) {
-      this.#reconcileInputSizeStyles();
-      this.#updateInputClear();
-    }
+    if (!isHidden) this.#updateInputClear();
   }
 
   /**
@@ -939,20 +933,6 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
   #shownDateMask(): string {
     return this.#picker?.dateFormatMask
       ?? resolveLocaleSettings({ locale: (this.config.locale as string | null) ?? undefined, dateFormat: (this.config.dateFormatMask as string | null) || undefined }).dateFormat;
-  }
-
-  #reconcileInputSizeStyles(): void {
-    const input = this.#inputElement;
-    if (!input) return;
-    const wrapper = this.#inputWrapper;
-    input.classList.remove('drp__input--xs', 'drp__input--sm', 'drp__input--lg', 'drp__input--xl');
-    wrapper?.classList.remove('drp__input-wrapper--xs', 'drp__input-wrapper--sm', 'drp__input-wrapper--lg', 'drp__input-wrapper--xl');
-    const size = (this.config.inputSize as string) || 'md';
-    if (size && size !== 'md') {
-      input.classList.add(`drp__input--${size}`);
-      // The wrapper is the field box: it carries the size tier (height / font / padding / icons).
-      wrapper?.classList.add(`drp__input-wrapper--${size}`);
-    }
   }
 
   /**

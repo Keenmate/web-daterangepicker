@@ -744,55 +744,110 @@ web-daterangepicker.scale-sm {
 }</code></pre></div>
 </div>
 
-<!-- Input Size Attribute -->
+<!-- Sizing — --drp-rem presets -->
 <div class="card">
-  <h2>TH11 · Input Size Attribute</h2>
-  <p>The <code>input-size</code> attribute controls input field size in floating mode. This is a built-in attribute.</p>
+  <h2>TH11 · Sizing — scale the whole picker with <code>--drp-rem</code></h2>
+  <p>There's no size attribute — the component scales everything (input height, font, padding, icons, the
+    calendar popup) off a single base unit, <code>--drp-rem</code> (default <code>10px</code>). Set it on the
+    element (or a theme layer) and the whole picker scales proportionally. For one-off tweaks, override the
+    individual <code>--drp-input-*</code> variables instead (<code>--drp-input-height</code>,
+    <code>--drp-input-font-size</code>, <code>--drp-input-padding-v</code> / <code>-h</code>,
+    <code>--drp-input-icon-size</code>). The presets below are just different <code>--drp-rem</code> values.</p>
+
+  <table class="reference-table table-scroll">
+    <thead>
+      <tr>
+        <th>Preset</th>
+        <th><code>--drp-rem</code></th>
+        <th>Input height <span style="font-weight:400;">(3.5×)</span></th>
+        <th>Font <span style="font-weight:400;">(1.4×)</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>xs</code></td>
+        <td><code>8px</code></td>
+        <td>28px</td>
+        <td>11px</td>
+      </tr>
+      <tr>
+        <td><code>sm</code></td>
+        <td><code>9px</code></td>
+        <td>31px</td>
+        <td>13px</td>
+      </tr>
+      <tr class="is-highlight">
+        <td><code>md</code> (default)</td>
+        <td><strong>10px</strong></td>
+        <td><strong>35px</strong></td>
+        <td>14px</td>
+      </tr>
+      <tr>
+        <td><code>lg</code></td>
+        <td><code>12px</code></td>
+        <td>42px</td>
+        <td>17px</td>
+      </tr>
+      <tr>
+        <td><code>xl</code></td>
+        <td><code>14px</code></td>
+        <td>49px</td>
+        <td>20px</td>
+      </tr>
+    </tbody>
+  </table>
+  <p><small><strong>Note:</strong> the input height is <code>calc(3.5 * var(--drp-rem))</code> and the font
+    <code>calc(1.4 * var(--drp-rem))</code>; the calendar icon is <code>1em</code> of that font and the ✕ matches it.
+    For Pure Admin, set <code>--drp-rem: 1rem</code> (with <code>html { font-size: 10px }</code>).</small></p>
 
   <div class="grid">
     <div class="form-group">
-      <label>Extra Small (xs) - 31px</label>
+      <label>Extra Small (xs) — <code>--drp-rem: 8px</code></label>
       <web-daterangepicker
-        input-size="xs"
-        selection-mode="single"
-        placeholder="YYYY-MM-DD"></web-daterangepicker>
+        style="--drp-rem: 8px"
+        selection-mode="range"
+        value="2026-06-10 - 2026-06-24"></web-daterangepicker>
     </div>
 
     <div class="form-group">
-      <label>Small (sm) - 33px</label>
+      <label>Small (sm) — <code>--drp-rem: 9px</code></label>
       <web-daterangepicker
-        input-size="sm"
-        selection-mode="single"
-        placeholder="YYYY-MM-DD"></web-daterangepicker>
+        style="--drp-rem: 9px"
+        selection-mode="range"
+        value="2026-06-10 - 2026-06-24"></web-daterangepicker>
     </div>
 
     <div class="form-group">
-      <label>Medium (md) - 35px (default)</label>
+      <label>Medium (md, default) — <code>--drp-rem: 10px</code></label>
       <web-daterangepicker
-        input-size="md"
-        selection-mode="single"
-        placeholder="YYYY-MM-DD"></web-daterangepicker>
+        style="--drp-rem: 10px"
+        selection-mode="range"
+        value="2026-06-10 - 2026-06-24"></web-daterangepicker>
     </div>
 
     <div class="form-group">
-      <label>Large (lg) - 38px</label>
+      <label>Large (lg) — <code>--drp-rem: 12px</code></label>
       <web-daterangepicker
-        input-size="lg"
-        selection-mode="single"
-        placeholder="YYYY-MM-DD"></web-daterangepicker>
+        style="--drp-rem: 12px"
+        selection-mode="range"
+        value="2026-06-10 - 2026-06-24"></web-daterangepicker>
     </div>
 
     <div class="form-group">
-      <label>Extra Large (xl) - 41px</label>
+      <label>Extra Large (xl) — <code>--drp-rem: 14px</code></label>
       <web-daterangepicker
-        input-size="xl"
-        selection-mode="single"
-        placeholder="YYYY-MM-DD"></web-daterangepicker>
+        style="--drp-rem: 14px"
+        selection-mode="range"
+        value="2026-06-10 - 2026-06-24"></web-daterangepicker>
     </div>
+
   </div>
 
-  <div class="code-block" data-language="html"><pre><code>/* Usage */
-&lt;web-daterangepicker input-size="lg"&gt;&lt;/web-daterangepicker&gt;</code></pre></div>
+  <div class="code-block" data-language="html"><pre><code>&lt;!-- lg preset --&gt;
+&lt;web-daterangepicker style="--drp-rem: 12px"&gt;&lt;/web-daterangepicker&gt;
+
+&lt;!-- one metric only --&gt;
+&lt;web-daterangepicker style="--drp-input-height: 4rem"&gt;&lt;/web-daterangepicker&gt;</code></pre></div>
 </div>
 
 <!-- Spacing Control -->
@@ -1429,12 +1484,13 @@ web-daterangepicker.responsive-calendar {
 --drp-font-weight-medium    /* Medium weight */
 --drp-font-weight-semibold  /* Semibold weight */</code></pre></div>
 
-  <h3 class="subsection">Input Size (set automatically by input-size attribute)</h3>
-  <div class="code-block" data-language="css"><pre><code>--drp-input-size-xs-height  /* 31px */
---drp-input-size-sm-height  /* 33px */
---drp-input-size-md-height  /* 35px */
---drp-input-size-lg-height  /* 38px */
---drp-input-size-xl-height  /* 41px */</code></pre></div>
+  <h3 class="subsection">Input Field (all off --drp-rem)</h3>
+  <div class="code-block" data-language="css"><pre><code>--drp-input-height          /* 3.5 × --drp-rem (35px) */
+--drp-input-font-size       /* 1.4 × --drp-rem (14px) */
+--drp-input-padding-v       /* 0.8 × --drp-rem (8px) */
+--drp-input-padding-h       /* 1.2 × --drp-rem (12px) */
+--drp-input-icon-size       /* 1em — the calendar icon; the ✕ glyph matches it */
+--drp-input-gap             /* 0.6 × --drp-rem (6px) */</code></pre></div>
 
   <h3 class="subsection">Borders & Other</h3>
   <div class="code-block" data-language="css"><pre><code>--drp-border-width-base     /* Base border width */

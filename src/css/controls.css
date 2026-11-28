@@ -8,22 +8,21 @@
    (web-multiselect's `.ms__input-wrapper` shape). The input is `flex: 1 1 auto;
    min-width: 0`, so it only takes the room left of the icons — long text ends in an ellipsis
    (scrolls while focused) and never runs under them. RTL mirrors through the flex
-   direction. Five size variants (xs / sm / md / lg / xl) driven by the `input-size`
-   attribute on the host (`.drp__input-wrapper--<size>` + `.drp__input--<size>`) —
-   md is the unstyled default. */
+   direction. One size: the --drp-input-* metrics, all off --drp-rem — scale the picker
+   with --drp-rem (no size attribute; web-multiselect's model). */
 
 /* ==============================================================================
    THE FIELD (.drp__input-wrapper)
    ============================================================================== */
 
 .drp__input-wrapper {
-  /* The active size tier (md here; the --xs … --xl modifiers below swap it). */
-  --_drp-input-font: var(--drp-input-size-md-font);
-  --_drp-input-padding-v: var(--drp-input-size-md-padding-v);
-  --_drp-input-padding-h: var(--drp-input-size-md-padding-h);
-  --_drp-input-height: var(--drp-input-size-md-height);
-  --_drp-input-icon-size: var(--drp-input-size-md-icon-size);
-  /* The ✕ follows the tier: glyph = the calendar's icon size, button = glyph + a small
+  /* The field metrics (the full-screen header field swaps these, fullscreen.css). */
+  --_drp-input-font: var(--drp-input-font-size);
+  --_drp-input-padding-v: var(--drp-input-padding-v);
+  --_drp-input-padding-h: var(--drp-input-padding-h);
+  --_drp-input-height: var(--drp-input-height);
+  --_drp-input-icon-size: var(--drp-input-icon-size);
+  /* The ✕ follows the field: glyph = the calendar's icon size, button = glyph + a small
      hover rim (em of the field font, resolved on the ✕ which inherits it). The public
      --drp-input-clear-icon-size / --drp-input-clear-size are unset knobs that override. */
   --_drp-input-clear-icon-size: var(--drp-input-clear-icon-size, var(--_drp-input-icon-size));
@@ -37,7 +36,7 @@
   width: 100%;
   height: var(--_drp-input-height);
   padding-inline: var(--_drp-input-padding-h);
-  /* The em-based --drp-input-size-*-icon-size vars resolve against this font size. */
+  /* The em-based --drp-input-icon-size resolves against this font size. */
   font-family: var(--drp-font-family);
   font-size: var(--_drp-input-font);
   line-height: var(--drp-line-height-normal);
@@ -63,39 +62,6 @@
   opacity: var(--drp-disabled-opacity);
   cursor: not-allowed;
   background-color: var(--drp-input-bg-disabled);
-}
-
-/* Input Size Variants */
-.drp__input-wrapper.drp__input-wrapper--xs {
-  --_drp-input-font: var(--drp-input-size-xs-font);
-  --_drp-input-padding-v: var(--drp-input-size-xs-padding-v);
-  --_drp-input-padding-h: var(--drp-input-size-xs-padding-h);
-  --_drp-input-height: var(--drp-input-size-xs-height);
-  --_drp-input-icon-size: var(--drp-input-size-xs-icon-size);
-}
-
-.drp__input-wrapper.drp__input-wrapper--sm {
-  --_drp-input-font: var(--drp-input-size-sm-font);
-  --_drp-input-padding-v: var(--drp-input-size-sm-padding-v);
-  --_drp-input-padding-h: var(--drp-input-size-sm-padding-h);
-  --_drp-input-height: var(--drp-input-size-sm-height);
-  --_drp-input-icon-size: var(--drp-input-size-sm-icon-size);
-}
-
-.drp__input-wrapper.drp__input-wrapper--lg {
-  --_drp-input-font: var(--drp-input-size-lg-font);
-  --_drp-input-padding-v: var(--drp-input-size-lg-padding-v);
-  --_drp-input-padding-h: var(--drp-input-size-lg-padding-h);
-  --_drp-input-height: var(--drp-input-size-lg-height);
-  --_drp-input-icon-size: var(--drp-input-size-lg-icon-size);
-}
-
-.drp__input-wrapper.drp__input-wrapper--xl {
-  --_drp-input-font: var(--drp-input-size-xl-font);
-  --_drp-input-padding-v: var(--drp-input-size-xl-padding-v);
-  --_drp-input-padding-h: var(--drp-input-size-xl-padding-h);
-  --_drp-input-height: var(--drp-input-size-xl-height);
-  --_drp-input-icon-size: var(--drp-input-size-xl-icon-size);
 }
 
 /* ==============================================================================
@@ -149,7 +115,7 @@
   width: var(--_drp-input-clear-size);
   height: var(--_drp-input-clear-size);
   padding: 0;
-  /* The field font, so the em-based tier sizes resolve like the calendar's. */
+  /* The field font, so the em-based icon sizes resolve like the calendar's. */
   font-size: inherit;
   border: none;
   border-radius: var(--drp-border-radius);
@@ -182,7 +148,7 @@
    ==============================================================================
    The last flex item of the field (an <input> can't hold a ::after). Decorative:
    pointer-events: none, so a click lands on the field and opens the calendar. Sized
-   by the active tier's --drp-input-size-*-icon-size (em of the field font). */
+   by --drp-input-icon-size (em of the field font). */
 .drp__input-calendar {
   flex: 0 0 auto;
   display: flex;

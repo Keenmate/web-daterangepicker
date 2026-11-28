@@ -1,8 +1,9 @@
 import { test, expect, Page, Locator, pickerById } from './fixtures';
 
 /**
- * input-size variants apply size-modifier classes; consumer-supplied CSS
- * variables propagate into the shadow DOM via inherited custom properties.
+ * Sizing is one unit: `--drp-rem` scales the field, the calendar popup and the icons together
+ * (web-multiselect's model — no size attribute; presets xs 8px / sm 9px / md 10px / lg 12px / xl 14px).
+ * Consumer-supplied CSS variables propagate into the shadow DOM via inherited custom properties.
  *
  * Fixture: test/sizing-theming.html
  */
@@ -11,45 +12,73 @@ const PAGE = '/test/sizing-theming.html';
 
 test.beforeEach(async ({ page }) => {
     await page.goto(PAGE);
+    await page.waitForFunction(() => !!customElements.get('web-daterangepicker'));
+    await page.evaluate(() => Promise.all([...document.querySelectorAll('web-daterangepicker')].map((el: any) => el.whenReady())));
 });
 
-test('input-size="xs" applies the --xs modifier classes on the input', async ({ page }) => {
-    const p = pickerById(page, 'size-xs');
-    const input = p.locator('input.drp__input');
-    await expect(input).toHaveClass(/drp__input--xs/);
+const field = (p: Locator) => p.locator('.drp__input-wrapper').evaluate((w: Element) => {
+    const cs = getComputedStyle(w);
+    const glyph = w.querySelector('.drp__input-calendar [data-drp-icon] > *')!.getBoundingClientRect();
+    return { height: w.getBoundingClientRect().height, font: parseFloat(cs.fontSize), padH: parseFloat(cs.paddingLeft), icon: glyph.width };
 });
 
-test('input-size="md" does NOT apply a modifier class (md is the default)', async ({ page }) => {
-    const p = pickerById(page, 'size-md');
-    const input = p.locator('input.drp__input');
-    // md is the default — no `--md` suffix class is added.
-    await expect(input).not.toHaveClass(/drp__input--md/);
-});
-
-test('input-size="xl" applies the --xl modifier classes', async ({ page }) => {
-    const p = pickerById(page, 'size-xl');
-    const input = p.locator('input.drp__input');
-    await expect(input).toHaveClass(/drp__input--xl/);
-});
-
-test('input-size is a closed set: an unknown size is refused (input-rejected) and the previous size stays', async ({ page }) => {
-    const p = pickerById(page, 'size-xl');
-    const result = await p.evaluate(async (el: any) => {
-        const rejected: any[] = [];
-        el.addEventListener('input-rejected', (e: any) => rejected.push(e.detail));
-        el.setAttribute('input-size', 'huge');
-        el.inputSize = 'tiny';
-        await el.whenSettled();
-        return { rejected: rejected.map((d) => [d.configKey, d.source]), inputSize: el.inputSize };
+const popup = async (p: Locator) => {
+    await p.locator('input.drp__input').click();
+    await expect(p.locator('.drp__picker')).toBeVisible();
+    const m = await p.locator('.drp__picker').evaluate((pk: Element) => {
+        const day = pk.querySelector('.drp__day')!.getBoundingClientRect();
+        const nav = pk.querySelector('.drp__nav--next [data-drp-icon] > *')!.getBoundingClientRect();
+        return { width: pk.getBoundingClientRect().width, day: day.width, dayFont: parseFloat(getComputedStyle(pk.querySelector('.drp__day')!).fontSize), nav: nav.width };
     });
-    expect(result.rejected).toEqual([['inputSize', 'attribute'], ['inputSize', 'property']]);
-    expect(result.inputSize).toBe('xl');
-    await expect(p.locator('input.drp__input')).toHaveClass(/drp__input--xl/);
-    await expect(p.locator('input.drp__input')).not.toHaveClass(/drp__input--huge/);
+    await closePicker(p);
+    return m;
+};
+const closePicker = (p: Locator) => p.evaluate((el: any) => el.close());
+
+test('the default field is the md metrics off --drp-rem 10px: 35px tall, 14px text, 12px inline padding, 1em icon', async ({ page }) => {
+    const f = await field(pickerById(page, 'rem10'));
+    expect(f.height).toBeCloseTo(35, 0);
+    expect(f.font).toBeCloseTo(14, 1);
+    expect(f.padH).toBeCloseTo(12, 1);
+    expect(f.icon).toBeCloseTo(14, 0);
+});
+
+test('--drp-rem 8px / 14px scale the field, its icons and the calendar popup proportionally', async ({ page }) => {
+    const base = { f: await field(pickerById(page, 'rem10')), c: await popup(pickerById(page, 'rem10')) };
+    for (const [id, k] of [['rem8', 0.8], ['rem14', 1.4]] as const) {
+        const p = pickerById(page, id);
+        const f = await field(p);
+        expect(f.height, id).toBeCloseTo(base.f.height * k, 0);
+        expect(f.font, id).toBeCloseTo(base.f.font * k, 1);
+        expect(f.padH, id).toBeCloseTo(base.f.padH * k, 1);
+        expect(f.icon, id).toBeCloseTo(base.f.icon * k, 0);
+        const c = await popup(p);
+        expect(c.dayFont / base.c.dayFont, id).toBeCloseTo(k, 1);
+        expect(c.day / base.c.day, id).toBeCloseTo(k, 1);
+        expect(c.nav / base.c.nav, id).toBeCloseTo(k, 1);
+        expect(c.width / base.c.width, id).toBeCloseTo(k, 1);
+    }
+});
+
+test('one field metric is tweaked through its own variable (--drp-input-height)', async ({ page }) => {
+    expect((await field(pickerById(page, 'tall'))).height).toBeCloseTo(50, 0);
+});
+
+test('the removed input-size attribute is simply unknown: no property, no size class, default metrics', async ({ page }) => {
+    const p = pickerById(page, 'legacy-size');
+    const r = await p.evaluate((el: any) => ({
+        hasProp: 'inputSize' in el,
+        observed: (el.constructor as any).observedAttributes.includes('input-size'),
+        classes: [...el.shadowRoot.querySelectorAll('.drp__input, .drp__input-wrapper')].map((e: Element) => e.className).join(' '),
+    }));
+    expect(r.hasProp).toBe(false);
+    expect(r.observed).toBe(false);
+    expect(r.classes).not.toMatch(/--xl|--xs|--sm|--lg|--md/);
+    expect((await field(p)).height).toBeCloseTo(35, 0);
 });
 
 test('calendar-placement is a closed set: an unknown placement is refused; unset reads null (bottom-start)', async ({ page }) => {
-    const p = pickerById(page, 'size-md');
+    const p = pickerById(page, 'rem10');
     const result = await p.evaluate(async (el: any) => {
         const rejected: string[] = [];
         el.addEventListener('input-rejected', (e: any) => rejected.push(e.detail.configKey));

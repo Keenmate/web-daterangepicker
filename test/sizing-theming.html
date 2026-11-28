@@ -17,10 +17,12 @@
     <p>Targeted by <code>e2e/sizing-theming.spec.ts</code>.</p>
 
     <div class="fixture">
-        <div class="fixture-label">input-size variants</div>
-        <web-daterangepicker id="size-xs" selection-mode="single" input-size="xs"></web-daterangepicker>
-        <web-daterangepicker id="size-md" selection-mode="single" input-size="md"></web-daterangepicker>
-        <web-daterangepicker id="size-xl" selection-mode="single" input-size="xl"></web-daterangepicker>
+        <div class="fixture-label">--drp-rem presets (xs 8px / md 10px default / xl 14px); one field override; an ignored input-size</div>
+        <web-daterangepicker id="rem8" selection-mode="single" initial-date="2026-06-15" style="--drp-rem: 8px"></web-daterangepicker>
+        <web-daterangepicker id="rem10" selection-mode="single" initial-date="2026-06-15"></web-daterangepicker>
+        <web-daterangepicker id="rem14" selection-mode="single" initial-date="2026-06-15" style="--drp-rem: 14px"></web-daterangepicker>
+        <web-daterangepicker id="tall" selection-mode="single" initial-date="2026-06-15" style="--drp-input-height: 50px"></web-daterangepicker>
+        <web-daterangepicker id="legacy-size" selection-mode="single" initial-date="2026-06-15" input-size="xl"></web-daterangepicker>
     </div>
 
     <div class="fixture">

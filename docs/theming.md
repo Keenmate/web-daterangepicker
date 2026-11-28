@@ -226,23 +226,24 @@ into every Keenmate component on the page.
 3. Fine-tune individual variables; lock specific values while adjusting others.
 4. Export your theme — CSS, JSON, or SCSS to your project.
 
-## Input size scale
+## Sizing — one unit, `--drp-rem`
 
-The component ships a 5-level input-size scale matching the cross-component
-taxonomy:
+There is no size attribute (web-multiselect's model): the field, the calendar popup and the icons all scale
+off `--drp-rem` (default `10px`). The presets are just `--drp-rem` values:
 
-| Size | Attribute | Height | Base variable |
+| Preset | `--drp-rem` | Input height (3.5×) | Font (1.4×) |
 |---|---|---|---|
-| XS | `input-size="xs"` | 31px | `--base-input-size-xs-height` |
-| SM | `input-size="sm"` | 33px | `--base-input-size-sm-height` |
-| MD | `input-size="md"` | 35px (default) | `--base-input-size-md-height` |
-| LG | `input-size="lg"` | 38px | `--base-input-size-lg-height` |
-| XL | `input-size="xl"` | 41px | `--base-input-size-xl-height` |
+| xs | `8px` | 28px | 11px |
+| sm | `9px` | 31px | 13px |
+| md (default) | `10px` | 35px | 14px |
+| lg | `12px` | 42px | 17px |
+| xl | `14px` | 49px | 20px |
 
-Theme Designer writes the `--base-input-size-*-height` row directly,
-keeping input heights consistent across `web-multiselect` and
-`web-daterangepicker`. For the full size-token reference (font, padding,
-spacing), see [`SIZES.md`](../SIZES.md).
+For a one-off tweak, set the single field metric: `--drp-input-height` (`3.5 × --drp-rem`, reads
+`--base-input-size-md-height` so Theme Designer keeps heights consistent across the Keenmate components),
+`--drp-input-font-size` (`1.4 × --drp-rem`), `--drp-input-padding-v` / `--drp-input-padding-h`
+(`0.8` / `1.2 × --drp-rem`), `--drp-input-icon-size` (`1em` of the field font — the calendar icon; the ✕ glyph
+matches it). For the full size-token reference (font, padding, spacing), see [`SIZES.md`](../SIZES.md).
 
 ### The field box
 
@@ -250,9 +251,8 @@ The field is a flex row (web-multiselect's layout): `.drp__input-wrapper` draws 
 radius, height, inline padding, hover border, the `:focus-within` focus ring, the disabled look) and holds the
 borderless `<input>` (`.drp__input`, `flex: 1 1 auto; min-width: 0`), the ✕ (`.drp__input-clear`) and the calendar
 icon (`.drp__input-calendar`), spaced by `--drp-input-gap` (default 0.6rem). The `--drp-input-*` tokens style the
-wrapper; `input-size` sets `.drp__input-wrapper--<size>` (height, font, `-padding-h`, `-icon-size`) — the input
-keeps `-padding-v`. The ✕ scales with the tier: its glyph = the tier `-icon-size` (same as the calendar), its
-button = that + `0.4em`; `--drp-input-clear-icon-size` / `--drp-input-clear-size` are unset by default and override
+wrapper (height, font, `--drp-input-padding-h`, `--drp-input-icon-size`) — the input keeps `--drp-input-padding-v`.
+The ✕ scales with the field: its glyph = `--drp-input-icon-size` (same as the calendar), its button = that + `0.4em`; `--drp-input-clear-icon-size` / `--drp-input-clear-size` are unset by default and override
 both when set. A value too long for the field ends in an ellipsis (`text-overflow: ellipsis` on the input;
 focused = the normal scrolling text); hovering such a field shows the full value in the tooltip
 (`.drp__tooltip.drp__value-tooltip`, devices with hover only). Injected CSS (`getCustomStylesCallback`) targets the wrapper for the box, the input for the text.
@@ -267,17 +267,17 @@ focused = the normal scrolling text); hovering such a field shows the full value
 
 /* Option 2 — direct px override on this component */
 web-daterangepicker {
-  --drp-input-size-md-height: 42px;
+  --drp-input-height: 42px;
 }
 
 /* Option 3 — rescale via --drp-rem (affects everything that scales) */
 web-daterangepicker {
-  --drp-rem: 12px;  /* MD = 3.5 × 12 = 42px */
+  --drp-rem: 12px;  /* the lg preset: 3.5 × 12 = 42px */
 }
 
 /* Option 4 — explicit calc against --drp-rem */
 web-daterangepicker {
-  --drp-input-size-md-height: calc(4.2 * var(--drp-rem));
+  --drp-input-height: calc(4.2 * var(--drp-rem));
 }
 ```
 
