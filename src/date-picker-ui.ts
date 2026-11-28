@@ -289,7 +289,7 @@ function createCalendarPopover(picker: any) {
         shouldCloseOnResize: true,
         // A close by the overlay tree, a scroll or a resize: run the picker's own close
         // (discard a staged pick, `close` event). 'api' is our own close — already running.
-        closeCallback: (reason: PopoverCloseReason) => {
+        onClose: (reason: PopoverCloseReason) => {
             if (reason !== 'api') close(picker);
         },
         placement: (picker.options.calendarPlacement || 'bottom-start'),
@@ -312,7 +312,7 @@ function createCalendarPopover(picker: any) {
         // (resize→reposition→re-hover loop); reposition only on scroll/ancestor moves.
         autoUpdateOptions: { elementResize: false },
         // One-shot drift warning if an unrecognized ancestor CB still shifts the panel.
-        driftCallback: (report: DriftReport) => warnDrift(picker, report),
+        onPositionDrift: (report: DriftReport) => warnDrift(picker, report),
     });
 }
 

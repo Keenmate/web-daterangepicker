@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Internal — core 1.0.0-rc28 option renames (rulebook D-NC-26 revised) (2026-11-28)
+- Core option fields renamed in core rc28 (`on*` = an event, `*Callback` = the component relies on it): `createPointerDrag` `onDragMove` / `onDrop` / `onDragCancel`, `createPopover` `onClose` / `onPositionDrift`, `createRovingFocus` `onFocusItem`. No behaviour change.
+
 ### Fixed — escaping, keyboard month change (2026-11-27)
 - **`month-names` / `weekday-names` are plain text**: the rolling month list and the weekday column headers put the
   names into `innerHTML` unescaped (markup in a name was parsed); they are escaped now (core `escapeHtml`), like the

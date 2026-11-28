@@ -42,10 +42,10 @@ export function createDayDrag(picker: any): PointerDrag {
         beforeStartCallback: (ctx) => {
             startDrag(picker, ctx.event as PointerEvent | null, getDragType(picker, ctx.source), ctx.source);
         },
-        moveCallback: (ctx) => onDragMove(picker, ctx.x, ctx.y),
-        dropCallback: () => { void onDragEnd(picker); },
+        onDragMove: (ctx) => onDragMove(picker, ctx.x, ctx.y),
+        onDrop: () => { void onDragEnd(picker); },
         // pointercancel (the OS interrupting a touch) finalizes like a release; Escape aborts.
-        cancelCallback: (ctx) => {
+        onDragCancel: (ctx) => {
             if (ctx.event?.type === 'pointercancel') void onDragEnd(picker);
             else abortDrag(picker);
         },
@@ -403,7 +403,7 @@ function endDragState(picker: any) {
     document.body.style.cursor = '';
 }
 
-/** Escape during a drag (core `cancelCallback`): drop the preview, the selection goes back to what it was. */
+/** Escape during a drag (core `onDragCancel`): drop the preview, the selection goes back to what it was. */
 export function abortDrag(picker: any) {
     if (!picker.isDragging) return;
     const restore = picker.dragRestore;

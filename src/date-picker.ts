@@ -1975,7 +1975,7 @@ class DateRangePickerEngine {
                 orientation: 'grid',
                 columns: 7,
                 isSkipped: (cell) => this.isDayCellSkipped(cell),
-                focusItemCallback: (cell) => this.onDayCellFocused(grid, cell),
+                onFocusItem: (cell) => this.onDayCellFocused(grid, cell),
                 // No enabled day of this month in the arrow's direction: drp's moveFocus continues
                 // into the neighbour month (next / previous enabled day, the same weekday for Up / Down).
                 boundaryCallback: (_key, cell, e) => {
