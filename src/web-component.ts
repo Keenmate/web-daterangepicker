@@ -143,7 +143,7 @@ const INPUTS: readonly InputDef[] = [
   { configKey: 'dayClassMember',               attribute: 'day-class-member',              converter: toText({ isNullable: true }), on: 'update', description: 'Property name holding a day cell’s CSS class.' },
   { configKey: 'badgeTooltipMember',           attribute: 'badge-tooltip-member',          converter: toText({ isNullable: true }), on: 'update', description: 'Property name holding a badge tooltip string.' },
   { configKey: 'dayTooltipMember',             attribute: 'day-tooltip-member',            converter: toText({ isNullable: true }), on: 'update', description: 'Property name holding a day tooltip string.' },
-  { configKey: 'isDisabledMember',             attribute: 'is-disabled-member',            converter: toText({ isNullable: true }), on: 'update', description: 'Property name flagging a decorated date as disabled.' },
+  { configKey: 'isDayDisabledMember',          attribute: 'is-day-disabled-member',        converter: toText({ isNullable: true }), on: 'update', description: 'Property name on a decorated-date object flagging the day as disabled (default `isDayDisabled`).' },
 
   // ── Form integration (NON-picker; light-DOM hidden input[s], like web-multiselect) ──
   { configKey: 'name',                         attribute: 'name',                          converter: toText({ isNullable: true }), on: 'update', description: 'HTML form field name. When set, the control submits its selection as a light-DOM hidden `<input>` (`name[]` inputs for `value-format="array"`). Also read by core for `el.form` / `form.reset()`.' },
@@ -354,7 +354,12 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
     else if (isLabelsChange && this.#hasFormatError) this.#reconcileFormatError();
     if ('placeholder' in partial) this.#writePlaceholder();
     if (isLabelsChange) this.#inputClearButton?.setAttribute('aria-label', this.#labels.text('ariaLabels.clear'));
-    if ('isReadonly' in partial && this.#picker) { partial.isReadonly ? this.#picker.lock(READONLY_ASPECTS) : this.#picker.unlock(READONLY_ASPECTS); this.#updateInputClear(); }
+    if ('isReadonly' in partial && this.#picker) {
+      partial.isReadonly ? this.#picker.lock(READONLY_ASPECTS) : this.#picker.unlock(READONLY_ASPECTS);
+      // The render callbacks' ctx carries `isReadonly` — they re-run in place.
+      this.#picker.setReadonly(!!partial.isReadonly);
+      this.#updateInputClear();
+    }
     if ('inputSize' in partial) this.#reconcileInputSizeStyles();
     // The masks feed the derived placeholder hint (no-op for an explicit placeholder).
     // (`locale` too: an unset date mask follows it.)
@@ -480,7 +485,7 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
 
     // Re-apply `readonly` and the effective disabled state (the attribute / fieldset is
     // the source of truth and must survive a rebuild).
-    if (this.config.isReadonly) this.#picker.lock(READONLY_ASPECTS);
+    if (this.config.isReadonly) { this.#picker.lock(READONLY_ASPECTS); this.#picker.setReadonly(true); }
     if (this.isEffectivelyDisabled) this.#picker.setDisabled(true);
 
     // First build: the selection starts from the `value` attribute (the default),

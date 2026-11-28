@@ -145,7 +145,7 @@ export function renderNormalView(picker: any, monthIndex: number) {
             headerText = picker.monthHeadersCache.get(monthKey)!;
         } else if (picker.options.getMonthHeaderCallback) {
             // Use callback to generate header
-            headerText = picker.options.getMonthHeaderCallback(picker.ctx({
+            headerText = picker.options.getMonthHeaderCallback(picker.renderCtx({
                 month: date,
                 monthIndex: monthIndex,
                 monthName: monthName,
@@ -177,7 +177,7 @@ export function renderNormalView(picker: any, monthIndex: number) {
 
         // Use callback if provided, otherwise use default format
         if (picker.options.getUnifiedHeaderCallback) {
-            const headerText = picker.options.getUnifiedHeaderCallback(picker.ctx({
+            const headerText = picker.options.getUnifiedHeaderCallback(picker.renderCtx({
                 firstMonth,
                 lastMonth,
                 anchorMonth,
@@ -382,11 +382,11 @@ export function renderDays(picker: any, monthIndex: number, date: Date) {
             // Override with getBadgeTooltipCallback if provided
             if (picker.options.getBadgeTooltipCallback && dateInfo?.badgeText) {
                 // DayContext for the callback (minimal version for badge context; no cell yet)
-                const dayRenderData = picker.ctx({
+                const dayRenderData = picker.renderCtx({
                     date: dayData.date,
                     dateString: Validation.formatDateKey(dayData.date),
                     dayNumber: dayData.day,
-                    isDisabled: picker.isDateDisabled(dayData.date),
+                    isDayDisabled: picker.isDateDisabled(dayData.date),
                     isSelected: false, // Will be set below
                     isStartDate: false,
                     isEndDate: false,
@@ -439,12 +439,12 @@ export function renderDays(picker: any, monthIndex: number, date: Date) {
             // Check for special date info (for styling classes and disabled state)
             const dateInfo = picker.getDayMetadata(dayData.date);
 
-            // Check if date is disabled - use dateInfo.isDisabled if available, otherwise standard validation
-            const isDisabled = (dateInfo && dateInfo.isDisabled !== undefined)
-                ? dateInfo.isDisabled
+            // Check if date is disabled - use dateInfo.isDayDisabled if available, otherwise standard validation
+            const isDayDisabled = (dateInfo && dateInfo.isDayDisabled !== undefined)
+                ? dateInfo.isDayDisabled
                 : picker.isDateDisabled(dayData.date);
 
-            if (isDisabled) {
+            if (isDayDisabled) {
                 classes.push('drp__day--disabled');
             }
 
@@ -485,7 +485,7 @@ export function renderDays(picker: any, monthIndex: number, date: Date) {
                 if (isEndDate) classes.push('drp__day--range-end');
                 if (isInRange) {
                     // Only highlight if not disabled, or if shouldHighlightDisabledInRange is true
-                    if (!isDisabled || picker.options.shouldHighlightDisabledInRange) {
+                    if (!isDayDisabled || picker.options.shouldHighlightDisabledInRange) {
                         classes.push('drp__day--in-range');
                     }
                 }
@@ -517,7 +517,7 @@ export function renderDays(picker: any, monthIndex: number, date: Date) {
                     // isInRange flag passed to day callbacks consistent.
                     if (dayData.date > range.start && dayData.date < range.end) {
                         isInRange = true;
-                        if (!isDisabled || picker.options.shouldHighlightDisabledInRange) {
+                        if (!isDayDisabled || picker.options.shouldHighlightDisabledInRange) {
                             classes.push('drp__day--in-range');
                         }
                     }
@@ -533,11 +533,11 @@ export function renderDays(picker: any, monthIndex: number, date: Date) {
             // Override with getDayTooltipCallback if provided
             if (picker.options.getDayTooltipCallback) {
                 // DayContext for the callback (no cell yet — string rendering)
-                const dayRenderData = picker.ctx({
+                const dayRenderData = picker.renderCtx({
                     date: dayData.date,
                     dateString: dateStr,
                     dayNumber: dayData.day,
-                    isDisabled: isDisabled,
+                    isDayDisabled,
                     isSelected: isSelected,
                     isStartDate: isStartDate,
                     isEndDate: isEndDate,
@@ -560,7 +560,7 @@ export function renderDays(picker: any, monthIndex: number, date: Date) {
             const isPicked = isSelected || isStartDate || isEndDate || isInRange;
             const ariaAttrs = ` role="gridcell" tabindex="-1" aria-selected="${isPicked}"`
                 + (picker.isToday(dayData.date) ? ' aria-current="date"' : '')
-                + (isDisabled ? ' aria-disabled="true"' : '');
+                + (isDayDisabled ? ' aria-disabled="true"' : '');
             html += `<div class="${escapeHtml(classes.join(' '))}" data-date="${dateStr}" data-day-number="${dayData.day}" data-weekday="${weekday}"${ariaAttrs}${tooltipAttr}>`;
             html += `<slot name="day-${dateStr}">${dayData.day}</slot>`;
             html += `</div>`;
@@ -610,7 +610,7 @@ function processRenderCallbacks(picker: any, monthIndex: number, daysContainer: 
         }
 
         // Build DayRenderContext object
-        const isDisabled = picker.isDateDisabled(date);
+        const isDayDisabled = picker.isDateDisabled(date);
         const isToday = picker.isToday(date);
         const isWeekend = date.getDay() === 0 || date.getDay() === 6;
 
@@ -619,11 +619,11 @@ function processRenderCallbacks(picker: any, monthIndex: number, daysContainer: 
         const isEndDate = picker.options.selectionMode === 'range' && picker.isRangeEnd(date);
         const isInRange = picker.options.selectionMode === 'range' && picker.isInCommittedRange(date);
 
-        const renderData = picker.ctx({
+        const renderData = picker.renderCtx({
             date: date,
             dateString: dateStr,
             dayNumber: dayNumber,
-            isDisabled: isDisabled,
+            isDayDisabled,
             isSelected: isSelected || isStartDate || isEndDate,
             isStartDate: isStartDate,
             isEndDate: isEndDate,
@@ -1398,14 +1398,13 @@ export function updateSummary(picker: any) {
         summary.className = 'drp__summary drp__summary--visible';
 
         // The summary context — what renderSummaryCallback gets and what the default labels read ({ctx.*}).
-        const callbackData: SummaryContext = picker.ctx({
+        const callbackData: SummaryContext = picker.renderCtx({
             days,
             nights,
             startDate: picker._selectedStartDate,
             endDate: picker._selectedEndDate,
             selectionMode: picker.options.selectionMode,
             disabledDatesHandling: picker.options.disabledDatesHandling,
-            labels: picker.labelsView,
             isPreview: false
         });
 
@@ -1499,14 +1498,13 @@ export function updateSummaryWithPreview(picker: any) {
         summary.className = 'drp__summary drp__summary--visible';
 
         // The summary context — what renderSummaryCallback gets and what the default labels read ({ctx.*}).
-        const callbackData: SummaryContext = picker.ctx({
+        const callbackData: SummaryContext = picker.renderCtx({
             days,
             nights,
             startDate: picker.dragPreviewStart,
             endDate: picker.dragPreviewEnd,
             selectionMode: picker.options.selectionMode,
             disabledDatesHandling: picker.options.disabledDatesHandling,
-            labels: picker.labelsView,
             isPreview: true
         });
 

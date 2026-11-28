@@ -49,6 +49,12 @@
     </div>
 
     <div class="fixture">
+        <div class="fixture-label">Render-callback ctx — labels / isReadonly / isDisabled (the spec sets the callbacks)</div>
+        <web-daterangepicker id="render-ctx" selection-mode="range" positioning-mode="inline" show-summary
+            initial-date="2026-06-15"></web-daterangepicker>
+    </div>
+
+    <div class="fixture">
         <div class="fixture-label">getDateMetadataCallback — disables 2026-06-17 dynamically</div>
         <web-daterangepicker id="metadata" selection-mode="single"
             initial-date="2026-06-15"></web-daterangepicker>
@@ -113,7 +119,7 @@
         document.getElementById('metadata').getDateMetadataCallback = ({ date }) => {
             // Disable Jun 17 specifically.
             if (date.getFullYear() === 2026 && date.getMonth() === 5 && date.getDate() === 17) {
-                return { isDisabled: true };
+                return { isDayDisabled: true };
             }
             return null;
         };

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Added — render callbacks get `labels` / `isReadonly` / `isDisabled` and re-run in place when they change (2026-11-28)
+- Every render / display callback's ctx (`PickerRenderContext`: `DayContext`, `MonthHeaderContext`, `UnifiedHeaderContext`,
+  `SummaryContext`) carries `labels` (core `createLabelsView`), `isReadonly` and `isDisabled` (the component's effective
+  state, a disabled `<fieldset>` included). A `readonly` or effective-disabled flip re-runs them in place (calendar +
+  summary; selection and visible months kept), like a `labels` / locale change already did.
+- **BREAKING:** a day's disabled flag is `isDayDisabled` everywhere — `DayContext.isDisabled` → `isDayDisabled`,
+  `DayMetadata.isDisabled` (returned by `getDateMetadataCallback` / `getMonthDataCallback`) → `isDayDisabled`,
+  `is-disabled-member` / `isDisabledMember` → `is-day-disabled-member` / `isDayDisabledMember` (default field
+  `isDayDisabled`). No aliases. `ctx.isDisabled` is the component's state (web-multiselect `isOptionDisabled` shape).
+
 ### Internal — core 1.0.0-rc28 option renames (rulebook D-NC-26 revised) (2026-11-28)
 - Core option fields renamed in core rc28 (`on*` = an event, `*Callback` = the component relies on it): `createPointerDrag` `onDragMove` / `onDrop` / `onDragCancel`, `createPopover` `onClose` / `onPositionDrift`, `createRovingFocus` `onFocusItem`. No behaviour change.
 

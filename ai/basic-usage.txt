@@ -79,7 +79,7 @@ Callbacks CANNOT be set via HTML attributes. Set them as JavaScript properties:
   picker.getDateMetadataCallback = ({ date }) => {
     if (isHoliday(date)) {
       return {
-        isDisabled: true,
+        isDayDisabled: true,
         badgeText: '🎉',
         badgeClass: 'holiday'
       };
@@ -333,7 +333,7 @@ picker.isOpen = true;
 // Set callbacks (if exposed)
 picker.getDateMetadataCallback = ({ date }) => {
   const isWeekend = date.getDay() === 0 || date.getDay() === 6;
-  return isWeekend ? { isDisabled: true } : null; // Disable weekends
+  return isWeekend ? { isDayDisabled: true } : null; // Disable weekends
 };
 
 // or decorate every day
@@ -341,7 +341,7 @@ picker.getDateMetadataCallback = ({ date }) => {
   return {
     badgeText: '✓',
     dayClass: 'special',
-    isDisabled: false
+    isDayDisabled: false
   };
 };
 

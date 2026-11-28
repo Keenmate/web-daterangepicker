@@ -13,7 +13,7 @@
  * Dependencies: @keenmate/web-components-core (escapeHtml, positioning, actions)
  */
 
-import type { ShowMessageOptions, DatePickerOptions, DateRange, FormatOptions, TimeFormatOptions, SelectedTime, MonthDisplay, DecoratedDate, DayMetadata, DateRangePickerLabels, DateRangePickerAction, DateRangePickerActionItem, DateRangePickerActionEventDetail, LoaderTarget, LockAspect, PickerContext, ChangeEventDetail, DateRangePickerController, SelectionCountContext } from './types';
+import type { ShowMessageOptions, DatePickerOptions, DateRange, FormatOptions, TimeFormatOptions, SelectedTime, MonthDisplay, DecoratedDate, DayMetadata, DateRangePickerLabels, DateRangePickerAction, DateRangePickerActionItem, DateRangePickerActionEventDetail, LoaderTarget, LockAspect, PickerContext, PickerRenderContext, ChangeEventDetail, DateRangePickerController, SelectionCountContext } from './types';
 import * as Validation from './date-picker-validation';
 import * as DateFormat from './date-format';
 import * as Rendering from './date-picker-rendering';
@@ -96,6 +96,7 @@ class DateRangePickerEngine {
     private committedDates: Date[] = []; // Last committed individual dates (multiple mode)
     private committedTime: SelectedTime | null = null; // Last committed time parts (time/datetime modes)
     private _isDisabled = false; // host disabled (setDisabled), applied as `inert` on the calendar
+    private _isReadonly = false; // host `readonly` (setReadonly) — read by the render callbacks' ctx
     private _controller?: DateRangePickerController; // Memoized imperative facade (getController())
     focusedDayIndex: number | null;
     activeMonthIndex: number;
@@ -365,7 +366,7 @@ class DateRangePickerEngine {
             dayClassMember: options.dayClassMember,
             badgeTooltipMember: options.badgeTooltipMember,
             dayTooltipMember: options.dayTooltipMember,
-            isDisabledMember: options.isDisabledMember,
+            isDayDisabledMember: options.isDayDisabledMember,
             commitMode: options.commitMode || 'selection',
             shouldCloseOnScroll: options.shouldCloseOnScroll ?? true,
             shouldCloseOnSelect: options.shouldCloseOnSelect ?? true,
@@ -1161,24 +1162,24 @@ class DateRangePickerEngine {
             const cachedInfo = this.bulkMetadataCache.get(dateKey)!;
             return {
                 ...cachedInfo,
-                isDisabled: cachedInfo.isDisabled !== undefined ? cachedInfo.isDisabled : this.isDateDisabled(date)
+                isDayDisabled: cachedInfo.isDayDisabled !== undefined ? cachedInfo.isDayDisabled : this.isDateDisabled(date)
             };
         }
 
         // 2. Check callback SECOND (per-day callback)
         if (this.options.getDateMetadataCallback) {
-            const customInfo = this.options.getDateMetadataCallback(this.ctx({
+            const customInfo = this.options.getDateMetadataCallback(this.renderCtx({
                 date,
                 dateString: dateKey,
                 dayNumber: date.getDate(),
-                isDisabled: this.isDateDisabled(date),
+                isDayDisabled: this.isDateDisabled(date),
                 isToday: Validation.isToday(date),
                 isWeekend: date.getDay() === 0 || date.getDay() === 6
             }));
             if (customInfo) {
                 return {
                     ...customInfo,
-                    isDisabled: customInfo.isDisabled !== undefined ? customInfo.isDisabled : this.isDateDisabled(date)
+                    isDayDisabled: customInfo.isDayDisabled !== undefined ? customInfo.isDayDisabled : this.isDateDisabled(date)
                 };
             }
         }
@@ -1193,10 +1194,10 @@ class DateRangePickerEngine {
             const dayClassMember = this.options.dayClassMember || 'dayClass';
             const badgeTooltipMember = this.options.badgeTooltipMember || 'badgeTooltip';
             const dayTooltipMember = this.options.dayTooltipMember || 'dayTooltip';
-            const isDisabledMember = this.options.isDisabledMember || 'isDisabled';
+            const isDayDisabledMember = this.options.isDayDisabledMember || 'isDayDisabled';
 
             return {
-                isDisabled: specialDate[isDisabledMember] !== undefined ? specialDate[isDisabledMember] : this.isDateDisabled(date),
+                isDayDisabled: specialDate[isDayDisabledMember] !== undefined ? specialDate[isDayDisabledMember] : this.isDateDisabled(date),
                 badgeClass: specialDate[badgeClassMember],
                 dayClass: specialDate[dayClassMember],
                 badgeText: specialDate[badgeTextMember],
@@ -3178,6 +3179,20 @@ class DateRangePickerEngine {
         const controller = this.options.controller ?? this.getController();
         return withComponentContext(fields, controller, element, this.presentationCtx()) as T & PickerContext;
     }
+
+    /**
+     * {@link ctx} plus the values every render / display callback receives (`PickerRenderContext`):
+     * `labels` (core `createLabelsView` — the whole chain, read live), `isReadonly`, `isDisabled`
+     * (the component's effective state). When one of them changes the rendered callbacks re-run in
+     * place (`updateOptions` / `refreshLocale` for labels, {@link setReadonly}, {@link setDisabled}).
+     */
+    renderCtx<T extends object>(fields: T): T & PickerRenderContext {
+        return this.ctx(Object.assign(fields, {
+            labels: this.labelsView,
+            isReadonly: this._isReadonly,
+            isDisabled: this._isDisabled,
+        }));
+    }
     /**
      * True on pointing devices that can hover (desktop mouse). Touch-primary
      * devices — phones in the full-screen sheet, tablets — report `(hover: none)`;
@@ -3222,9 +3237,27 @@ class DateRangePickerEngine {
      * an inline calendar stays visible, greyed). Calls from code keep working.
      */
     setDisabled(isDisabled: boolean): void {
+        const isChanged = this._isDisabled !== isDisabled;
         this._isDisabled = isDisabled;
         if (isDisabled && this.isOpen) this.close();
+        // The render callbacks' ctx carries `isDisabled` — re-run them in place.
+        if (isChanged) this.rerenderCallbacks();
         this.reconcileDisabledUI();
+    }
+    /**
+     * The host's `readonly` state (the element locks the readonly aspects itself): stored for
+     * the render callbacks' ctx (`isReadonly`), which re-run in place when it flips.
+     */
+    setReadonly(isReadonly: boolean): void {
+        if (this._isReadonly === isReadonly) return;
+        this._isReadonly = isReadonly;
+        this.rerenderCallbacks();
+    }
+    /** Re-run the render / display callbacks in place (calendar + summary); state survives. */
+    private rerenderCallbacks(): void {
+        if (!this.calendar) return;
+        this.renderCalendar();
+        this.updateSummary();
     }
     /** Re-apply the disabled state to the (possibly re-rendered) calendar root. */
     reconcileDisabledUI(): void {

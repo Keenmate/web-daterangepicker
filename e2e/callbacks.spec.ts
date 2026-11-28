@@ -198,10 +198,96 @@ test('keyboard month change during a slow async beforeMonthChangeCallback focuse
 });
 
 // =============================================================================
+// Render-callback ctx: labels / isReadonly / isDisabled (the component's state) +
+// isDayDisabled (the day's), re-run in place when the component state changes
+// =============================================================================
+
+/** Install recording render callbacks on #render-ctx; each writes `<today label>|<isReadonly>|<isDisabled>`. */
+async function installRenderCtxCallbacks(p: Locator) {
+    await p.evaluate((el: any) => {
+        const tag = (ctx: any) => `${ctx.labels.text('buttons.today')}|${ctx.isReadonly}|${ctx.isDisabled}`;
+        (window as any).__dayCtx = {};
+        el.getMonthHeaderCallback = (ctx: any) => `H:${tag(ctx)}`;
+        el.renderDayContentCallback = (ctx: any) => {
+            (window as any).__dayCtx[ctx.dateString] = { tag: tag(ctx), isDayDisabled: ctx.isDayDisabled };
+            return ctx.dayNumber === 15 ? `<i data-testid="ctx">${tag(ctx)}</i>` : null;
+        };
+        el.getDateMetadataCallback = (ctx: any) => {
+            (window as any).__metaCtx = tag(ctx);
+            return ctx.dayNumber === 17 ? { isDayDisabled: true } : null;
+        };
+        el.renderSummaryCallback = (ctx: any) => `<b data-testid="sum">S:${tag(ctx)}</b>`;
+        el.minDate = '2026-06-05';
+        return el.whenSettled();
+    });
+}
+
+test('render callbacks get labels / isReadonly / isDisabled; DayContext.isDayDisabled is the day', async ({ page }) => {
+    const p = pickerById(page, 'render-ctx');
+    await installRenderCtxCallbacks(p);
+    await dayByDate(p, '2026-06-10').click();
+    await dayByDate(p, '2026-06-12').click();
+
+    await expect(p.locator('.drp__month-year').first()).toHaveText('H:Today|false|false');
+    await expect(dayByDate(p, '2026-06-15').locator('[data-testid="ctx"]')).toHaveText('Today|false|false');
+    await expect(p.locator('[data-testid="sum"]')).toHaveText('S:Today|false|false');
+    expect(await page.evaluate(() => (window as any).__metaCtx)).toBe('Today|false|false');
+
+    const day = (key: string) => page.evaluate((k) => (window as any).__dayCtx[k], key);
+    expect((await day('2026-06-04')).isDayDisabled).toBe(true);   // before minDate
+    expect((await day('2026-06-15')).isDayDisabled).toBe(false);
+    // The metadata's `isDayDisabled` disables the day cell.
+    await expect(dayByDate(p, '2026-06-17')).toHaveClass(/drp__day--disabled/);
+});
+
+test('render callbacks re-run in place when readonly / disabled / labels change; the selection stays', async ({ page }) => {
+    const p = pickerById(page, 'render-ctx');
+    await installRenderCtxCallbacks(p);
+    await dayByDate(p, '2026-06-10').click();
+    await dayByDate(p, '2026-06-12').click();
+    const header = p.locator('.drp__month-year').first();
+    const mark = dayByDate(p, '2026-06-15').locator('[data-testid="ctx"]');
+    const sum = p.locator('[data-testid="sum"]');
+
+    await p.evaluate((el: any) => { el.isReadonly = true; return el.whenSettled(); });
+    await expect(header).toHaveText('H:Today|true|false');
+    await expect(mark).toHaveText('Today|true|false');
+    await expect(sum).toHaveText('S:Today|true|false');
+
+    await p.evaluate((el: any) => { el.isReadonly = false; el.isDisabled = true; return el.whenSettled(); });
+    await expect(header).toHaveText('H:Today|false|true');
+    await expect(mark).toHaveText('Today|false|true');
+    await expect(sum).toHaveText('S:Today|false|true');
+
+    await p.evaluate((el: any) => { el.isDisabled = false; el.labels = { 'buttons.today': 'Heute' }; return el.whenSettled(); });
+    await expect(header).toHaveText('H:Heute|false|false');
+    await expect(mark).toHaveText('Heute|false|false');
+    await expect(sum).toHaveText('S:Heute|false|false');
+
+    // In place: the picked range survived every re-run.
+    await expect(dayByDate(p, '2026-06-10')).toHaveClass(/drp__day--range-start/);
+    await expect(dayByDate(p, '2026-06-12')).toHaveClass(/drp__day--range-end/);
+});
+
+test('a disabled <fieldset> shows as ctx.isDisabled (the effective state)', async ({ page }) => {
+    const p = pickerById(page, 'render-ctx');
+    await installRenderCtxCallbacks(p);
+    await p.evaluate((el: any) => {
+        const fs = document.createElement('fieldset');
+        el.parentElement.insertBefore(fs, el);
+        fs.appendChild(el);
+        fs.disabled = true;
+        return el.whenSettled();
+    });
+    await expect(p.locator('.drp__month-year').first()).toHaveText('H:Today|false|true');
+    expect(await p.evaluate((el: any) => el.isDisabled)).toBe(false);
+});
+
+// =============================================================================
 // getDateMetadataCallback
 // =============================================================================
 
-test('getDateMetadataCallback can mark an individual date disabled via {isDisabled:true}', async ({ page }) => {
+test('getDateMetadataCallback can mark an individual date disabled via {isDayDisabled:true}', async ({ page }) => {
     const p = await open(page, 'metadata');
 
     await expect(dayByDate(p, '2026-06-17')).toHaveClass(/drp__day--disabled/);

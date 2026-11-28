@@ -155,7 +155,7 @@ objects:
 - `badgeClassMember`, `badgeTextMember`, `badgeTooltipMember`
 - `dateMember`
 - `dayClassMember`, `dayTooltipMember`
-- `isDisabledMember`
+- `isDayDisabledMember`
 
 The C-NC-6 auto-script expects each `*Member` to pair with a
 per-field `get*Callback` (e.g., `getBadgeClassCallback`). For this

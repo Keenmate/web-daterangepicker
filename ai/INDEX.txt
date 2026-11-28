@@ -30,7 +30,7 @@ min date, max date, boundaries → date-restrictions.txt
 disabled weekdays, weekends only → date-restrictions.txt
 holidays, blackout dates → date-restrictions.txt
 getDateMetadataCallback → date-restrictions.txt, custom-rendering.txt
-isDisabled property → date-restrictions.txt
+isDayDisabled property → date-restrictions.txt
 past dates, future only → date-restrictions.txt
 booking validation → date-restrictions.txt
 availability check → date-restrictions.txt

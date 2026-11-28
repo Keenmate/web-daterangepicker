@@ -51,7 +51,7 @@ export type {
     // Element config + responsive rules (core SPEC §6.7)
     DateRangePickerConfig, DateRangePickerResponsiveMap, DateRangePickerResponsiveCallback, Presentation,
     // Shared callback/event context vocabulary
-    PickerContext, DateRangePickerController, ShowMessageOptions, MessageVariant, PresentationContext,
+    PickerContext, PickerRenderContext, DateRangePickerController, ShowMessageOptions, MessageVariant, PresentationContext,
     DayContext, MonthHeaderContext, UnifiedHeaderContext, SummaryContext, SummaryLabelContext, SelectionCountContext,
     BeforeSelectContext, BeforeSelectResult, MonthChangeContext, BeforeMonthChangeResult, MonthDataResult,
     BeforeScrollContext, BeforeScrollResult, DateRangePickerScrollSource, DateRangePickerScrollOptions,

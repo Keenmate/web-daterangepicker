@@ -6,7 +6,7 @@ RESTRICTION TYPES
 1. Min/Max dates - Hard boundaries
 2. Disabled weekdays - Recurring weekly patterns
 3. Disabled dates array - Specific dates (holidays)
-4. getDateMetadataCallback - Complex logic / dynamic metadata + disabling (isDisabled)
+4. getDateMetadataCallback - Complex logic / dynamic metadata + disabling (isDayDisabled)
 5. getMonthDataCallback - Bulk metadata per visible range (see events-callbacks.txt)
 
 ALL RESTRICTIONS ARE ADDITIVE
@@ -144,7 +144,7 @@ Object.assign(picker, {
     const isBooked = bookings.some(booking =>
       date >= booking.start && date <= booking.end
     );
-    return isBooked ? { isDisabled: true } : null;
+    return isBooked ? { isDayDisabled: true } : null;
   }
 });
 
@@ -153,13 +153,13 @@ const picker = document.querySelector('web-daterangepicker');
 picker.getDateMetadataCallback = ({ date }) => {
   const isPast = date < new Date();
   const isWeekend = date.getDay() === 0 || date.getDay() === 6;
-  return (isPast || isWeekend) ? { isDisabled: true } : null;
+  return (isPast || isWeekend) ? { isDayDisabled: true } : null;
 };
 
 Function signature:
 getDateMetadataCallback: ({ date }) => DayMetadata | null
 - Receives: a DayContext ({ date, dateString, isToday, isWeekend, ..., controller, element }) per calendar cell
-- Returns: { isDisabled: true } to disable, null to enable
+- Returns: { isDayDisabled: true } to disable, null to enable
 - Called: ~35-42 times per month view
 
 Performance tips:
@@ -189,7 +189,7 @@ Object.assign(picker, {
 
     return {
       // Disabling
-      isDisabled: availability.rooms === 0,
+      isDayDisabled: availability.rooms === 0,
 
       // Badge (top-right corner)
       badgeText: availability.rooms > 0 ? `${availability.rooms}` : '',
@@ -205,7 +205,7 @@ Object.assign(picker, {
 
 DayMetadata interface:
 {
-  isDisabled?: boolean;      // Disable the date
+  isDayDisabled?: boolean;      // Disable the date
   badgeText?: string;        // Text in top-right badge
   badgeClass?: string;       // CSS class for badge
   badgeTooltip?: string;     // Tooltip on badge hover
@@ -241,7 +241,7 @@ Object.assign(picker, {
   // 4. No booked dates
   getDateMetadataCallback: ({ date }) => {
     const isBooked = bookings.some(b => date >= b.start && date <= b.end);
-    return isBooked ? { isDisabled: true } : null;
+    return isBooked ? { isDayDisabled: true } : null;
   },
 
   // 5. Visual indicators
@@ -258,7 +258,7 @@ Evaluation order:
 1. minDate/maxDate (hard bounds)
 2. disabledWeekdays
 3. disabledDates array
-4. getDateMetadataCallback (isDisabled property) / getMonthDataCallback metadata
+4. getDateMetadataCallback (isDayDisabled property) / getMonthDataCallback metadata
 
 If ANY restriction disables, date is disabled.
 
@@ -272,7 +272,7 @@ picker.disabledDates = newHolidays;
 // Update callback (assigning re-renders the calendar)
 picker.getDateMetadataCallback = ({ date }) => {
   const isBooked = newBookings.some(b => date >= b.start && date <= b.end);
-  return isBooked ? { isDisabled: true } : null;
+  return isBooked ? { isDayDisabled: true } : null;
 };
 
 STYLING DISABLED DATES
@@ -292,7 +292,7 @@ Object.assign(picker, {
   getDateMetadataCallback: ({ date }) => {
     if (isFullyBooked(date)) {
       return {
-        isDisabled: true,
+        isDayDisabled: true,
         dayClass: 'fully-booked',
         badgeText: 'FULL',
         badgeClass: 'badge-red'
@@ -349,26 +349,26 @@ getDateMetadataCallback: ({ date }) => {
     date >= b.start && date <= b.end
   );
 
-  return (isPast || isBooked) ? { isDisabled: true } : null;
+  return (isPast || isBooked) ? { isDayDisabled: true } : null;
 }
 
 // Subscription expiry
 getDateMetadataCallback: ({ date }) => {
-  return date > subscriptionEndDate ? { isDisabled: true } : null;
+  return date > subscriptionEndDate ? { isDayDisabled: true } : null;
 }
 
 // Maximum advance booking
 getDateMetadataCallback: ({ date }) => {
   const maxAdvance = new Date();
   maxAdvance.setDate(maxAdvance.getDate() + 90);
-  return date > maxAdvance ? { isDisabled: true } : null;
+  return date > maxAdvance ? { isDayDisabled: true } : null;
 }
 
 // Business hours (Mon-Fri)
 getDateMetadataCallback: ({ date }) => {
   const day = date.getDay();
   const isWeekend = day === 0 || day === 6;
-  return isWeekend ? { isDisabled: true } : null;
+  return isWeekend ? { isDayDisabled: true } : null;
 }
 
 ERROR HANDLING
@@ -390,7 +390,7 @@ const picker = document.querySelector('web-daterangepicker');
 Object.assign(picker, {
   getDateMetadataCallback: ({ date }) => {
     const shouldDisable = checkIfDisabled(date);
-    const result = shouldDisable ? { isDisabled: true } : null;
+    const result = shouldDisable ? { isDayDisabled: true } : null;
     console.log('Check:', date.toISOString().split('T')[0], '→', result);
     return result;
   }
@@ -400,7 +400,7 @@ Count disabled dates:
 let disabledCount = 0;
 picker.getDateMetadataCallback = ({ date }) => {
   const shouldDisable = checkIfDisabled(date);
-  const result = shouldDisable ? { isDisabled: true } : null;
+  const result = shouldDisable ? { isDayDisabled: true } : null;
   if (result) disabledCount++;
   return result;
 };
@@ -433,4 +433,4 @@ BEST PRACTICES
    - Leap years
    - Timezone handling
    - Empty selection states
-   - Return value consistency (always { isDisabled: true } or null)
+   - Return value consistency (always { isDayDisabled: true } or null)

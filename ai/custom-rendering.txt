@@ -23,7 +23,7 @@ Object.assign(picker, {
   getDateMetadataCallback: ({ date }) => {
     // Return a DayMetadata object
     return {
-      isDisabled: boolean,
+      isDayDisabled: boolean,
       badgeText: string,
       badgeClass: string,
       badgeTooltip: string,
@@ -40,7 +40,7 @@ DATEINFO INTERFACE
 Complete interface:
 
 {
-  isDisabled?: boolean;      // Disable the date
+  isDayDisabled?: boolean;      // Disable the date
   badgeText?: string;        // Text in top-right badge
   badgeClass?: string;       // CSS class for badge
   badgeTooltip?: string;     // Tooltip on badge hover
@@ -172,7 +172,7 @@ Object.assign(picker, {
     if (!avail) return {};
 
     return {
-      isDisabled: avail.rooms === 0,
+      isDayDisabled: avail.rooms === 0,
       badgeText: avail.rooms > 0 ? `${avail.rooms}` : 'FULL',
       badgeClass: avail.status,
       badgeTooltip: avail.rooms > 0
@@ -296,7 +296,7 @@ Complete interface:
   dateString: string;      // ISO string "2025-11-17"
   dayNumber: number;       // Day of month (1-31)
 
-  isDisabled: boolean;     // Is date disabled
+  isDayDisabled: boolean;  // THIS DAY can't be picked (isDisabled = the component)
   isSelected: boolean;     // Is date selected
   isStartDate: boolean;    // Is range start
   isEndDate: boolean;      // Is range end
@@ -309,6 +309,9 @@ Complete interface:
 
   controller;              // Public facade (selectedRanges[0], showMessage(), ...)
   element: HTMLElement;    // The <web-daterangepicker> HOST (not the cell!)
+  labels;                  // ctx.labels.text(key, params) / .html(key, params) — the resolved UI labels
+  isReadonly: boolean;     // the component's `readonly` state
+  isDisabled: boolean;     // the COMPONENT's effective disabled state (`disabled` / a disabled <fieldset>)
   // + presentation flags
 }
 
@@ -463,7 +466,7 @@ Object.assign(picker, {
     return {
       badgeText: data.badge,
       dayClass: data.class,
-      isDisabled: data.disabled
+      isDayDisabled: data.disabled
     };
   },
 
@@ -540,3 +543,13 @@ Object.assign(picker, {
 For web component, set as property (all callbacks are exposed):
 const el = document.querySelector('web-daterangepicker');
 el.getDateMetadataCallback = ({ date }) => { ... };
+
+RENDER CONTEXT STATE (labels / isReadonly / isDisabled)
+-------------------------------------------------------
+Every render / display callback ctx (DayContext, MonthHeaderContext, UnifiedHeaderContext,
+SummaryContext) carries `labels`, `isReadonly` and `isDisabled` (the component's state). A change
+of labels / translateCallback / the page-wide locale, `readonly` or the effective disabled state
+re-runs those callbacks IN PLACE (selection, visible months and an open calendar are kept):
+
+picker.getMonthHeaderCallback = (ctx) =>
+  ctx.isReadonly ? `${ctx.monthName} ${ctx.year} (${ctx.labels.text('labels.preview')})` : `${ctx.monthName} ${ctx.year}`;

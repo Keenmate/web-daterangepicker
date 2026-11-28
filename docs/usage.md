@@ -79,7 +79,7 @@ properties use camelCase (`selectionMode`).
 | `day-class-member` | `string` | `'dayClass'` | Field name on `specialDates` objects holding the day cell's extra CSS class |
 | `badge-tooltip-member` | `string` | `'badgeTooltip'` | Field name on `specialDates` objects holding the badge tooltip text |
 | `day-tooltip-member` | `string` | `'dayTooltip'` | Field name on `specialDates` objects holding the day tooltip text |
-| `is-disabled-member` | `string` | `'isDisabled'` | Field name on `specialDates` objects holding the disabled flag |
+| `is-day-disabled-member` | `string` | `'isDayDisabled'` | Field name on `specialDates` objects holding the disabled flag |
 
 ## Properties
 
@@ -507,7 +507,7 @@ picker.getDateMetadataCallback = (ctx) => {
   const isBooked = bookedRanges.some(range =>
     ctx.date >= range.start && ctx.date <= range.end
   );
-  return isBooked ? { isDisabled: true } : null;
+  return isBooked ? { isDayDisabled: true } : null;
 };
 ```
 
@@ -758,7 +758,7 @@ picker.getMonthDataCallback = async (ctx) => {
   data.forEach(day => {
     metadata.set(day.date, {
       badgeText: `$${day.price}`,
-      isDisabled: !day.available,
+      isDayDisabled: !day.available,
       dayTooltip: `${day.roomsLeft} rooms available`
     });
   });
@@ -967,7 +967,12 @@ other key (its `template` from the page dictionary, else English) goes to `el.tr
 picker.translateCallback = ({ key, params }) => key === 'web-daterangepicker.labels.days' ? i18n.t('days', { count: params.ctx.count }) : null;
 ```
 
-A callback context carries the same chain as `ctx.labels` (core `createLabelsView`) — only
+Every render / display callback context (`DayContext` — `renderDayCallback`, `renderDayContentCallback`,
+`getDayTooltipCallback`, `getBadgeTooltipCallback`, `getDateMetadataCallback` —, `MonthHeaderContext`, `UnifiedHeaderContext`,
+`SummaryContext`) carries `labels`, `isReadonly` and `isDisabled` (the component's effective state; a day's own flag is
+`DayContext.isDayDisabled`). A change of `labels` / `translateCallback` / the page-wide locale, `readonly` or the effective
+disabled state re-runs those callbacks in place — the selection, the visible months and an open calendar are kept.
+The context carries the same chain as `ctx.labels` (core `createLabelsView`) — only
 `ctx.labels.text(key, params)` (plain text) and `ctx.labels.html(key, params)` (for innerHTML, params escaped),
 never the plain label object; numbers in `params` are locale-formatted:
 

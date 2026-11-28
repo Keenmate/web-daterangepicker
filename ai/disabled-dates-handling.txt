@@ -322,7 +322,7 @@ Object.assign(picker, {
   disabledDates: ['2025-12-25'],
   getDateMetadataCallback: ({ date }) => {
     const booked = isBooked(date);
-    return booked ? { isDisabled: true } : null;
+    return booked ? { isDayDisabled: true } : null;
   }
 });
 

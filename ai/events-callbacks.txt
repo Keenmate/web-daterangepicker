@@ -449,7 +449,7 @@ el.getMonthDataCallback = async ({ firstVisibleDate, lastVisibleDate }) => {
   const metadata = new Map();
   availability.forEach(day => {
     metadata.set(day.date, {
-      isDisabled: day.available === 0,
+      isDayDisabled: day.available === 0,
       badgeText: day.available === 0 ? '✕' : `$${day.price}`,
       badgeClass: day.available === 0 ? 'sold-out' : 'available',
       dayTooltip: day.available === 0
@@ -512,7 +512,7 @@ el.getMonthDataCallback = async ({ firstVisibleDate, lastVisibleDate }) => {
 
 el.getDateMetadataCallback = ({ date }) => {
   if (isHoliday(date)) {
-    return { badgeText: '🎉', badgeClass: 'holiday', isDisabled: true };
+    return { badgeText: '🎉', badgeClass: 'holiday', isDayDisabled: true };
   }
   return null;
 };

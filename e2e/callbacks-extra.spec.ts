@@ -97,7 +97,7 @@ test('all 7 *-member attributes renamed: each renamed field surfaces in the expe
     // day-tooltip-member="dayTip" — data-tooltip on the day cell.
     await expect(day).toHaveAttribute('data-tooltip', 'day tip text');
 
-    // is-disabled-member="off" with off: true — day is marked --disabled.
+    // is-day-disabled-member="off" with off: true — day is marked --disabled.
     await expect(day).toHaveClass(/drp__day--disabled/);
 });
 

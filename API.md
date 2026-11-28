@@ -132,7 +132,7 @@ All attributes can be set directly on the `<web-daterangepicker>` HTML element.
 | `day-class-member` | `string \| null` | — | Property name holding a day cell’s CSS class. |
 | `badge-tooltip-member` | `string \| null` | — | Property name holding a badge tooltip string. |
 | `day-tooltip-member` | `string \| null` | — | Property name holding a day tooltip string. |
-| `is-disabled-member` | `string \| null` | — | Property name flagging a decorated date as disabled. |
+| `is-day-disabled-member` | `string \| null` | — | Property name on a decorated-date object flagging the day as disabled (default `isDayDisabled`). |
 | `name` | `string \| null` | — | HTML form field name. When set, the control submits its selection as a light-DOM hidden `<input>` (`name[]` inputs for `value-format="array"`). Also read by core for `el.form` / `form.reset()`. |
 | `value-format` | `'text' \| 'json' \| 'array'` | `'text'` | The SUBMITTED form value (and `el.value`) — independent of the shown text (`date-format-mask` / `time-format-mask`) and the placeholder hint. Each date is written with `value-format-mask` (default ISO-8601); serialization: Range mode always submits a LIST of ranges (one plain range, split pieces, or several). - `text` (default) — one field; a single date/time as-is, each range as `start{value-separator}end` (ranges joined by `,`), multiple dates joined by `value-separator`. - `json` — one field; single `"date"`, range `[{"start":…,"end":…}, …]`, multiple an array of `"date"` / `{"start":…,"end":…}` items (a range is always an object). - `array` — multiple `name[]` fields: one per date, in range mode one per RANGE (`start{value-separator}end`). Empty selection: `''` (`text` / `json`), no fields (`array`). `getValueFormatCallback` overrides all of it. |
 | `value-format-mask` | `string \| null` | — | How each date is written in the SUBMITTED value (and `el.value`) — tokens `YYYY` `YY` `MM` `M` `DD` `D` `HH` `H` `hh` `h` `mm` `ss` `a`, anything else literal (e.g. `DD.MM.YYYY`, `DD.MM.YYYY HH:mm`). Unset = ISO-8601: `YYYY-MM-DD`, time `HH:mm[:ss]`, datetime `YYYY-MM-DDTHH:mm[:ss]` (seconds when shown). Also used to parse the `value` attribute / property (ISO and the displayed form are accepted too). |
@@ -1312,17 +1312,34 @@ interface MonthDataResult {
 }
 ```
 
+### PickerRenderContext
+
+What every render / display callback's `ctx` carries on top of `PickerContext` — `DayContext`
+(`getDateMetadataCallback`, `renderDayCallback`, `renderDayContentCallback`, `getBadgeTooltipCallback`,
+`getDayTooltipCallback`), `MonthHeaderContext` (`getMonthHeaderCallback`), `UnifiedHeaderContext`
+(`getUnifiedHeaderCallback`), `SummaryContext` (`renderSummaryCallback`). When one of the three values
+changes (`labels` / `translateCallback` / the page-wide locale, `readonly`, the effective disabled state)
+the rendered callbacks re-run in place — the selection, the visible months and an open calendar are kept.
+
+```typescript
+interface PickerRenderContext extends PickerContext {
+  labels: LabelsView<DateRangePickerLabels>; // ctx.labels.text / .html(key, params) — the resolved UI labels
+  isReadonly: boolean;                       // the `readonly` state
+  isDisabled: boolean;                       // the COMPONENT's effective disabled state (`disabled` or a disabled <fieldset>)
+}
+```
+
 ### DayContext
 
 Argument of `getDateMetadataCallback`, `renderDayCallback`, `renderDayContentCallback`,
 `getBadgeTooltipCallback`, `getDayTooltipCallback`.
 
 ```typescript
-interface DayContext extends PickerContext {
+interface DayContext extends PickerRenderContext {
   date: Date;
   dateString: string;          // local YYYY-MM-DD
   dayNumber: number;
-  isDisabled: boolean;
+  isDayDisabled: boolean;      // THIS DAY can't be picked (ctx.isDisabled = the component)
   isSelected?: boolean;
   isStartDate?: boolean;
   isEndDate?: boolean;
@@ -1358,7 +1375,7 @@ type DecoratedDate = Record<string, any>;
 - `dayClassMember` - Which property contains day CSS class (default: `'dayClass'`)
 - `badgeTooltipMember` - Which property contains badge tooltip (default: `'badgeTooltip'`)
 - `dayTooltipMember` - Which property contains day tooltip (default: `'dayTooltip'`)
-- `isDisabledMember` - Which property contains disabled flag (default: `'isDisabled'`)
+- `isDayDisabledMember` - Which property contains the day's disabled flag (default: `'isDayDisabled'`)
 
 **Example with default property names:**
 ```typescript
@@ -1387,7 +1404,7 @@ picker.specialDates = myHolidays;
 
 ```typescript
 interface DayMetadata {
-  isDisabled?: boolean;      // Override disabled state for this date
+  isDayDisabled?: boolean;   // Override disabled state for this date
   badgeClass?: string;       // CSS class applied to badge cell
   dayClass?: string;         // CSS class applied to day cell
   badgeText?: string;        // Text displayed in badge row above day numbers
@@ -1403,7 +1420,7 @@ Returned by `getDateMetadataCallback` to provide custom styling/labels for speci
 Argument of `renderSummaryCallback`.
 
 ```typescript
-interface SummaryContext extends PickerContext {
+interface SummaryContext extends PickerRenderContext {   // + labels / isReadonly / isDisabled
   // Basic counts
   days: number;           // Total days selected
   nights: number;         // Total nights (days - 1)
@@ -1425,7 +1442,6 @@ interface SummaryContext extends PickerContext {
   // Context
   selectionMode: 'single' | 'range' | 'multiple';
   disabledDatesHandling?: 'allow' | 'prevent' | 'block' | 'split' | 'individual';
-  labels: LabelsView<DateRangePickerLabels>; // ctx.labels.text / .html(key, { ctx }) — the resolved UI labels
 
   // Preview flag (true when dragging)
   isPreview?: boolean;
@@ -1569,7 +1585,7 @@ The web component provides convenient property accessors for JavaScript:
 | `dayClassMember` | `string \| null` | Read/Write | Property name holding a day cell’s CSS class. |
 | `badgeTooltipMember` | `string \| null` | Read/Write | Property name holding a badge tooltip string. |
 | `dayTooltipMember` | `string \| null` | Read/Write | Property name holding a day tooltip string. |
-| `isDisabledMember` | `string \| null` | Read/Write | Property name flagging a decorated date as disabled. |
+| `isDayDisabledMember` | `string \| null` | Read/Write | Property name on a decorated-date object flagging the day as disabled (default `isDayDisabled`). |
 | `name` | `string \| null` | Read/Write | HTML form field name. When set, the control submits its selection as a light-DOM hidden `<input>` (`name[]` inputs for `value-format="array"`). Also read by core for `el.form` / `form.reset()`. |
 | `valueFormat` | `'text' \| 'json' \| 'array'` | Read/Write | The SUBMITTED form value (and `el.value`) — independent of the shown text (`date-format-mask` / `time-format-mask`) and the placeholder hint. Each date is written with `value-format-mask` (default ISO-8601); serialization: Range mode always submits a LIST of ranges (one plain range, split pieces, or several). - `text` (default) — one field; a single date/time as-is, each range as `start{value-separator}end` (ranges joined by `,`), multiple dates joined by `value-separator`. - `json` — one field; single `"date"`, range `[{"start":…,"end":…}, …]`, multiple an array of `"date"` / `{"start":…,"end":…}` items (a range is always an object). - `array` — multiple `name[]` fields: one per date, in range mode one per RANGE (`start{value-separator}end`). Empty selection: `''` (`text` / `json`), no fields (`array`). `getValueFormatCallback` overrides all of it. |
 | `valueFormatMask` | `string \| null` | Read/Write | How each date is written in the SUBMITTED value (and `el.value`) — tokens `YYYY` `YY` `MM` `M` `DD` `D` `HH` `H` `hh` `h` `mm` `ss` `a`, anything else literal (e.g. `DD.MM.YYYY`, `DD.MM.YYYY HH:mm`). Unset = ISO-8601: `YYYY-MM-DD`, time `HH:mm[:ss]`, datetime `YYYY-MM-DDTHH:mm[:ss]` (seconds when shown). Also used to parse the `value` attribute / property (ISO and the displayed form are accepted too). |

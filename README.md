@@ -285,7 +285,7 @@ over rendering but requires sanitizing untrusted data:
 - `month-names` / `monthNames`, `weekday-names` / `weekdayNames` (month header, rolling month list and weekday column headers — escaped)
 - `labels` text keys: `buttons.today` / `buttons.clear` / `buttons.apply` / `buttons.now` (button text), `ariaLabels.clear` / `ariaLabels.close` (aria-label), `headers.fullscreen`, `labels.selectionCount` (input value), `errors.valueFormat`, `errors.required`, `ariaLabels.loading` — and `am` / `pm` where they appear in the input value
 - `onChange`, `onOpen`, `onClose`, `onAction`, `onMonthChange`, `onReady` (event handlers)
-- `getDateMetadataCallback` (`isDisabled`, `dayClass`, `badgeClass` — CSS class names only)
+- `getDateMetadataCallback` (`isDayDisabled`, `dayClass`, `badgeClass` — CSS class names only)
 
 **If displaying user-generated content**, sanitize it before passing
 it to these callbacks or methods.

@@ -16,6 +16,28 @@ export type { PresentationContext, Presentation };
 export interface PickerContext extends ComponentContext<DateRangePickerController>, PresentationContext {}
 
 /**
+ * The values every RENDER / display callback's `ctx` carries on top of {@link PickerContext} — the
+ * day callbacks (`renderDayCallback`, `renderDayContentCallback`, `getDayTooltipCallback`,
+ * `getBadgeTooltipCallback`, `getDateMetadataCallback` — {@link DayContext}), `getMonthHeaderCallback`,
+ * `getUnifiedHeaderCallback` and `renderSummaryCallback`. A change of any value here (`labels` /
+ * `translateCallback` / the page-wide locale, `isReadonly`, the effective disabled state) re-runs the
+ * rendered callbacks in place — the selection, the visible months and an open calendar are kept.
+ */
+export interface PickerRenderContext extends PickerContext {
+  /**
+   * The UI labels as core `LabelsView`: `ctx.labels.text(key, params)` (plain text) /
+   * `ctx.labels.html(key, params)` (escaped for innerHTML) — the full chain (instance `labels`,
+   * the element's and the page-wide `translateCallback`, page-wide labels, English), numbers
+   * locale-formatted.
+   */
+  labels: LabelsView<DateRangePickerLabels>;
+  /** Read-only (`isReadonly` / `readonly`): the user can't change the value. */
+  isReadonly: boolean;
+  /** The component's effective disabled state (`isDisabled`, or a disabled `<fieldset>`) — not a day's (`isDayDisabled`). */
+  isDisabled: boolean;
+}
+
+/**
  * A message's variant — the status roles of the `--base-*` contract (rulebook C-NC-13);
  * each maps to a `.drp__message--{variant}` theming hook.
  */
@@ -510,8 +532,8 @@ export interface DateRangePickerConfig {
   badgeTooltipMember?: string;
   /** Which property holds the day-cell tooltip. Default: 'dayTooltip'. */
   dayTooltipMember?: string;
-  /** Which property holds the disabled flag. Default: 'isDisabled'. */
-  isDisabledMember?: string;
+  /** Which property holds the disabled flag. Default: 'isDayDisabled'. */
+  isDayDisabledMember?: string;
 
   // Advanced callbacks
   getDateMetadataCallback?: (ctx: DayContext) => DayMetadata | null; // Custom styling/labels
@@ -723,7 +745,7 @@ export interface DateRangePickerConfig {
    * @example Hotel availability — one request per visible range
    * getMonthDataCallback: async ({ firstVisibleDate, lastVisibleDate }) => {
    *   const days = await (await fetch(`/api/availability?from=${firstVisibleDate.toISOString()}&to=${lastVisibleDate.toISOString()}`)).json();
-   *   return { metadata: new Map(days.map(d => [d.date, { isDisabled: d.available === 0, badgeText: `$${d.price}` }])) };
+   *   return { metadata: new Map(days.map(d => [d.date, { isDayDisabled: d.available === 0, badgeText: `$${d.price}` }])) };
    * }
    */
   getMonthDataCallback?: (ctx: MonthChangeContext) => MonthDataResult | null | void | Promise<MonthDataResult | null | void>;
@@ -976,7 +998,7 @@ export interface CloseEventDetail extends PickerContext {}
 export type DecoratedDate = Record<string, any>;
 
 export interface DayMetadata {
-  isDisabled?: boolean;      // Override disabled state for this date
+  isDayDisabled?: boolean;   // Override disabled state for this date
   badgeClass?: string;       // CSS class applied to badge cell
   dayClass?: string;         // CSS class applied to day cell
   badgeText?: string;        // Text displayed in badge row above day numbers
@@ -984,7 +1006,7 @@ export interface DayMetadata {
   dayTooltip?: string;       // Plain text hover tooltip for day cell
 }
 
-export interface SummaryContext extends PickerContext {
+export interface SummaryContext extends PickerRenderContext {
   // Basic counts
   days: number;           // Total days selected
   nights: number;         // Total nights (days - 1)
@@ -1006,13 +1028,8 @@ export interface SummaryContext extends PickerContext {
   // Context
   selectionMode: 'single' | 'range' | 'multiple';
   disabledDatesHandling?: 'allow' | 'prevent' | 'block' | 'split' | 'individual';
-  /**
-   * The UI labels as core `LabelsView`: `ctx.labels.text(key, params)` (plain text) /
-   * `ctx.labels.html(key, params)` (escaped for innerHTML) — the full chain (instance `labels`,
-   * the element's and the page-wide `translateCallback`, page-wide labels, English), numbers
-   * locale-formatted. E.g. `ctx.labels.html('labels.days', { ctx: { ...ctx, count: ctx.days } })`.
-   */
-  labels: LabelsView<DateRangePickerLabels>;
+  // `labels` / `isReadonly` / `isDisabled` come from PickerRenderContext — e.g.
+  // `ctx.labels.html('labels.days', { ctx: { ...ctx, count: ctx.days } })`.
 
   // Preview flag (true when dragging)
   isPreview?: boolean;
@@ -1046,14 +1063,14 @@ export interface SelectionCountContext extends PickerContext {
  * (metadata resolution, string-render tooltip paths) run before the day cell exists
  * or before selection state is resolved.
  */
-export interface DayContext extends PickerContext {
+export interface DayContext extends PickerRenderContext {
   // Date information
   date: Date;                  // JavaScript Date object for this day
   dateString: string;          // ISO format YYYY-MM-DD
   dayNumber: number;           // Day of month (1-31)
 
   // State flags
-  isDisabled: boolean;         // Day is disabled (cannot be selected)
+  isDayDisabled: boolean;      // THIS DAY is disabled (cannot be picked); the component's state is `isDisabled`
   isSelected?: boolean;        // Day is selected (single mode or start/end in range mode)
   isStartDate?: boolean;       // Day is the range start date
   isEndDate?: boolean;         // Day is the range end date
@@ -1069,7 +1086,7 @@ export interface DayContext extends PickerContext {
 /**
  * Context passed to getMonthHeaderCallback — a single visible month header.
  */
-export interface MonthHeaderContext extends PickerContext {
+export interface MonthHeaderContext extends PickerRenderContext {
   /** First day of the month being displayed */
   month: Date;
   /** Which visible month column this header belongs to (0-based) */
@@ -1084,7 +1101,7 @@ export interface MonthHeaderContext extends PickerContext {
  * Context passed to getUnifiedHeaderCallback — the single header that spans a
  * unified-navigation grid/row.
  */
-export interface UnifiedHeaderContext extends PickerContext {
+export interface UnifiedHeaderContext extends PickerRenderContext {
   /** First visible month in the grid */
   firstMonth: Date;
   /** Last visible month in the grid */
