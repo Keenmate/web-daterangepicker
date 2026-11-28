@@ -730,6 +730,9 @@ export function showLoader(picker: any, target: LoaderTarget = 'calendar'): void
         prefix: 'drp',
         label: picker.labels?.text('ariaLabels.loading') ?? '',
         renderLoadingCallback: picker.options.renderLoadingCallback ?? null,
+        labels: picker.labelsView,
+        isReadonly: picker._isReadonly,
+        isDisabled: picker._isDisabled,
     });
     // The container moves with re-renders (reapplySummaryLoader); its remove() runs the hook's cleanup.
     picker.loaders[target] = container;
