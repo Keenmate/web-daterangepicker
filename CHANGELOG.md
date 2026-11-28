@@ -20,6 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Internal — core 1.0.0-rc28 option renames (rulebook D-NC-26 revised) (2026-11-28)
 - Core option fields renamed in core rc28 (`on*` = an event, `*Callback` = the component relies on it): `createPointerDrag` `onDragMove` / `onDrop` / `onDragCancel`, `createPopover` `onClose` / `onPositionDrift`, `createRovingFocus` `onFocusItem`. No behaviour change.
 
+### Fixed — a metadata-disabled day is disabled on every path (2026-11-28)
+- **A day disabled only by its metadata** (`specialDates` / `getDateMetadataCallback` / `getMonthDataCallback`
+  `isDayDisabled`) rendered disabled, but arrow keys focused it, drag-to-adjust dropped a range endpoint on it, and the
+  range-gap handling (`disabled-dates-handling` `prevent` / `block` / `split` / `individual`, `change.detail.dates`)
+  and month / year navigability ignored it — they read the date rules only. Every path now asks
+  `DateRangePicker.isDayDisabled(date)`. A rendered day answers from the render (cached per day, no second
+  `getDateMetadataCallback` call); a day not rendered uses the loaded `getMonthDataCallback` data / `specialDates`,
+  else the date rules (`getDateMetadataCallback` is never asked for it). e2e: `metadata-disabled.spec.ts`.
+
 ### Fixed — a metadata-disabled day's render ctx (2026-11-28)
 - **`renderDayCallback` / `renderDayContentCallback` ctx `isDayDisabled` agrees with the cell**: it was computed from
   the date rules only (`min-date`, `disabled-dates`, …), so a day disabled by its metadata (`specialDates` /

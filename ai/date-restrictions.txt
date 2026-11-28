@@ -160,7 +160,10 @@ Function signature:
 getDateMetadataCallback: ({ date }) => DayMetadata | null
 - Receives: a DayContext ({ date, dateString, isToday, isWeekend, ..., controller, element }) per calendar cell
 - Returns: { isDayDisabled: true } to disable, null to enable
-- Called: ~35-42 times per month view
+- Called: ~35-42 times per month view — for RENDERED days only
+- A metadata-disabled day is disabled on every path (arrow keys skip it, no selection, a range gap for
+  disabled-dates-handling). A day NOT rendered (a range past the shown months, a month's navigability) uses the
+  metadata at hand (loaded getMonthDataCallback data, specialDates), else the date rules.
 
 Performance tips:
 - Keep logic fast (no heavy computations)

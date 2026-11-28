@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Test — metadata-disabled days on every selection / navigation path</title>
+    <link rel="stylesheet" href="test-fixtures.css">
+    <style>
+        web-daterangepicker { display: block; max-width: 320px; }
+    </style>
+</head>
+<body>
+    <h1>Metadata-disabled days</h1>
+    <p>Targeted by <code>e2e/metadata-disabled.spec.ts</code>. Every picker shows June 2026.
+       Single pickers disable 2026-06-02 + 03; range pickers 2026-06-12 + 13 — through the date
+       rules (<code>disabledDates</code>, the reference), a <code>specialDates</code> member, or
+       <code>getDateMetadataCallback</code>. A metadata-disabled day must behave exactly like a
+       rule-disabled one.</p>
+
+    <div class="fixture"><div class="fixture-label">single — disabledDates (reference)</div>
+        <web-daterangepicker id="kb-rule" selection-mode="single" initial-date="2026-06-15"></web-daterangepicker></div>
+    <div class="fixture"><div class="fixture-label">single — specialDates isDayDisabled</div>
+        <web-daterangepicker id="kb-special" selection-mode="single" initial-date="2026-06-15"></web-daterangepicker></div>
+    <div class="fixture"><div class="fixture-label">single — getDateMetadataCallback isDayDisabled</div>
+        <web-daterangepicker id="kb-callback" selection-mode="single" initial-date="2026-06-15"></web-daterangepicker></div>
+
+    <div class="fixture"><div class="fixture-label">range prevent — specialDates</div>
+        <web-daterangepicker id="prevent-special" selection-mode="range" initial-date="2026-06-15" disabled-dates-handling="prevent"></web-daterangepicker></div>
+    <div class="fixture"><div class="fixture-label">range prevent — getDateMetadataCallback</div>
+        <web-daterangepicker id="prevent-callback" selection-mode="range" initial-date="2026-06-15" disabled-dates-handling="prevent"></web-daterangepicker></div>
+    <div class="fixture"><div class="fixture-label">range block — specialDates</div>
+        <web-daterangepicker id="block-special" selection-mode="range" initial-date="2026-06-15" disabled-dates-handling="block"></web-daterangepicker></div>
+    <div class="fixture"><div class="fixture-label">range block — getDateMetadataCallback</div>
+        <web-daterangepicker id="block-callback" selection-mode="range" initial-date="2026-06-15" disabled-dates-handling="block"></web-daterangepicker></div>
+    <div class="fixture"><div class="fixture-label">range individual — specialDates</div>
+        <web-daterangepicker id="individual-special" selection-mode="range" initial-date="2026-06-15" disabled-dates-handling="individual"></web-daterangepicker></div>
+    <div class="fixture"><div class="fixture-label">range individual — getDateMetadataCallback</div>
+        <web-daterangepicker id="individual-callback" selection-mode="range" initial-date="2026-06-15" disabled-dates-handling="individual"></web-daterangepicker></div>
+    <div class="fixture"><div class="fixture-label">drag — specialDates (seeded 2026-06-14..18)</div>
+        <web-daterangepicker id="drag-special" selection-mode="range" initial-date="2026-06-15"></web-daterangepicker></div>
+    <div class="fixture"><div class="fixture-label">drag — getDateMetadataCallback (seeded 2026-06-14..18)</div>
+        <web-daterangepicker id="drag-callback" selection-mode="range" initial-date="2026-06-15"></web-daterangepicker></div>
+
+    <script type="module">
+        await customElements.whenDefined('web-daterangepicker');
+        const single = ['2026-06-02', '2026-06-03'];
+        const range = ['2026-06-12', '2026-06-13'];
+        // Records every asked day on the element (__metaCalls): the callback is asked for rendered days only.
+        const callbackFor = (keys) => function ({ dateString }) {
+            (this.__metaCalls ??= []).push(dateString);
+            return keys.includes(dateString) ? { isDayDisabled: true } : null;
+        };
+        const specialFor = (keys) => keys.map(date => ({ date, isDayDisabled: true }));
+
+        document.getElementById('kb-rule').disabledDates = single;
+        document.getElementById('kb-special').specialDates = specialFor(single);
+        document.getElementById('kb-callback').getDateMetadataCallback = callbackFor(single).bind(document.getElementById('kb-callback'));
+        for (const mode of ['prevent', 'block', 'individual', 'drag']) {
+            document.getElementById(`${mode}-special`).specialDates = specialFor(range);
+            const el = document.getElementById(`${mode}-callback`);
+            el.getDateMetadataCallback = callbackFor(range).bind(el);
+        }
+        for (const id of ['drag-special', 'drag-callback']) {
+            document.getElementById(id).selectedRanges = [{ start: new Date(2026, 5, 14), end: new Date(2026, 5, 18) }];
+        }
+    </script>
+    <script>
+        window.components = window.components || {};
+        window.components.locale = { ...(window.components.locale || {}), dateFormat: 'YYYY-MM-DD' };
+    </script>
+    <script type="module" src="/src/index.ts"></script>
+</body>
+</html>

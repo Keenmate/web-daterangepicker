@@ -998,7 +998,7 @@ export interface CloseEventDetail extends PickerContext {}
 export type DecoratedDate = Record<string, any>;
 
 export interface DayMetadata {
-  isDayDisabled?: boolean;   // Override disabled state for this date
+  isDayDisabled?: boolean;   // Override disabled state for this date — on every path (keyboard, selection, range gaps)
   badgeClass?: string;       // CSS class applied to badge cell
   dayClass?: string;         // CSS class applied to day cell
   badgeText?: string;        // Text displayed in badge row above day numbers

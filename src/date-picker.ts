@@ -184,6 +184,8 @@ class DateRangePickerEngine {
     monthChangeRunner = createAsyncRunner({ concurrency: 'exclusive' });
     bulkMetadataCache: Map<string, DayMetadata> | null = null;
     monthHeadersCache: Map<string, string> | null = null;
+    /** isDayDisabled() of every day the last renderCalendar() drew (date key → answer), metadata included. */
+    renderedDayDisabled = new Map<string, boolean>();
 
     // Unified navigation state
     private unifiedHeader?: HTMLElement;
@@ -1151,21 +1153,32 @@ class DateRangePickerEngine {
     }
 
     /**
-     * THE "is this day disabled" answer — the cell's disabled state and every day ctx
-     * (`renderDayCallback`, `renderDayContentCallback`, tooltip callbacks) read it.
-     * A day's metadata `isDayDisabled` (getMonthDataCallback / getDateMetadataCallback /
-     * specialDates via `isDayDisabledMember`) wins; otherwise the rule-based isDateDisabled().
-     * Pass `metadata` when it is already looked up (avoids a second getDateMetadataCallback call).
+     * THE "is this day disabled" answer — the cell's disabled state, every day ctx
+     * (`renderDayCallback`, `renderDayContentCallback`, tooltip callbacks), keyboard focus,
+     * selection (click / Enter / drag), range gaps (`disabledDatesHandling`) and month / year
+     * navigability all ask it. A day's metadata `isDayDisabled` (getMonthDataCallback /
+     * getDateMetadataCallback / specialDates via `isDayDisabledMember`) wins; otherwise the
+     * rule-based isDateDisabled().
+     *
+     * Limit: `getDateMetadataCallback` is asked only for RENDERED days (the render's answer is
+     * cached per day). A day not rendered (a range running past the shown months, a month's
+     * navigability) uses the metadata already at hand — loaded getMonthDataCallback data,
+     * `specialDates` — else the date rules.
+     * Pass `metadata` when it is already looked up (`null` = none).
      */
-    isDayDisabled(date: Date, metadata: DayMetadata | null = this.getDayMetadata(date)): boolean {
-        return metadata?.isDayDisabled ?? this.isDateDisabled(date);
+    isDayDisabled(date: Date, metadata?: DayMetadata | null): boolean {
+        if (metadata !== undefined) return metadata?.isDayDisabled ?? this.isDateDisabled(date);
+        const rendered = this.renderedDayDisabled.get(Validation.formatDateKey(date));
+        if (rendered !== undefined) return rendered;
+        return this.getDayMetadata(date, false)?.isDayDisabled ?? this.isDateDisabled(date);
     }
 
     /**
      * Get additional info for a date (special styling, labels, etc.)
      * Priority: bulkMetadataCache > callback > specialDates
+     * `shouldAskCallback: false` skips getDateMetadataCallback (a day that isn't rendered).
      */
-    getDayMetadata(date: Date): DayMetadata | null {
+    getDayMetadata(date: Date, shouldAskCallback = true): DayMetadata | null {
         const dateKey = Validation.formatDateKey(date);
 
         // 1. Check bulk metadata cache FIRST (highest priority - from getMonthDataCallback)
@@ -1178,7 +1191,7 @@ class DateRangePickerEngine {
         }
 
         // 2. Check callback SECOND (per-day callback)
-        if (this.options.getDateMetadataCallback) {
+        if (shouldAskCallback && this.options.getDateMetadataCallback) {
             const customInfo = this.options.getDateMetadataCallback(this.renderCtx({
                 date,
                 dateString: dateKey,
@@ -1224,35 +1237,35 @@ class DateRangePickerEngine {
      * Check if there are any disabled dates in a range
      */
     hasDisabledDatesInRange(start: Date, end: Date): boolean {
-        return Validation.hasDisabledDatesInRange(start, end, (date) => this.isDateDisabled(date));
+        return Validation.hasDisabledDatesInRange(start, end, (date) => this.isDayDisabled(date));
     }
 
     /**
      * Get all enabled dates in a range
      */
     getEnabledDatesInRange(start: Date, end: Date): Date[] {
-        return Validation.getEnabledDatesInRange(start, end, (date) => this.isDateDisabled(date));
+        return Validation.getEnabledDatesInRange(start, end, (date) => this.isDayDisabled(date));
     }
 
     /**
      * Get all disabled dates in a range
      */
     getDisabledDatesInRange(start: Date, end: Date): Date[] {
-        return Validation.getDisabledDatesInRange(start, end, (date) => this.isDateDisabled(date));
+        return Validation.getDisabledDatesInRange(start, end, (date) => this.isDayDisabled(date));
     }
 
     /**
      * For 'block' mode: Find the last enabled date before hitting a disabled date
      */
     findLastEnabledBeforeGap(start: Date, end: Date): Date {
-        return Validation.findLastEnabledBeforeGap(start, end, (date) => this.isDateDisabled(date));
+        return Validation.findLastEnabledBeforeGap(start, end, (date) => this.isDayDisabled(date));
     }
 
     /**
      * For 'split' mode: Split a range into multiple ranges separated by disabled dates
      */
     splitRangeByDisabled(start: Date, end: Date): DateRange[] {
-        return Validation.splitRangeByDisabled(start, end, (date) => this.isDateDisabled(date));
+        return Validation.splitRangeByDisabled(start, end, (date) => this.isDayDisabled(date));
     }
 
     /**

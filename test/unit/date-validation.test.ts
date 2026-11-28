@@ -162,8 +162,8 @@ describe('day comparisons', () => {
 });
 
 describe('hasEnabledDaysInYear', () => {
-  it('is false only when every day of the year is disabled', () => {
-    const onlyDec31 = { isDateDisabled: (x: Date) => formatDateKey(x) !== '2026-12-31' };
+  it('is false only when every day of the year is disabled (asks isDayDisabled — metadata included)', () => {
+    const onlyDec31 = { isDayDisabled: (x: Date) => formatDateKey(x) !== '2026-12-31' };
     expect(hasEnabledDaysInYear(onlyDec31, 2026)).toBe(true);
     expect(hasEnabledDaysInYear(onlyDec31, 2025)).toBe(false);
   });

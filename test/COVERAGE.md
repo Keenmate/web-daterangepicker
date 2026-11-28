@@ -141,6 +141,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | `'split'`: yields multiple ranges in event detail             | ✓      | `disabled-handling.spec.ts`  | `disabled-handling.html`  |
 | `'individual'`: yields flat enabled-dates array               | ✓      | `disabled-handling.spec.ts`  | `disabled-handling.html`  |
 | `highlight-disabled-in-range` toggles styling                 | ✓      | `disabled-handling.spec.ts`  | `disabled-handling.html`  |
+| Metadata-disabled day (`specialDates` / `getDateMetadataCallback`) = a rule-disabled one: keyboard skip, no selection, range gaps, drag snap; the callback asked for rendered days only | ✓ | `metadata-disabled.spec.ts` | `metadata-disabled.html` |
 
 ## 9. Action buttons & summary
 

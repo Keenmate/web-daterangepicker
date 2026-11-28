@@ -430,7 +430,7 @@ export function findNearestEnabledDate(picker: any, targetDate: Date, preferredD
     date.setHours(0, 0, 0, 0);
 
     // If target date is already enabled, return it
-    if (!picker.isDateDisabled(date)) {
+    if (!picker.isDayDisabled(date)) {
         return date;
     }
 
@@ -441,7 +441,7 @@ export function findNearestEnabledDate(picker: any, targetDate: Date, preferredD
         testDate.setDate(testDate.getDate() + (i * primaryOffset));
         testDate.setHours(0, 0, 0, 0);
 
-        if (!picker.isDateDisabled(testDate)) {
+        if (!picker.isDayDisabled(testDate)) {
             return testDate;
         }
     }
@@ -453,7 +453,7 @@ export function findNearestEnabledDate(picker: any, targetDate: Date, preferredD
         testDate.setDate(testDate.getDate() + (i * secondaryOffset));
         testDate.setHours(0, 0, 0, 0);
 
-        if (!picker.isDateDisabled(testDate)) {
+        if (!picker.isDayDisabled(testDate)) {
             return testDate;
         }
     }

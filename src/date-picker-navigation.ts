@@ -25,7 +25,7 @@ export function hasEnabledDaysInMonth(picker: any, year: number, month: number):
         if (date.getMonth() !== month) continue;
 
         // If we find at least one enabled day, the month is navigable
-        if (!picker.isDateDisabled(date)) {
+        if (!picker.isDayDisabled(date)) {
             return true;
         }
     }
@@ -404,7 +404,7 @@ export function findNextEnabledDayIndex(picker: any, startIndex: number, offset:
                 const date = new Date(year, month - 1, day); // month is 1-based in data-date, but Date constructor expects 0-based
 
                 // Check if this date is enabled
-                if (!picker.isDateDisabled(date)) {
+                if (!picker.isDayDisabled(date)) {
                     return { index: currentIndex, monthChanged: false };
                 }
             }

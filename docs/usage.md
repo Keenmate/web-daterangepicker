@@ -511,6 +511,12 @@ picker.getDateMetadataCallback = (ctx) => {
 };
 ```
 
+A day disabled by its metadata (`getDateMetadataCallback`, `getMonthDataCallback`, a `specialDates` member) is
+disabled on every path, like a `disabled-dates` day: arrow keys skip it, it can't be selected, and it is a gap for
+`disabled-dates-handling` (`prevent` / `block` / `split` / `individual`). Limit: `getDateMetadataCallback` is asked
+only for **rendered** days — a range running past the shown months, or a month's navigability, uses the metadata at
+hand (loaded `getMonthDataCallback` data, `specialDates`), else the date rules.
+
 ### Special dates (holidays, events)
 
 Add visual indicators and labels to specific dates:

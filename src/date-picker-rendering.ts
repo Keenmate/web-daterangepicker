@@ -82,6 +82,7 @@ export function renderCalendar(picker: any) {
 
     // Render each month (skipped entirely in time-only mode — no DOM to render)
     if (picker.options.pickerMode !== 'time') {
+        picker.renderedDayDisabled.clear(); // refilled per drawn day (renderDays)
         for (let i = 0; i < picker.options.visibleMonthCount; i++) {
             if (picker.rollingSelectorOpenByColumn[i]) {
                 renderRollingSelector(picker, i);
@@ -441,6 +442,9 @@ export function renderDays(picker: any, monthIndex: number, date: Date) {
 
             // One answer for the cell and every day ctx: metadata override, else the date rules
             const isDayDisabled = picker.isDayDisabled(dayData.date, dateInfo);
+            // Keyboard / selection / range-gap paths ask isDayDisabled() again — answer from this render
+            // instead of calling getDateMetadataCallback a second time.
+            picker.renderedDayDisabled.set(Validation.formatDateKey(dayData.date), isDayDisabled);
 
             if (isDayDisabled) {
                 classes.push('drp__day--disabled');
