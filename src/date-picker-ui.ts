@@ -465,6 +465,8 @@ function buildFullscreenHeader(picker: any) {
         title: wantsInput || merged ? null : fullscreenTitle,
         closeLabel: picker.labels.text('ariaLabels.close'),
         closeCallback: () => close(picker),
+        // The ✕ is the icon `close` (core renderIcon through the host: `el.icons.close` / page icons)
+        host: picker.options.hostElement ?? null,
     });
     header.classList.add('drp__fullscreen-header');
     title?.classList.add('drp__fullscreen-title');

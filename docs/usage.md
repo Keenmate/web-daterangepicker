@@ -880,6 +880,7 @@ render through core `renderIcon`. Replace a named icon like a label, by name:
 | `nextMonth` | the "next month" arrow | the same chevron (`--drp-nav-icon-rotate-next`) |
 | `clearSelection` | the ✕ inside the input (clears the selection) | masked from `--drp-icon-clear` |
 | `closeMessage` | the × closing the message bar (`showMessage`) | the text `×` |
+| `close` | the ✕ of the phone full-screen sheet (core sheet header) | the built-in `close` glyph (`--drp-sheet-close-icon`) |
 
 ```javascript
 picker.icons = { prevMonth: 'fa-solid fa-chevron-left', nextMonth: 'fa-solid fa-chevron-right' }; // this picker
