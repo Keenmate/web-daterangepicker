@@ -4,8 +4,8 @@
  * Functions for date selection logic.
  */
 
-import { showLoader, hideLoader, showMessage, hideMessage } from './date-picker-ui';
-import { isImeEnter, observeTextInput, runBeforeCallback } from '@keenmate/web-components-core';
+import { showLoader, hideLoader, showMessage, hideMessage, scrollOnOwn, wheelScrollFields } from './date-picker-ui';
+import { isImeEnter, observeTextInput, readScrollBehavior, runBeforeCallback } from '@keenmate/web-components-core';
 import type { BeforeSelectContext, DateRange } from './types';
 import { validationLogger, selectionLogger } from './logger';
 import log from './logger';
@@ -713,12 +713,12 @@ export function scrollWheelItemToCenter(picker: any, el: HTMLElement) {
     const item = el.closest('[data-wheel-value]') as HTMLElement | null;
     if (!item) return;
     const listKey = col.dataset.wheelList;
-    const itemH = item.offsetHeight || 36;
-    const target = item.offsetTop - (col.clientHeight - itemH) / 2;
     picker.wheelScrollLock = true;
-    // No `behavior`: the column's CSS scroll-behavior decides (--drp-scroll-behavior,
-    // smooth by default, instant under reduced motion).
-    col.scrollTo({ top: Math.max(0, target) });
+    // The rolls' path: `beforeScrollCallback`, then core `scrollIntoContainer` (this
+    // column is the container); behaviour from `--drp-scroll-behavior` (smooth by
+    // default, auto under reduced motion / motion="none").
+    scrollOnOwn(picker, item, wheelScrollFields(listKey ?? '', item.dataset.wheelValue ?? '', 'select'),
+        { block: 'center', inline: 'nearest', behavior: readScrollBehavior(col, '--drp-scroll-behavior') }, col);
     // After the scroll settles, run a single commit so the click → commit path
     // works even if the smooth-scroll dampens before crossing a snap point.
     window.setTimeout(() => {

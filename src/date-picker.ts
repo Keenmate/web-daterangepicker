@@ -30,8 +30,6 @@ import { createRovingFocus, type RovingFocus } from '@keenmate/web-components-co
 import { drpIconSlot, repaintIconSlots } from './icons';
 import { adoptStyles, createAsyncRunner, type PointerDrag, createPresentationContext, deepActiveElement, registerOverlay, type OverlayHandle, escapeHtml, getEnvironment, ICON_CSS, isImeEnter, observeTextInput, renderIcon, withComponentContext, type ModalSession, type PresentationContext } from '@keenmate/web-components-core';
 import { formatShortcut, isTypingTarget, matchesShortcut, normalizeActionItems, readActionDataset, resolveActionItem, runAction, type ActionSource } from '@keenmate/web-components-core/actions';
-// Import styles for static injection (only used when injectGlobalStyles is called)
-import styles from './css/main.css?inline';
 
 /** The plain arrows core's roving focus moves (drp's pre-listener leaves them alone). */
 const ARROW_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
@@ -304,9 +302,9 @@ class DateRangePickerEngine {
     weekdayNames: string[] = [];
     monthNames: string[] = [];
 
-    constructor(inputElement: HTMLInputElement | null, options: DatePickerOptions = {}) {
+    constructor(inputElement: HTMLInputElement | null, options: DatePickerOptions) {
         this.input = inputElement;
-        this.containerElement = options.container || document.body;
+        this.containerElement = options.container;
         this.options = {
             selectionMode: options.selectionMode || 'single',
             calendarPlacement: options.calendarPlacement || (options.monthLayout === 'grid' ? 'bottom' : 'bottom-start'),
@@ -322,7 +320,7 @@ class DateRangePickerEngine {
             onDiscard: options.onDiscard || undefined,
             hostElement: options.hostElement || undefined,
             controller: options.controller || undefined,
-            isRtl: options.isRtl || undefined,
+            isRtl: options.isRtl,
             container: this.containerElement,
             positioningMode: options.positioningMode || 'floating',
             monthLayout: options.monthLayout || 'horizontal',
@@ -1051,7 +1049,7 @@ class DateRangePickerEngine {
     private attachActionButtonTooltips(): void {
         if (!this.actionsContainer) return;
 
-        const container = this.options.container || document.body;
+        const container = this.containerElement;
         const ctx = this.ctx({});
         const renderedButtons = this.actionsContainer.querySelectorAll('.drp__button');
 
@@ -1374,10 +1372,9 @@ class DateRangePickerEngine {
         return Validation.isInRange(date, this._selectedStartDate, this._selectedEndDate);
     }
 
-    /** Whether the picker is laid out right-to-left (the host's `isRtl`, else the calendar's computed direction). */
+    /** Whether the picker is laid out right-to-left (the host's live `isRtl`). */
     isRtl(): boolean {
-        if (this.options.isRtl) return this.options.isRtl();
-        return !!this.calendar?.isConnected && getComputedStyle(this.calendar).direction === 'rtl';
+        return this.options.isRtl();
     }
 
     /**
@@ -1756,8 +1753,8 @@ class DateRangePickerEngine {
         // Delegate all click events
         this.calendar.addEventListener('click', async (e) => {
             const target = e.target as HTMLElement;
-            // Stop propagation to prevent "close on outside click" from firing
-            e.stopPropagation();
+            // No stopPropagation: core's overlay tree decides the outside click (a click
+            // inside the calendar is inside), and page listeners see calendar clicks.
 
             // Touch badge tooltips (a tap toggles, a tap elsewhere closes) are core's
             // `shouldToggleOnTap` on the day tooltip (createDayTooltip).
@@ -3446,61 +3443,6 @@ class DateRangePickerEngine {
     handlePaste(event: ClipboardEvent) { return Interaction.handlePaste(this, event); }
     updateCalendarFromInput() { return Interaction.updateCalendarFromInput(this); }
     parseAndUpdateSingleDate(value: string, dateType: string = 'single') { return Interaction.parseAndUpdateSingleDate(this, value, dateType); }
-
-    /**
-     * Inject global styles for the date picker
-     *
-     * This is a helper method for when you're using the DateRangePicker class directly
-     * (not the web component). The web component automatically injects styles into its
-     * Shadow DOM, but the base class expects global CSS to be loaded.
-     *
-     * Call this once before creating any DateRangePicker instances if you want to
-     * inject styles programmatically instead of importing the CSS file.
-     *
-     * @param _force - Ignored (kept for the signature): adopting is idempotent
-     *
-     * @example
-     * ```typescript
-     * import { DateRangePicker } from '@keenmate/web-daterangepicker';
-     *
-     * // Inject styles once
-     * DateRangePicker.injectGlobalStyles();
-     *
-     * // Then create pickers
-     * const picker = new DateRangePicker(inputElement, options);
-     * ```
-     */
-    static injectGlobalStyles(_force: boolean = false): void {
-        // Core adoptStyles(): one cached, shared constructable sheet on the document
-        // (a <style> fallback where unsupported); idempotent, so `force` is moot.
-        adoptStyles(document, styles, ICON_CSS);
-        drpLogger.info('Global styles adopted');
-    }
-
-    /**
-     * Check if styles appear to be loaded
-     *
-     * This is a helper method that attempts to detect if date picker styles are loaded
-     * by checking if the CSS custom property --drp-accent-color is defined.
-     *
-     * Note: This is a best-effort check and may not be 100% accurate.
-     *
-     * @returns true if styles appear to be loaded, false otherwise
-     */
-    static areStylesLoaded(): boolean {
-        // Check if our custom property exists
-        const testElement = document.createElement('div');
-        testElement.className = 'drp__picker';
-        testElement.style.display = 'none';
-        document.body.appendChild(testElement);
-
-        const styles = window.getComputedStyle(testElement);
-        const accentColor = styles.getPropertyValue('--drp-accent-color');
-
-        document.body.removeChild(testElement);
-
-        return accentColor !== '';
-    }
 }
 
 // Export the class

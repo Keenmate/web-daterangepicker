@@ -193,7 +193,7 @@ Empty selection: \`''\` (\`text\` / \`json\`), no fields (\`array\`). \`getValue
   // ── Callbacks: before-hooks (behavior-shaping → update) ───────────────────
   { configKey: 'beforeSelectCallback',         converter: cb(), on: 'update', type: '(ctx: BeforeSelectContext) => void | false | null | Date | DateRange | DateRange[] | Promise<…>', description: 'Runs before a selection is committed. Return nothing to accept, `false` to reject (explain via `ctx.controller.showMessage`; `ctx.markRangeInvalid()` keeps a rejected range visible), a `Date` / `DateRange` / `DateRange[]` to adjust, or `null` to clear. May be async.' },
   { configKey: 'beforeMonthChangeCallback',    converter: cb(), on: 'update', type: '(ctx: MonthChangeContext) => void | false | Promise<void | false>', description: 'Runs before month navigation; return `false` to block it. May be async.' },
-  { configKey: 'beforeScrollCallback',         converter: cb(), on: 'update', type: '(ctx: BeforeScrollContext) => void | false | Partial<DateRangePickerScrollOptions>', description: 'Runs before every scroll the picker does on its own: a keyboard move bringing the focused day into view (`source: keyboard`), a time roll centring its value on open (`open`) or after a pick (`select`). Synchronous. Return `false` to skip that scroll, or `{ block, inline, behavior }` to replace the defaults. The ctx carries `target` (`day` | `time`), `date` / `timeField` + `timeValue`, `item`, `source`, `container` (`null` = the page) and `options`. Property-only.' },
+  { configKey: 'beforeScrollCallback',         converter: cb(), on: 'update', type: '(ctx: BeforeScrollContext) => void | false | Partial<DateRangePickerScrollOptions>', description: 'Runs before every scroll the picker does on its own: a keyboard move bringing the focused day into view (`source: keyboard`), a time roll or wheel column centring its value on open (`open`), after a pick or a wheel row click (`select`). Synchronous. Return `false` to skip that scroll, or `{ block, inline, behavior }` to replace the defaults. The ctx carries `target` (`day` | `time`), `date` / `timeField` (`ampm` = the wheel AM/PM column) + `timeValue`, `item`, `source`, `container` (`null` = the page) and `options`. Property-only.' },
   { configKey: 'getMonthDataCallback',         converter: cb(), on: 'update', type: '(ctx: MonthChangeContext) => MonthDataResult | null | Promise<MonthDataResult | null>', description: 'Load data for the visible range (`metadata` per `YYYY-MM-DD`, `monthHeaders` per `YYYY-MM`) on the initial open and after each month navigation. May be async (a loader shows meanwhile).' },
   { configKey: 'beforeActionCallback',         converter: cb(), on: 'update', type: '(detail: DateRangePickerActionEventDetail) => void | false | Promise<void | false>', description: 'Runs before any action button / `data-action` trigger; return `false` to cancel it entirely (no `onClick`, no `action` event, no built-in). May be async.' },
 ];
@@ -489,7 +489,7 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
     this.#writePlaceholder();
 
     const options = this.#assembleConfig();
-    this.#picker = new DateRangePickerEngine(this.#inputElement ?? null, options as DatePickerOptions);
+    this.#picker = new DateRangePickerEngine(this.#inputElement ?? null, options as unknown as DatePickerOptions);
 
     // Re-apply `readonly` and the effective disabled state (the attribute / fieldset is
     // the source of truth and must survive a rebuild).

@@ -225,9 +225,9 @@ export interface BeforeScrollContext extends PickerContext {
   target: 'day' | 'time';
   /** The day (00:00 local) — `target: 'day'`; `null` for a time roll. */
   date: Date | null;
-  /** The roll — `target: 'time'`; `null` for a day. */
-  timeField: 'hours' | 'minutes' | 'seconds' | null;
-  /** The roll item's value (hour 0-23 or 1-12, minute, second) — `target: 'time'`; `null` for a day. */
+  /** The roll / wheel column — `target: 'time'` (`ampm`: the wheel's AM/PM column); `null` for a day. */
+  timeField: 'hours' | 'minutes' | 'seconds' | 'ampm' | null;
+  /** The roll item's value (hour 0-23 or 1-12, minute, second) — `target: 'time'`; `null` for a day and the `ampm` column. */
   timeValue: number | null;
   /** The element about to be scrolled into view. */
   item: HTMLElement;
@@ -737,10 +737,10 @@ export interface DateRangePickerConfig {
 
   /**
    * Runs before every scroll the picker does on its own — a keyboard move bringing the
-   * focused day into view (`source: 'keyboard'`), a time roll centring its value on open
-   * (`'open'`) or after a pick (`'select'`). Synchronous. `false` skips that scroll; an
-   * options object (`block` / `inline` / `behavior`) replaces the defaults. The wheel
-   * display is not covered (its scroll position IS its value).
+   * focused day into view (`source: 'keyboard'`), a time roll or wheel column centring its
+   * value on open (`'open'`), after a pick or a wheel row click (`'select'`). Synchronous.
+   * `false` skips that scroll; an options object (`block` / `inline` / `behavior`) replaces
+   * the defaults. A wheel column's scroll position IS its value (skipping leaves the centred row).
    */
   beforeScrollCallback?: (ctx: BeforeScrollContext) => BeforeScrollResult;
 
@@ -819,10 +819,10 @@ export interface DatePickerOptions extends Omit<DateRangePickerConfig, ElementOn
   /**
    * Internal: whether the picker is laid out right-to-left (the element passes core's
    * `isRtl`). ArrowLeft / ArrowRight (and Ctrl+arrows) follow the visual direction.
-   * A standalone engine falls back to the calendar's computed `direction`.
    */
-  isRtl?: () => boolean;
-  container?: HTMLElement; // Where to append the calendar (default: document.body)
+  isRtl: () => boolean;
+  /** Internal: where the calendar mounts (the element's shadow root). */
+  container: HTMLElement;
 }
 
 /**

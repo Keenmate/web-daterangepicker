@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Test — clicks inside the calendar</title>
+    <link rel="stylesheet" href="test-fixtures.css">
+    <style>
+        web-daterangepicker { display: block; max-width: 320px; }
+    </style>
+</head>
+<body>
+    <h1>Clicks inside the calendar</h1>
+    <p>Targeted by <code>e2e/calendar-clicks.spec.ts</code>. A click inside the floating
+       calendar keeps it open (core's overlay tree decides the outside click) and still
+       reaches page-level click listeners (no <code>stopPropagation</code>). The clock is
+       pinned by the e2e fixture to 2026-05-22 10:00:00.</p>
+
+    <div class="fixture">
+        <div class="fixture-label">floating range picker</div>
+        <web-daterangepicker id="range" selection-mode="range"></web-daterangepicker>
+    </div>
+
+    <script type="module" src="/src/index.ts"></script>
+</body>
+</html>

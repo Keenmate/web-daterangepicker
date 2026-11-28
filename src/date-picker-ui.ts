@@ -15,7 +15,7 @@
 // diagnostic). This file keeps only the daterangepicker-branded warning copy (see
 // warnDrift). daterangepicker does not depend on `@floating-ui/dom` directly.
 import { createPopover, type DriftReport, type PopoverCloseReason } from '@keenmate/web-components-core/positioning';
-import { adoptStyles, announce, createSheetHeader, findScrollContainer, renderLoader, runBeforeCallbackSync, scrollIntoContainer, SHEET_CHROME_CSS, startModalSession, type ModalDismissReason, type ModalSessionOptions } from '@keenmate/web-components-core';
+import { adoptStyles, announce, createSheetHeader, findScrollContainer, readScrollBehavior, renderLoader, runBeforeCallbackSync, scrollIntoContainer, SHEET_CHROME_CSS, startModalSession, type ModalDismissReason, type ModalSessionOptions } from '@keenmate/web-components-core';
 import { uiLogger } from './logger';
 import { handleInitialMonthLoad } from './date-picker-navigation';
 import { updateCalendarFromInput } from './date-picker-interaction';
@@ -82,10 +82,21 @@ export function revealDay(picker: any, day: Element | null | undefined, source: 
 export function scrollDayIntoView(picker: any, day: HTMLElement, source: DateRangePickerScrollSource = 'keyboard'): void {
     const iso = day.dataset.date;
     const [y, m, d] = iso ? iso.split('-').map(Number) : [];
-    const behavior = (getComputedStyle(day).getPropertyValue('--drp-scroll-behavior').trim() || 'auto') as ScrollBehavior;
+    const behavior = readScrollBehavior(day, '--drp-scroll-behavior');
     scrollOnOwn(picker, day, {
         target: 'day', date: iso ? new Date(y, m - 1, d) : null, timeField: null, timeValue: null, source,
     }, { block: 'nearest', inline: 'nearest', behavior });
+}
+
+/**
+ * The `beforeScrollCallback` fields for a wheel column item (`timeDisplay: 'wheel'`): the
+ * column's field and its numeric value (`ampm`: no number → `timeValue: null`).
+ */
+export function wheelScrollFields(
+    listKey: string, value: string, source: DateRangePickerScrollSource,
+): Pick<BeforeScrollContext, 'target' | 'date' | 'timeField' | 'timeValue' | 'source'> {
+    const timeField = listKey as 'hours' | 'minutes' | 'seconds' | 'ampm';
+    return { target: 'time', date: null, timeField, timeValue: timeField === 'ampm' ? null : Number(value), source };
 }
 
 /**

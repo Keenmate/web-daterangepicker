@@ -124,3 +124,58 @@ test('grid focus (roving): beforeScrollCallback returning false stops the scroll
     expect(await page.evaluate(() => (window as any).__gridScrolls)).toBeGreaterThan(0);
     expect(await page.locator('#box').evaluate((b) => b.scrollTop)).toBe(0);
 });
+
+test('opening a wheel time picker centres each column through the callback (source open, timeField, timeValue)', async ({ page }) => {
+    const p = pickerById(page, 'wheel');
+    await p.evaluate((el: any) => {
+        (window as any).__scrolls = [];
+        el.beforeScrollCallback = (ctx: any) => {
+            (window as any).__scrolls.push({ target: ctx.target, source: ctx.source, field: ctx.timeField, value: ctx.timeValue, block: ctx.options.block, behavior: ctx.options.behavior, column: ctx.container?.dataset?.wheelList ?? null });
+        };
+        return el.whenSettled();
+    });
+    await open(page, 'wheel');
+    await expect.poll(() => page.evaluate(() => (window as any).__scrolls.length)).toBeGreaterThanOrEqual(2);
+    const scrolls = await page.evaluate(() => (window as any).__scrolls);
+    expect(scrolls).toContainEqual({ target: 'time', source: 'open', field: 'hours', value: 10, block: 'center', behavior: 'instant', column: 'hours' });
+    expect(scrolls).toContainEqual({ target: 'time', source: 'open', field: 'minutes', value: 0, block: 'center', behavior: 'instant', column: 'minutes' });
+    // The value sits in the centre band: its row is centred in the column.
+    const offset = await p.locator('[data-wheel-list="hours"]').evaluate((col) => {
+        const item = col.querySelector('[data-wheel-value="10"]')!;
+        const c = col.getBoundingClientRect(), r = item.getBoundingClientRect();
+        return (r.top + r.height / 2) - (c.top + c.height / 2);
+    });
+    expect(Math.abs(offset)).toBeLessThan(2);
+});
+
+test('clicking a wheel row centres it through the callback (source select, the --drp-scroll-behavior token)', async ({ page }) => {
+    const p = pickerById(page, 'wheel');
+    await open(page, 'wheel');
+    await p.evaluate((el: any) => {
+        (window as any).__scrolls = [];
+        el.beforeScrollCallback = (ctx: any) => {
+            (window as any).__scrolls.push({ source: ctx.source, field: ctx.timeField, value: ctx.timeValue, behavior: ctx.options.behavior, column: ctx.container?.dataset?.wheelList ?? null });
+        };
+        return el.whenSettled();
+    });
+    await p.locator('[data-wheel-list="hours"] [data-wheel-value="12"]').click();
+    await expect.poll(() => page.evaluate(() => (window as any).__scrolls)).toContainEqual(
+        { source: 'select', field: 'hours', value: 12, behavior: 'smooth', column: 'hours' });
+    await expect.poll(() => p.locator('[data-wheel-list="hours"]').evaluate((col) => {
+        const item = col.querySelector('[data-wheel-value="12"]')!;
+        const c = col.getBoundingClientRect(), r = item.getBoundingClientRect();
+        return Math.abs((r.top + r.height / 2) - (c.top + c.height / 2));
+    })).toBeLessThan(2);
+});
+
+test('returning false on a wheel row click leaves the column where it is', async ({ page }) => {
+    const p = pickerById(page, 'wheel');
+    await open(page, 'wheel');
+    const col = p.locator('[data-wheel-list="hours"]');
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const before = await col.evaluate((c) => c.scrollTop);
+    await p.evaluate((el: any) => { el.beforeScrollCallback = () => false; return el.whenSettled(); });
+    await p.locator('[data-wheel-list="hours"] [data-wheel-value="12"]').click();
+    await page.waitForTimeout(300);
+    expect(await col.evaluate((c) => c.scrollTop)).toBe(before);
+});

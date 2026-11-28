@@ -111,21 +111,9 @@ the shadow root, so the dark-mode signal selectors
 (`:host([data-theme="dark"])`, `:host-context(...)`) reach them and
 the `--drp-tooltip-*` variables resolve via the standard chain.
 
-**Standalone JS-class path — Kind B, document.body fallback.**
-A consumer using
-`new DateRangePicker(inputElement, { /* no container */ })` directly
-gets `containerElement = document.body` (the `|| document.body`
-fallback in `src/date-picker.ts:164`). Tooltips then live in light
-DOM and don't inherit the shadow-scope dark-mode flip. This is the
-documented standalone-path behavior; consumers using this path can
-pass an explicit `container` option to opt back into shadow scope.
-
-The Kind-A path covers the primary use case (web-component). The
-Kind-B path is the standalone fallback and consumers using it know
-they're bypassing the custom-element infrastructure. Both paths
-behave correctly for the OS / page-level `color-scheme: dark` signal
-(via `light-dark()` and the `:host, :root` dual declaration); only
-the per-instance / framework-class dark signals are shadow-scoped.
+**Standalone JS-class path — removed (2026-11-28).** The engine is internal (C-CA-37) and the
+element always passes its shadow root as `container`; the `document.body` fallback is gone, so
+every tooltip is Kind A.
 
 ---
 
@@ -214,22 +202,16 @@ guidelines drop these rows or the Theme Designer stops emitting them.
 
 ## C-TC-1 — `:host, :root` dual declaration (D-TC-7 = C)
 
-`src/css/variables.css` declares the `--drp-*` set on `:host, :root`, and its
-`prefers-reduced-motion` block (the one the auto-script flags) mirrors that
-selector. The `:root` half is for the **standalone engine path**:
-`DateRangePickerEngine` is a documented public entry (`docs/usage.md` →
-"JavaScript instantiation") that renders into light DOM with
-`dist/style.css` / `injectGlobalStyles()`. There is no shadow host there, so
-`:host` matches nothing; without `:root` every `--drp-*` read falls to its
-literal fallback, and the reduced-motion block would stop zeroing the
-transitions for those pickers. Its document-body fallback for tooltips
-(C-CS-10 above) is the same D-TC-7 = C portal case.
+`src/css/variables.css` declares the `--drp-*` set on `:host, :root`. The `:root`
+half was for the **standalone engine path** (light DOM, `dist/style.css`); that path
+is gone (2026-11-28: the engine is internal, `injectGlobalStyles()` and the
+`document.body` mount default removed, and the own `prefers-reduced-motion` block
+replaced by core `MOTION_CSS`). The `:root` half is kept for `dist/style.css`
+loaded on a page; dropping it is an open decision.
 
 The web-component path is unaffected by the `:root` copy: each picker's
 `:host` declaration is nearer than `:root`, so a `--base-*` wrapper around
-one picker still re-themes only that picker (C-TC-12). The script only flags the
-reduced-motion block because the main block's first declaration sits more than
-30 lines below its selector (header comment).
+one picker still re-themes only that picker (C-TC-12).
 
 ---
 

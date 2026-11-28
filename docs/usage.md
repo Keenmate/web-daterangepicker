@@ -801,16 +801,17 @@ container at all):
 | `source` | What scrolls | Defaults |
 |---|---|---|
 | `keyboard` | a keyboard move brings the focused day into view (inline calendar in a scrolling box, a tall multi-month calendar) | `block: 'nearest'`, `behavior` from `--drp-scroll-behavior` (instant under reduced motion) |
-| `open` | opening centres each time roll (hours / minutes / seconds) on its value | `block: 'center'`, `behavior: 'instant'` |
-| `select` | a time pick re-centres a roll whose value went off-screen | same as `open` |
+| `open` | opening centres each time roll (hours / minutes / seconds) or wheel column on its value | `block: 'center'`, `behavior: 'instant'` |
+| `select` | a time pick re-centres a roll whose value went off-screen; a click on a wheel row centres it | rolls: same as `open`; wheel click: `behavior` from `--drp-scroll-behavior` |
 
 `beforeScrollCallback(ctx)` runs first (synchronously): return `false` to skip that scroll,
-or `{ block, inline, behavior }` to replace the defaults. The wheel display is not covered
-— its scroll position *is* its value.
+or `{ block, inline, behavior }` to replace the defaults. A wheel column's scroll position
+*is* its value — skipping its scroll leaves the row under the centre band selected; the
+wheel's `ampm` column reports `timeField: 'ampm'`, `timeValue: null`.
 
 ```js
 picker.beforeScrollCallback = (ctx) => {
-  // ctx.target: 'day' | 'time'; ctx.date (day) or ctx.timeField + ctx.timeValue (time)
+  // ctx.target: 'day' | 'time'; ctx.date (day) or ctx.timeField + ctx.timeValue (time; 'ampm' → null)
   // ctx.item, ctx.source, ctx.container (null = the page), ctx.options, ctx.controller
   if (ctx.target === 'day') return { block: 'center', behavior: 'smooth' };
   if (ctx.source === 'select') return false;   // keep the rolls where the user left them

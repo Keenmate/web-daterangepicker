@@ -6,9 +6,9 @@
  */
 
 import { hasEnabledDaysInMonth } from './date-picker-navigation';
-import { escapeHtml, renderSlot } from '@keenmate/web-components-core';
+import { createDebounce, escapeHtml, renderSlot } from '@keenmate/web-components-core';
 import { getWeekdayNames } from '@keenmate/web-components-core/locale';
-import { scrollOnOwn } from './date-picker-ui';
+import { scrollOnOwn, wheelScrollFields } from './date-picker-ui';
 import { hasEnabledDaysInYear } from './date-picker-validation';
 import * as Validation from './date-picker-validation';
 import { renderingLogger } from './logger';
@@ -1155,14 +1155,11 @@ export function renderWheelPicker(picker: any) {
     const wireColumn = (col: HTMLElement, listKey: string) => {
         if ((col as any)._wheelWired) return;
         (col as any)._wheelWired = true;
-        let t: number | null = null;
+        // Commit once the column has settled: 120 ms with no further scroll (core debounce).
+        const settle = createDebounce(() => picker.commitWheelScroll(col, listKey), 120);
         col.addEventListener('scroll', () => {
             if (picker.wheelScrollLock) return;
-            if (t !== null) window.clearTimeout(t);
-            t = window.setTimeout(() => {
-                t = null;
-                picker.commitWheelScroll(col, listKey);
-            }, 120);
+            settle.schedule();
         }, { passive: true });
     };
 
@@ -1193,7 +1190,10 @@ export function renderWheelPicker(picker: any) {
             const skip = !forceScroll && Math.abs(col.scrollTop - desired) < 2;
             if (skip) return;
             picker.wheelScrollLock = true;
-            col.scrollTo({ top: desired, behavior: 'instant' });
+            // Centre it the way the rolls do: `beforeScrollCallback`, then core
+            // `scrollIntoContainer` (this column is the container), `instant`.
+            scrollOnOwn(picker, focused, wheelScrollFields(listKey, focusValue, forceScroll ? 'open' : 'select'),
+                { block: 'center', inline: 'nearest', behavior: 'instant' }, col);
             // Release the lock on the next frame — `behavior: 'instant'` is synchronous
             // but the scroll event may still fire after layout settles.
             window.setTimeout(() => { picker.wheelScrollLock = false; }, 50);

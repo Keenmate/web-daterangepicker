@@ -562,11 +562,14 @@ The picker scrolls on its own in two places (core scrollIntoContainer — the on
 container around the item, never the page):
 - source 'keyboard' - a keyboard move brings the focused day into view
   (defaults { block: 'nearest', inline: 'nearest', behavior: --drp-scroll-behavior })
-- source 'open' / 'select' - a time roll centres its value on open / after a pick
-  (defaults { block: 'center', inline: 'nearest', behavior: 'instant' })
-The wheel display is not covered (its scroll position is its value).
+- source 'open' / 'select' - a time roll or wheel column centres its value on open /
+  after a pick (defaults { block: 'center', inline: 'nearest', behavior: 'instant' };
+  a wheel row click: behavior from --drp-scroll-behavior)
+A wheel column's scroll position is its value: skipping its scroll leaves the row
+under the centre band selected.
 
-ctx: target ('day' | 'time'), date (day) / timeField + timeValue (time), item,
+ctx: target ('day' | 'time'), date (day) / timeField ('hours' | 'minutes' | 'seconds' |
+'ampm' — the wheel's AM/PM column) + timeValue (time; null for 'ampm'), item,
 source, container (null = the page), options, controller, element.
 Return false to skip that scroll, or { block, inline, behavior } to replace the defaults.
 

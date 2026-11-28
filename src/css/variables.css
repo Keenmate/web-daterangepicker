@@ -180,8 +180,8 @@
      TRANSITIONS & ANIMATIONS
      ========================================================================== */
   /* Durations are the contract's speeds (--base-duration-*). Motion off: set these
-     to 0s (or --base-duration-*: 0s page-wide); prefers-reduced-motion does it
-     (block at the end of this file). */
+     to 0s (or --base-duration-*: 0s page-wide). Reduced motion / motion="none": core's
+     MOTION_CSS zeroes --base-duration-* (and --base-scroll-behavior → auto), so these follow. */
   --drp-transition-fast: var(--base-duration-fast, 0.1s);      /* clock / compact / wheel item colors */
   --drp-transition-normal: var(--base-duration-normal, 0.15s); /* inputs, buttons, nav, popover + modal fade */
   --drp-easing-snappy: var(--base-ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
@@ -722,17 +722,6 @@
   --drp-month-min-width: 280px;
   --drp-month-min-width-inline: 250px;
   --drp-calendar-max-width: calc(100dvw - 2rem);
-}
-
-/* Reduced motion: no transitions. The loader keeps turning, slower — the contract's
-   --base-loader-duration goes to 1.5s (base-css-variables handles it). */
-@media (prefers-reduced-motion: reduce) {
-  :host,
-  :root {
-    --drp-transition-fast: 0s;
-    --drp-transition-normal: 0s;
-    --drp-scroll-behavior: var(--base-scroll-behavior, auto);
-  }
 }
 
 /* The full-screen header (built in JS with core createSheetHeader()): the bar / title / ✕

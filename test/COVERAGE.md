@@ -102,7 +102,8 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | Day grid: ARIA grid roles, one tab stop, real-focus arrows (disabled skipped, RTL), PgDn / Shift+PgDn, month-edge arrows (LTR / RTL, min / max edge stays, from a neighbour-month cell), Enter / Space, focus back to the input | ✓ | `day-grid.spec.ts` | `day-grid.html` |
 | Keyboard: `t` jumps to today                                  | ✓      | `keyboard-navigation.spec.ts` | `keyboard-navigation.html` |
 | Keyboard: crossing a month edge leaves a single focused day   | ✓      | `keyboard-navigation.spec.ts` | `keyboard-navigation.html` |
-| `beforeScrollCallback`: keyboard day reveal + time-roll centring (ctx, `false` skips, options replace) | ✓ | `before-scroll.spec.ts` | `before-scroll.html` |
+| `beforeScrollCallback`: keyboard day reveal + time-roll / wheel-column centring (ctx, `false` skips, options replace) | ✓ | `before-scroll.spec.ts` | `before-scroll.html` |
+| Clicks inside the floating calendar keep it open and reach page-level click listeners; an outside click closes | ✓ | `calendar-clicks.spec.ts` | `calendar-clicks.html` |
 | Attribute values escaped with core `escapeHtml` (`data-tooltip` round-trips `& " '` and markup) | ✓ | `tooltips.spec.ts` | `tooltips.html` |
 | Keyboard: Enter selects, Escape closes                        | ✓      | `keyboard-navigation.spec.ts` | `keyboard-navigation.html` |
 | Keyboard: Tab cycles between month columns                    | ✓      | `navigation-extras.spec.ts`  | `navigation-extras.html`  |

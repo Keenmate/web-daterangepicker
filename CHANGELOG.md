@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Changed — clicks inside the calendar reach page listeners (2026-11-28)
+- The calendar no longer calls `stopPropagation()` on its clicks (a leftover of the pre-core outside-click
+  manager): core's overlay tree decides the outside click, so a click inside still keeps the calendar open,
+  and page-level `click` listeners now see calendar clicks.
+- `beforeScrollCallback` also covers the wheel display: opening centres each wheel column (`source: 'open'`,
+  `instant`), a row click centres it (`'select'`, `--drp-scroll-behavior`), both through core
+  `scrollIntoContainer` like the rolls. `BeforeScrollContext.timeField` adds `'ampm'` (the wheel's AM/PM
+  column, `timeValue: null`).
+
+### Internal — own copies replaced with core (2026-11-28)
+- The own `prefers-reduced-motion` block in `variables.css` is gone: core `MOTION_CSS` zeroes `--base-duration-*`
+  (and sets `--base-scroll-behavior: auto`), which `--drp-transition-*` / `--drp-scroll-behavior` already follow.
+- The day reveal reads `--drp-scroll-behavior` with core `readScrollBehavior` (the CSS default `smooth` is unchanged).
+- The wheel's 120 ms scroll-settle wait is core `createDebounce`.
+- Dead standalone engine code removed: `injectGlobalStyles()` / `areStylesLoaded()` (no caller; the engine is
+  internal), the computed-`direction` `isRtl` fallback and the `document.body` mount default (the element always
+  passes both).
+
 ### Added — named icons + the `icons` input (rulebook C-CA-42) (2026-11-28)
 - The picker's own icons have names — `prevMonth` / `nextMonth` (the month arrows, per-month and unified header),
   `clearSelection` (the input ✕), `closeMessage` (the message ×) — and render through core `renderIcon` with

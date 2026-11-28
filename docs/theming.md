@@ -341,7 +341,8 @@ web-daterangepicker {                 /* this component */
 }
 ```
 
-`prefers-reduced-motion: reduce` does this automatically: transitions go to `0s`,
+`prefers-reduced-motion: reduce` (and `motion="none"`) does this automatically through core's
+`MOTION_CSS` (`--base-duration-*` → `0s`, which `--drp-transition-*` follow): transitions go to `0s`,
 scrolling is instant, and the loader keeps turning, slower (the contract's
 `--base-loader-duration` 0.8s → 1.5s, which `--drp-loader-duration` follows).
 

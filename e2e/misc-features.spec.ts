@@ -88,6 +88,13 @@ test.describe('motion', () => {
         expect(await p.evaluate((el) => getComputedStyle(el).getPropertyValue('--drp-scroll-behavior').trim())).toBe('auto');
     });
 
+    test('motion="none": transitions 0s, scrolling instant (core MOTION_CSS zeroes --base-duration-*)', async ({ page }) => {
+        const p = pickerById(page, 'motion');
+        await p.evaluate((el: any) => { el.setAttribute('motion', 'none'); return el.whenSettled(); });
+        expect(await inputDuration(p)).toBe('0s, 0s');
+        expect(await p.evaluate((el) => getComputedStyle(el).getPropertyValue('--drp-scroll-behavior').trim())).toBe('auto');
+    });
+
     test('the enable-transition attribute is gone', async ({ page }) => {
         const p = pickerById(page, 'motion');
         expect(await p.evaluate((el: any) => 'isTransitionEnabled' in el)).toBe(false);
