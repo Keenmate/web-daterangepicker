@@ -15,13 +15,12 @@
 
 /* Custom elements default to `display: inline`; without this the picker
    collapses to inline-level layout and breaks input width and popover offset
-   math. Declared on :host only — `display` on :root is a no-op. */
+   math. */
 :host {
   display: block;
 }
 
-:host,
-:root {
+:host {
   /* ==========================================================================
      COLOR SCHEME
      ==========================================================================
@@ -54,9 +53,9 @@
      reaches this component too; the 10px fallback keeps standalone output
      identical when no base layer is loaded.
 
-     IMPORTANT: For web components, set --drp-rem (or --base-rem) on the
-     <web-daterangepicker> element itself or on :root. Setting on wrapper divs
-     won't work due to shadow DOM encapsulation. */
+     IMPORTANT: set --drp-rem on the <web-daterangepicker> element itself (or
+     --base-rem on :root / any ancestor). --drp-rem on a wrapper div or :root
+     won't work: :host re-declares it from --base-rem. */
   --drp-rem: var(--base-rem, 10px);
 
   /* ==========================================================================

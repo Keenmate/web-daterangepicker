@@ -407,12 +407,10 @@ function enterFullscreen(picker: any) {
     picker.calendar.classList.add('drp__picker--fullscreen', 'km-sheet');
     // Rescale every size token to the touch scale by overriding --drp-rem on the
     // element that DECLARES the tokens: a sheet-level override can't reach the
-    // already-resolved tokens. In the web component that owner is the shadow host;
-    // for the standalone light-DOM class the tokens live on :root (variables.css
-    // declares them on `:host, :root`), so fall back to <html>. fullscreen.css
-    // matches both with `:host([data-drp-fullscreen]), :root[data-drp-fullscreen]`.
+    // already-resolved tokens. That owner is the shadow host (variables.css declares
+    // the tokens on `:host`; fullscreen.css matches `:host([data-drp-fullscreen])`).
     // Remember the exact element so exit removes the attribute from the same node.
-    picker.fullscreenScaleHost = (picker.calendar.getRootNode() as ShadowRoot)?.host ?? document.documentElement;
+    picker.fullscreenScaleHost = (picker.calendar.getRootNode() as ShadowRoot).host ?? null;
     picker.fullscreenScaleHost?.setAttribute('data-drp-fullscreen', '');
     buildFullscreenHeader(picker);
     startCalendarSession(picker, {
@@ -430,7 +428,7 @@ function enterFullscreen(picker: any) {
 /** Reverse enterFullscreen(): end the session, drop the header + frame. */
 function exitFullscreen(picker: any) {
     picker.calendar.classList.remove('drp__picker--fullscreen', 'km-sheet', 'drp__picker--fs-merged-header');
-    // Remove from the SAME element enterFullscreen tagged (shadow host or <html>).
+    // Remove from the SAME element enterFullscreen tagged (the shadow host).
     (picker.fullscreenScaleHost ?? (picker.calendar.getRootNode() as ShadowRoot)?.host)?.removeAttribute('data-drp-fullscreen');
     picker.fullscreenScaleHost = null;
     restoreRelocatedInput(picker);

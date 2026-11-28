@@ -202,6 +202,26 @@ test('the sheet is modal: .km-sheet frame, page inert, Tab stays inside, Escape 
   expect(await host.evaluate(el => el.shadowRoot!.activeElement?.tagName)).toBe('INPUT');
 });
 
+test('the tokens live on :host only; the sheet rescales --drp-rem on the host, never on <html>', async ({ page }) => {
+  await page.goto('/test/presentation.html');
+  const host = page.locator('#picker');
+  await host.waitFor();
+  const read = () => host.evaluate(el => ({
+    hostRem: getComputedStyle(el).getPropertyValue('--drp-rem').trim(),
+    hostAttr: el.hasAttribute('data-drp-fullscreen'),
+    rootRem: getComputedStyle(document.documentElement).getPropertyValue('--drp-rem').trim(),
+    rootAttr: document.documentElement.hasAttribute('data-drp-fullscreen'),
+  }));
+  const fsRem = await host.evaluate(el => getComputedStyle(el).getPropertyValue('--drp-fullscreen-rem').trim());
+  expect(await read()).toEqual({ hostRem: '10px', hostAttr: false, rootRem: '', rootAttr: false });
+  await host.evaluate(el => (el as any).open());
+  await expect(host.locator('.drp__picker')).toHaveClass(/km-sheet/);
+  expect(await read()).toEqual({ hostRem: fsRem, hostAttr: true, rootRem: '', rootAttr: false });
+  await host.evaluate(el => (el as any).close());
+  await expect(host.locator('.drp__picker')).not.toHaveClass(/km-sheet/);
+  expect(await read()).toEqual({ hostRem: '10px', hostAttr: false, rootRem: '', rootAttr: false });
+});
+
 test('the .km-sheet frame takes the documented --drp-fullscreen-bg / -text-color / --drp-z-index-fullscreen', async ({ page }) => {
   await page.goto('/test/presentation.html');
   const host = page.locator('#picker');

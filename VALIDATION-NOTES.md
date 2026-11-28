@@ -200,18 +200,15 @@ guidelines drop these rows or the Theme Designer stops emitting them.
 
 ---
 
-## C-TC-1 — `:host, :root` dual declaration (D-TC-7 = C)
+## C-TC-1 — `:host` only (D-TC-7)
 
-`src/css/variables.css` declares the `--drp-*` set on `:host, :root`. The `:root`
-half was for the **standalone engine path** (light DOM, `dist/style.css`); that path
-is gone (2026-11-28: the engine is internal, `injectGlobalStyles()` and the
-`document.body` mount default removed, and the own `prefers-reduced-motion` block
-replaced by core `MOTION_CSS`). The `:root` half is kept for `dist/style.css`
-loaded on a page; dropping it is an open decision.
-
-The web-component path is unaffected by the `:root` copy: each picker's
-`:host` declaration is nearer than `:root`, so a `--base-*` wrapper around
-one picker still re-themes only that picker (C-TC-12).
+`src/css/variables.css` declares the `--drp-*` set on `:host` only, like every other
+Keenmate component. The former `:root` half served the standalone engine path (light
+DOM, `dist/style.css`), removed 2026-11-28; it was dropped in 2.0.0-rc07. Every
+floating layer (calendar, day / action tooltips, the phone sheet) mounts inside the
+shadow root, so `:host` reaches all of them; the sheet's touch rescale
+(`data-drp-fullscreen`) sits on the host too. Nothing is portaled outside the
+shadow root, so no layer needs the tokens fed separately.
 
 ---
 

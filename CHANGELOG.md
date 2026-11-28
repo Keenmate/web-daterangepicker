@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scrollIntoContainer` like the rolls. `BeforeScrollContext.timeField` adds `'ampm'` (the wheel's AM/PM
   column, `timeValue: null`).
 
+### Changed — the `--drp-*` tokens are declared on `:host` only (2026-11-28)
+- `variables.css` declared the tokens on `:host, :root`; the `:root` half (for the removed standalone engine)
+  is gone, like every other Keenmate component. A page that loads `dist/style.css` and reads a `--drp-*`
+  value from `<html>` (`getComputedStyle(document.documentElement)`) now gets nothing — read it from the
+  element. Overrides still go on `web-daterangepicker` (a `--drp-*` on `:root` never reached the shadow tree).
+- The sheet's touch rescale (`data-drp-fullscreen`) is set on the host only (no `<html>` fallback).
+
 ### Internal — own copies replaced with core (2026-11-28)
 - The own `prefers-reduced-motion` block in `variables.css` is gone: core `MOTION_CSS` zeroes `--base-duration-*`
   (and sets `--base-scroll-behavior: auto`), which `--drp-transition-*` / `--drp-scroll-behavior` already follow.

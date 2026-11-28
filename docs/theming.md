@@ -103,8 +103,11 @@ import manifest from '@keenmate/web-daterangepicker/component-variables.manifest
 
 ### Reference: the full `--drp-*` surface
 
+The tokens are declared on the element's `:host` — override them on `web-daterangepicker`
+(or a class / id on it), not on `:root`.
+
 ```css
-:root {
+web-daterangepicker {
   /* Base unit — scale the entire component by changing this */
   --drp-rem: 10px;
 
@@ -445,7 +448,7 @@ Demo: theming page, TH27.
 
 - [`VALIDATION-NOTES.md`](../VALIDATION-NOTES.md) — accepted-deviation
   rationale for `--base-*` reads inside dark-mode override selectors
-  (C-BV-9, Strategy A), the dual `:host, :root` declaration (per D-TC-7),
+  (C-BV-9, Strategy A), the `:host`-only token declaration (C-TC-1 / D-TC-7),
   and the tooltip portal kind (C-CS-10).
 - BlissFramework `color-scheme.md` guideline — the cross-component dark-mode signal playbook.
 - BlissFramework `base-variables.md` guideline — the canonical `--base-*` taxonomy.
