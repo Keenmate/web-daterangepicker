@@ -56,8 +56,8 @@ test('touch pointer events on a range endpoint adjust the range', async ({ page 
 async function touch(page: import('@playwright/test').Page, steps: { type: 'touchStart' | 'touchMove' | 'touchEnd'; x?: number; y?: number }[]) {
   const cdp = await page.context().newCDPSession(page);
   for (const s of steps) {
+    // Resolves once the renderer has handled the touch event (and its pointer events).
     await cdp.send('Input.dispatchTouchEvent', { type: s.type, touchPoints: s.type === 'touchEnd' ? [] : [{ x: s.x!, y: s.y! }] });
-    await page.waitForTimeout(20);
   }
 }
 

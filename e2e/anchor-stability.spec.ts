@@ -1,4 +1,4 @@
-import { test, expect, Page, loadFixture } from './fixtures';
+import { test, expect, Page, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * Two v1.12.1 behaviors:
@@ -52,15 +52,10 @@ test('calendar top stays put when its own size changes (no reposition on growth)
         }
     });
 
-    // Give layout a frame to settle, then a generous window to confirm no
-    // delayed reposition was queued.
-    await page.waitForTimeout(150);
-
-    const afterBox = await calendar(page).boundingBox();
-    expect(afterBox).not.toBeNull();
-
-    // Top edge must not have moved (allow sub-pixel rounding).
-    expect(Math.abs(afterBox!.y - beforeBox!.y)).toBeLessThanOrEqual(0.5);
+    // Top edge must not move (allow sub-pixel rounding) — now, and through a window that
+    // would catch a delayed reposition (a frame, an observer, a short timer).
+    const isTopInPlace = async () => Math.abs((await calendar(page).boundingBox())!.y - beforeBox!.y) <= 0.5;
+    expect(await expectUnchanged(isTopInPlace)).toBe(true);
 });
 
 test('viewport resize closes the floating picker', async ({ page }) => {

@@ -86,9 +86,8 @@
     </div>
 
     <script type="module">
-        import { ensureFixtureHooks } from '@keenmate/web-components-devkit/fixtures';
+        import { createCallRecorder } from '@keenmate/web-components-devkit/fixtures';
 
-        ensureFixtureHooks();
         await customElements.whenDefined('web-daterangepicker');
 
         document.getElementById('content').renderDayContentCallback = ({ dayNumber }) => {
@@ -112,12 +111,12 @@
         };
 
         // Slow async gate: each call waits until the test calls releaseMonthChange(answer)
-        // (true / undefined = allow, false = refuse). monthChangeCalls counts the invocations.
-        window.fixture.monthChangeCalls = 0;
-        document.getElementById('before-month-slow').beforeMonthChangeCallback = () => {
-            window.fixture.monthChangeCalls++;
-            return new Promise((resolve) => { window.fixture.releaseMonthChange = resolve; });
-        };
+        // (true / undefined = allow, false = refuse). The calls are recorded (the target month).
+        document.getElementById('before-month-slow').beforeMonthChangeCallback = createCallRecorder(
+            'beforeMonthChangeCallback',
+            () => new Promise((resolve) => { window.fixture.releaseMonthChange = resolve; }),
+            { mapArgs: ({ year, month }) => [{ year, month }] }
+        );
 
         document.getElementById('metadata').getDateMetadataCallback = ({ date }) => {
             // Disable Jun 17 specifically.
@@ -144,16 +143,15 @@
         document.getElementById('split-ranges').beforeSelectCallback = splitAt15;
         document.getElementById('split-apply').beforeSelectCallback = splitAt15;
 
-        // Stash the split-aware context fields so the test can inspect them.
-        const splitInspect = document.getElementById('split-inspect');
-        splitInspect.beforeSelectCallback = (ctx) => {
-            const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-            splitInspect._lastCtx = {
+        // Record the split-aware context fields so the test can inspect them.
+        const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        document.getElementById('split-inspect').beforeSelectCallback = createCallRecorder('beforeSelectCallback', undefined, {
+            mapArgs: (ctx) => [{
                 hasSubRanges: Array.isArray(ctx.subRanges),
                 subRanges: (ctx.subRanges || []).map(r => ({ start: iso(r.start), end: iso(r.end) })),
                 enabledDates: (ctx.enabledDates || []).map(iso),
-            };
-        };
+            }],
+        });
     </script>
     <script>
         // The specs read the shown text as ISO: pin the page-wide shown date format (an

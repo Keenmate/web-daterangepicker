@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, pickerById, loadFixture, attachEventRecorder, getRecordedEvents } from './fixtures';
 
 /**
  * Sizing is one unit: `--drp-rem` scales the field, the calendar popup and the icons together
@@ -79,18 +79,17 @@ test('the removed input-size attribute is simply unknown: no property, no size c
 
 test('calendar-placement is a closed set: an unknown placement is refused; unset reads null (bottom-start)', async ({ page }) => {
     const p = pickerById(page, 'rem10');
+    await attachEventRecorder(p, ['input-rejected'], { mapDetail: (d: any) => d.configKey });
     const result = await p.evaluate(async (el: any) => {
-        const rejected: string[] = [];
-        el.addEventListener('input-rejected', (e: any) => rejected.push(e.detail.configKey));
         el.calendarPlacement = 'top-end';
         el.setAttribute('calendar-placement', 'sideways');
         await el.whenSettled();
         const kept = el.calendarPlacement;
         el.calendarPlacement = null;
         await el.whenSettled();
-        return { rejected, kept, cleared: el.calendarPlacement };
+        return { kept, cleared: el.calendarPlacement };
     });
-    expect(result.rejected).toEqual(['calendarPlacement']);
+    expect((await getRecordedEvents(page, 'input-rejected')).map((event) => event.detail)).toEqual(['calendarPlacement']);
     expect(result.kept).toBe('top-end');
     expect(result.cleared).toBeNull();
 });

@@ -1,14 +1,20 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open, loadFixture, expectUnchanged, getRecordedEvents } from './fixtures';
 
 /**
  * Covers the three selection modes and the commit-mode / Apply-button
  * variations. All pickers are pinned to `initial-date="2026-06-15"` in the
  * fixture so day cells (data-date="YYYY-MM-DD") are stable.
  *
- * Fixture: test/selection-modes.html
+ * Fixture: test/selection-modes.html (every picker's `change` is a recorded event, detail: its
+ * formattedValue).
  */
 
 const PAGE = 'selection-modes';
+
+/** Every recorded change, in order, as `<picker id>:<formattedValue>`. */
+async function changes(page: Page): Promise<string[]> {
+    return (await getRecordedEvents<string>(page, 'change')).map((event) => `${event.currentTarget.replace(/^<[^#]*#|>$/g, '')}:${event.detail}`);
+}
 
 test.beforeEach(async ({ page }) => {
     await loadFixture(page, PAGE);
@@ -164,18 +170,14 @@ test.describe('Apply button (range mode)', () => {
     // and no refresh of the hidden form input.
     test('Apply fires change once and refreshes the form value', async ({ page }) => {
         const p = pickerById(page, 'range-apply');
-        await p.evaluate((el: any) => {
-            el.setAttribute('name', 'stay');
-            (window as any).fixture.ev = [];
-            for (const t of ['change']) el.addEventListener(t, () => (window as any).fixture.ev.push(t));
-        });
+        await p.evaluate((el: any) => el.setAttribute('name', 'stay'));
         await p.locator('.drp__input').click();
         await dayByDate(p, '2026-06-10').click();
         await dayByDate(p, '2026-06-15').click();
-        expect(await page.evaluate(() => (window as any).fixture.ev)).toEqual([]);   // staged → silent
+        expect(await changes(page)).toEqual([]);   // staged → silent
         await p.locator('.drp__button--apply').click();
 
-        expect(await page.evaluate(() => (window as any).fixture.ev)).toEqual(['change']);
+        await expect.poll(() => changes(page)).toEqual(['range-apply:2026-06-10 - 2026-06-15']);
         const submitted = await p.evaluate((el: any) =>
             [...el.querySelectorAll('input[type="hidden"][name="stay"]')].map((i: any) => i.value));
         expect(submitted).toEqual(['2026-06-10/2026-06-15']);
@@ -195,12 +197,10 @@ test('commit-mode="manual": a single-mode pick only stages — the picker stays 
     await expect(dayByDate(p, '2026-06-20')).toHaveClass(/drp__day--selected/);
     await expect(inputOf(p)).toHaveValue('');
     await expect(calendarOf(p)).toBeVisible();
-    await expect(page.getByTestId('selection-modes-log')).toHaveText('');
+    expect(await changes(page)).toEqual([]);
 });
 
 test.describe('commit-mode="manual" (range, app-driven commit)', () => {
-    const log = (page: Page) => page.getByTestId('selection-modes-log');
-
     test('completing a range neither closes the picker nor renders an Apply button', async ({ page }) => {
         const p = await open(page, 'range-manual');
         await dayByDate(p, '2026-06-10').click();
@@ -214,8 +214,7 @@ test.describe('commit-mode="manual" (range, app-driven commit)', () => {
         const p = await open(page, 'range-manual');
         await dayByDate(p, '2026-06-10').click();
         await dayByDate(p, '2026-06-12').click();
-        await page.waitForTimeout(100);
-        await expect(log(page)).toHaveText('');
+        expect(await expectUnchanged(() => changes(page))).toEqual([]);
         await expect(inputOf(p)).toHaveValue('');
     });
 
@@ -230,7 +229,7 @@ test.describe('commit-mode="manual" (range, app-driven commit)', () => {
         await expect(calendarOf(p)).not.toHaveClass(/drp__picker--visible/);
         await expect(inputOf(p)).toHaveValue('');
         expect(await p.evaluate((el: any) => el.selectedRanges)).toEqual([]);
-        await expect(log(page)).toHaveText('');
+        expect(await changes(page)).toEqual([]);
     });
 
     test('close() discards the staged range', async ({ page }) => {
@@ -249,7 +248,7 @@ test.describe('commit-mode="manual" (range, app-driven commit)', () => {
         await page.mouse.click(5, 5);
         await expect(calendarOf(p)).not.toHaveClass(/drp__picker--visible/);
         await expect(inputOf(p)).toHaveValue('');
-        await expect(log(page)).toHaveText('');
+        expect(await changes(page)).toEqual([]);
     });
 
     test('controller.commit() (custom Done button) commits the range and closes', async ({ page }) => {
@@ -259,7 +258,7 @@ test.describe('commit-mode="manual" (range, app-driven commit)', () => {
         await p.locator('.drp__button[data-id="done"]').click();
         await expect(calendarOf(p)).not.toHaveClass(/drp__picker--visible/);
         await expect(inputOf(p)).toHaveValue('2026-06-10 - 2026-06-12');
-        await expect(log(page)).toContainText('change:range-manual:2026-06-10 - 2026-06-12');
+        await expect.poll(() => changes(page)).toContain('range-manual:2026-06-10 - 2026-06-12');
     });
 });
 
@@ -268,21 +267,19 @@ test.describe('commit-mode="manual" (range, app-driven commit)', () => {
 // =============================================================================
 
 test.describe('booking.com flow: commit-mode="selection" close-on-select="false"', () => {
-    const log = (page: Page) => page.getByTestId('selection-modes-log');
-
     test('every completed range is written immediately and the calendar stays open to adjust', async ({ page }) => {
         const p = await open(page, 'range-booking');
         await dayByDate(p, '2026-06-10').click();
         await dayByDate(p, '2026-06-12').click();
         await expect(inputOf(p)).toHaveValue('2026-06-10 - 2026-06-12');
-        await expect(log(page)).toContainText('change:range-booking:2026-06-10 - 2026-06-12');
+        await expect.poll(() => changes(page)).toContain('range-booking:2026-06-10 - 2026-06-12');
         await expect(calendarOf(p)).toHaveClass(/drp__picker--visible/);
 
         // Adjust: a new pick replaces the value, still open.
         await dayByDate(p, '2026-06-11').click();
         await dayByDate(p, '2026-06-14').click();
         await expect(inputOf(p)).toHaveValue('2026-06-11 - 2026-06-14');
-        await expect(log(page)).toContainText('change:range-booking:2026-06-11 - 2026-06-14');
+        await expect.poll(() => changes(page)).toContain('range-booking:2026-06-11 - 2026-06-14');
         await expect(calendarOf(p)).toHaveClass(/drp__picker--visible/);
 
         // Closing keeps the committed value (nothing is staged).

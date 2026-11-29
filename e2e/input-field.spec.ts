@@ -1,4 +1,4 @@
-import { test, expect, pickerById, calendarOf, loadFixture } from './fixtures';
+import { test, expect, pickerById, calendarOf, loadFixture, expectUnchanged } from './fixtures';
 import type { Locator } from '@playwright/test';
 
 /**
@@ -173,18 +173,21 @@ test('a clipped value ends in an ellipsis; hovering the field shows the full val
 });
 
 test('a value that fits shows no tooltip; widening a clipped field until it fits drops it', async ({ page }) => {
+    // The tooltip shows 300 ms after the hover (core createTooltip's show delay): run the page's
+    // timers past it, then watch that nothing it queued shows one.
+    await page.clock.install();
     const fits = pickerById(page, 'range-10-300');
     expect(await isClipped(fits)).toBe(false);
     await hoverInput(fits);
-    await page.waitForTimeout(500);
-    await expect(fits.locator('.drp__value-tooltip')).toHaveCount(0);
+    await page.clock.runFor(500);
+    expect(await expectUnchanged(() => fits.locator('.drp__value-tooltip').count())).toBe(0);
 
     const p = pickerById(page, 'range-10-160');
     await p.evaluate((el: HTMLElement) => { el.style.width = '400px'; });
     expect(await isClipped(p)).toBe(false);
     await hoverInput(p);
-    await page.waitForTimeout(500);
-    await expect(p.locator('.drp__value-tooltip')).toHaveCount(0);
+    await page.clock.runFor(500);
+    expect(await expectUnchanged(() => p.locator('.drp__value-tooltip').count())).toBe(0);
 });
 
 test('a disabled clipped field still shows its full value on hover', async ({ page }) => {

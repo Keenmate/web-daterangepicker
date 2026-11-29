@@ -13,6 +13,7 @@
             padding: 10px;
         }
         .spacer { height: 600px; }
+        #page-open { position: fixed; right: 8px; bottom: 8px; }
     </style>
 </head>
 <body>
@@ -51,9 +52,14 @@
         </div>
     </div>
 
+    <!-- A page control that calls open() on #below: the open calendar stays open through its click. -->
+    <button id="page-open" type="button">open</button>
+
     <script type="module">
         import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
         import '/src/index.ts';
+
+        document.getElementById('page-open').addEventListener('click', () => document.getElementById('below').open());
 
         markFixtureReady();
     </script>

@@ -80,13 +80,13 @@
         <button type="button" id="after">after</button>
     </form>
 
-    <script>
-        (window.fixture ??= {}).changes = {};
-        document.addEventListener('change', (e) => {
-            if (!(e instanceof CustomEvent) || e.target.localName !== 'web-daterangepicker') return;
-            (window.fixture.changes[e.target.id] ||= []).push(e.detail.formattedValue);
-        });
-        window.fixture.formValue = (name) => new FormData(document.getElementById('f')).getAll(name);
+    <script type="module">
+        // Runs before the module below imports the component: every picker's `change` is
+        // recorded (as its formattedValue) from the first one on.
+        import { attachEventRecorder, ensureFixtureHooks } from '@keenmate/web-components-devkit/fixtures';
+
+        attachEventRecorder(document, ['change'], { mapDetail: (detail) => detail?.formattedValue });
+        ensureFixtureHooks().formValue = (name) => new FormData(document.getElementById('f')).getAll(name);
     </script>
     <script type="module">
         import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';

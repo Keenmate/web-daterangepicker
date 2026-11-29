@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, inputOf, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, inputOf, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * `calendar-open-trigger` modes and outside-click / re-open behavior.
@@ -48,9 +48,8 @@ test('typing trigger: clicking the input does NOT open the calendar', async ({ p
     const p = pickerById(page, 'typing');
 
     await inputOf(p).click();
-    // Give any focus listeners a frame to misfire.
-    await page.waitForTimeout(150);
-    await expect(calendarOf(p)).toBeHidden();
+    // Any focus / pointer listener that misfired would open it within a frame or two.
+    expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(false);
 });
 
 test('typing trigger: pressing a key opens the calendar', async ({ page }) => {
@@ -72,8 +71,7 @@ test('manual trigger: input click + keypress do not open the calendar', async ({
 
     await inputOf(p).click();
     await inputOf(p).press('2');
-    await page.waitForTimeout(150);
-    await expect(calendarOf(p)).toBeHidden();
+    expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(false);
 });
 
 test('manual trigger: setting picker.isOpen = true opens the calendar', async ({ page }) => {

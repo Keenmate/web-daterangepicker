@@ -1,4 +1,8 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, loadFixture } from './fixtures';
+import {
+    test, expect, Locator, pickerById, calendarOf, loadFixture, expectUnchanged,
+    attachEventRecorder, attachCallRecorder, getRecordedEvents, getRecordedCalls, getRecordedTimeline,
+} from './fixtures';
+import type { Page, RecordedTimelineEntry } from './fixtures';
 
 /**
  * The core interaction model (web-components-core `/actions`, SPEC §12.5 / §12.12):
@@ -12,6 +16,16 @@ import { test, expect, Page, Locator, pickerById, calendarOf, loadFixture } from
  */
 
 const PAGE = 'context-callbacks';
+
+/** The recorded steps in order: a call by its name, an event as "<name> event". */
+async function steps(page: Page): Promise<string[]> {
+    return (await getRecordedTimeline(page)).map((entry) => (entry.kind === 'call' ? entry.name : `${entry.name} event`));
+}
+
+/** What a step recorded: a call's first argument, an event's (mapped) detail. */
+function getRecordedValue(entry: RecordedTimelineEntry): any {
+    return entry.kind === 'call' ? entry.args[0] : entry.detail;
+}
 
 function buttonByText(p: Locator, text: string) {
     return p.locator('.drp__button', { hasText: text });
@@ -71,75 +85,80 @@ test('each custom button gets its OWN tooltip (not the first custom one)', async
 
 test('order: beforeActionCallback → onClick → built-in → onAction → action event; one detail per side of emit()', async ({ page }) => {
     const p = pickerById(page, 'ctx-events');
-    const result = await p.evaluate(async (el: any) => {
-        const log: string[] = [];
-        const seen: any[] = [];
-        el.beforeActionCallback = (d: any) => { log.push('before'); seen.push(d); };
-        el.onAction = (d: any) => { log.push('onAction:' + (el.controller.selectedDate ? 'selected' : 'empty')); seen.push(d); };
-        el.addEventListener('action', (e: any) => {
-            log.push('event:' + (el.controller.selectedDate ? 'selected' : 'empty'));
-            seen.push(e.detail);
+    await p.evaluate(async (el: any) => {
+        const { createCallRecorder, attachEventRecorder } = (window as any).fixture.kit;
+        // Every detail object gets a number the first time it is seen: the same number = the same object.
+        const detailIds = new WeakMap<object, number>();
+        let detailCount = 0;
+        const getDetailId = (d: object) => {
+            if (!detailIds.has(d)) detailIds.set(d, ++detailCount);
+            return detailIds.get(d);
+        };
+        const isSelected = () => !!el.controller.selectedDate;
+        el.beforeActionCallback = createCallRecorder('beforeActionCallback', undefined, {
+            mapArgs: (d: any) => [{
+                detailId: getDetailId(d),
+                action: d.action,
+                source: d.source,
+                hasController: typeof d.controller?.selectToday === 'function',
+                elementIsHost: d.element === el,
+                keys: Object.keys(d).sort(),
+            }],
         });
-        el.actionButtons = [{ action: 'today', onClick: (d: any) => { log.push('onClick'); seen.push(d); } }];
+        el.onAction = createCallRecorder('onAction', undefined, { mapArgs: (d: any) => [{ detailId: getDetailId(d), isSelected: isSelected() }] });
+        attachEventRecorder(el, ['action'], { mapDetail: (d: any) => ({ detailId: getDetailId(d), isSelected: isSelected() }) });
+        el.actionButtons = [{ action: 'today', onClick: createCallRecorder('onClick', undefined, { mapArgs: (d: any) => [{ detailId: getDetailId(d) }] }) }];
         await el.whenSettled();
         el.shadowRoot.querySelector('.drp__button[data-action="today"]').click();
-        await new Promise((r) => setTimeout(r, 50));
-        const d = seen[0];
-        return {
-            log,
-            // Core emit() shallow-copies a plain-object detail (core rc18, I-03): the
-            // before-hook and onClick share one object, the twin and the event the copy.
-            isSameObject: seen[1] === d && seen[3] === seen[2] && seen[2] !== d,
-            action: d.action,
-            source: d.source,
-            hasController: typeof d.controller?.selectToday === 'function',
-            elementIsHost: d.element === el,
-            keys: Object.keys(d).sort(),
-            isSelectedAfter: !!el.controller.selectedDate,
-        };
     });
+    await expect.poll(() => steps(page)).toEqual(['beforeActionCallback', 'onClick', 'onAction', 'action event']);
+    const [before, onClick, onAction, event] = (await getRecordedTimeline(page)).map(getRecordedValue);
     // The built-in (selectToday) runs BEFORE the event — onAction / the listener see the selection.
-    expect(result.log).toEqual(['before', 'onClick', 'onAction:selected', 'event:selected']);
-    expect(result.isSelectedAfter).toBe(true);
-    expect(result.isSameObject).toBe(true);
-    expect(result.action).toBe('today');
-    expect(result.source).toBe('action-buttons');
-    expect(result.hasController).toBe(true);
-    expect(result.elementIsHost).toBe(true);
+    expect(onAction.isSelected).toBe(true);
+    expect(event.isSelected).toBe(true);
+    expect(await p.evaluate((el: any) => !!el.controller.selectedDate)).toBe(true);
+    // Core emit() shallow-copies a plain-object detail (core rc18, I-03): the
+    // before-hook and onClick share one object, the twin and the event the copy.
+    expect([before.detailId, onClick.detailId, onAction.detailId, event.detailId]).toEqual([1, 1, 2, 2]);
+    expect(before.action).toBe('today');
+    expect(before.source).toBe('action-buttons');
+    expect(before.hasController).toBe(true);
+    expect(before.elementIsHost).toBe(true);
     // controller / element are non-enumerable — invisible to Object.keys / JSON.
-    expect(result.keys).not.toContain('controller');
-    expect(result.keys).not.toContain('element');
-    expect(result.keys).toEqual(expect.arrayContaining(['action', 'item', 'source', 'dataset', 'presentation']));
+    expect(before.keys).not.toContain('controller');
+    expect(before.keys).not.toContain('element');
+    expect(before.keys).toEqual(expect.arrayContaining(['action', 'item', 'source', 'dataset', 'presentation']));
 });
 
 test('beforeActionCallback returning false (async) cancels onClick, the event and the built-in', async ({ page }) => {
     const p = pickerById(page, 'ctx-events');
-    const result = await p.evaluate(async (el: any) => {
-        const log: string[] = [];
-        el.beforeActionCallback = async () => false;
-        el.addEventListener('action', () => log.push('event'));
-        el.actionButtons = [{ action: 'today', onClick: () => log.push('onClick') }];
+    await p.evaluate(async (el: any) => {
+        const { createCallRecorder, attachEventRecorder } = (window as any).fixture.kit;
+        el.beforeActionCallback = createCallRecorder('beforeActionCallback', async () => false, { mapArgs: () => [] });
+        attachEventRecorder(el, ['action'], { mapDetail: () => null });
+        el.actionButtons = [{ action: 'today', onClick: createCallRecorder('onClick', undefined, { mapArgs: () => [] }) }];
         await el.whenSettled();
         el.shadowRoot.querySelector('.drp__button[data-action="today"]').click();
-        await new Promise((r) => setTimeout(r, 50));
-        return { log, isSelected: !!el.controller.selectedDate };
     });
-    expect(result.log).toEqual([]);
-    expect(result.isSelected).toBe(false);
+    // The hook ran; once its `false` resolved nothing else follows and nothing gets selected.
+    const state = await expectUnchanged(async () => ({
+        steps: await steps(page),
+        isSelected: await p.evaluate((el: any) => !!el.controller.selectedDate),
+    }));
+    expect(state).toEqual({ steps: ['beforeActionCallback'], isSelected: false });
 });
 
 test('HTML in showMessage: data-action="custom" data-id fires action with source "message" and dataset', async ({ page }) => {
     const p = pickerById(page, 'ctx-events');
-    const cap = await p.evaluate(async (el: any) => {
-        const captured: any[] = [];
-        el.addEventListener('action', (e: any) => captured.push(JSON.parse(JSON.stringify(e.detail))));
+    await attachEventRecorder(p, ['action']);
+    await p.evaluate((el: any) => {
         el.controller.showMessage(
             '<button data-action="custom" data-id="go" data-start-date="2026-06-01" data-reason="cheap">go</button>'
         );
         el.shadowRoot.querySelector('.drp__message [data-action="custom"]').click();
-        await new Promise((r) => setTimeout(r, 50));
-        return captured;
     });
+    await expect.poll(async () => (await getRecordedEvents(page, 'action')).length).toBeGreaterThan(0);
+    const cap = (await expectUnchanged(() => getRecordedEvents<any>(page, 'action'))).map((event) => event.detail);
     expect(cap.length).toBe(1);
     expect(cap[0].action).toBe('custom');
     expect(cap[0].id).toBe('go');
@@ -150,14 +169,11 @@ test('HTML in showMessage: data-action="custom" data-id fires action with source
 
 test('internal controls (nav arrows) do not fire the action event', async ({ page }) => {
     const p = pickerById(page, 'ctx-events');
-    const count = await p.evaluate(async (el: any) => {
-        let n = 0;
-        el.addEventListener('action', () => n++);
-        el.shadowRoot.querySelector('.drp__nav--next').click();
-        await new Promise((r) => setTimeout(r, 50));
-        return n;
-    });
-    expect(count).toBe(0);
+    await attachEventRecorder(p, ['action', 'month-change'], { mapDetail: () => null });
+    await p.evaluate((el: any) => el.shadowRoot.querySelector('.drp__nav--next').click());
+    // The navigation itself is done (month-change) — and no action event came with it.
+    await expect.poll(async () => (await getRecordedEvents(page, 'month-change')).length).toBe(1);
+    expect(await expectUnchanged(() => getRecordedEvents(page, 'action'))).toEqual([]);
 });
 
 // =============================================================================
@@ -166,52 +182,64 @@ test('internal controls (nav arrows) do not fire the action event', async ({ pag
 
 test('onChange receives the detail (same object as the change event), not the CustomEvent', async ({ page }) => {
     const p = pickerById(page, 'ctx-events');
-    const result = await p.evaluate(async (el: any) => {
-        let twin: any;
-        let evt: any;
-        el.onChange = (d: any) => { twin = d; };
-        el.addEventListener('change', (e: any) => { evt = e; });
-        el.shadowRoot.querySelector('.drp__day[data-date="2026-06-10"]').click();
-        await new Promise((r) => setTimeout(r, 50));
-        return {
-            isDetail: !(twin instanceof Event) && twin === evt.detail,
-            hasDate: twin.date instanceof Date,
-            composed: evt.composed,
-            bubbles: evt.bubbles,
-            hasController: typeof twin.controller?.commit === 'function' && 'selectedDate' in twin.controller,
+    await p.evaluate((el: any) => {
+        const { createCallRecorder, attachEventRecorder } = (window as any).fixture.kit;
+        // The detail object gets a number the first time it is seen: the same number = the same object.
+        const detailIds = new WeakMap<object, number>();
+        let detailCount = 0;
+        const getDetailId = (d: object) => {
+            if (!detailIds.has(d)) detailIds.set(d, ++detailCount);
+            return detailIds.get(d);
         };
+        el.onChange = createCallRecorder('onChange', undefined, {
+            mapArgs: (d: any) => [{
+                detailId: getDetailId(d),
+                isEvent: d instanceof Event,
+                hasDate: d.date instanceof Date,
+                hasController: typeof d.controller?.commit === 'function' && 'selectedDate' in d.controller,
+            }],
+        });
+        attachEventRecorder(el, ['change'], { mapDetail: (d: any) => ({ detailId: getDetailId(d) }) });
+        el.shadowRoot.querySelector('.drp__day[data-date="2026-06-10"]').click();
     });
-    expect(result.isDetail).toBe(true);
-    expect(result.hasDate).toBe(true);
-    expect(result.bubbles).toBe(true);
-    expect(result.composed).toBe(false);
-    expect(result.hasController).toBe(true);
+    await expect.poll(() => steps(page)).toEqual(['onChange', 'change event']);
+    const [twin, event] = await getRecordedTimeline(page);
+    expect(getRecordedValue(twin)).toEqual({ detailId: 1, isEvent: false, hasDate: true, hasController: true });
+    expect(getRecordedValue(event)).toEqual({ detailId: 1 });
+    expect(event.kind === 'event' && event.bubbles).toBe(true);
+    expect(event.kind === 'event' && event.composed).toBe(false);
 });
 
 test('month-change fires after navigation with the visible months', async ({ page }) => {
     const p = pickerById(page, 'ctx-events');
-    const detail = await p.evaluate(async (el: any) => {
-        let d: any;
-        el.onMonthChange = (x: any) => { d = JSON.parse(JSON.stringify(x)); };
-        el.shadowRoot.querySelector('.drp__nav--next').click();
-        await new Promise((r) => setTimeout(r, 100));
-        return d;
-    });
-    expect(detail).toMatchObject({ monthIndex: 0, year: 2026, month: 6, visibleMonths: [{ year: 2026, month: 6 }] });
+    await attachCallRecorder(p, 'onMonthChange');
+    await p.evaluate((el: any) => el.shadowRoot.querySelector('.drp__nav--next').click());
+    await expect.poll(async () => (await getRecordedCalls(page, 'onMonthChange')).length).toBe(1);
+    const [call] = await getRecordedCalls(page, 'onMonthChange');
+    expect(call.args[0]).toMatchObject({ monthIndex: 0, year: 2026, month: 6, visibleMonths: [{ year: 2026, month: 6 }] });
 });
 
 test('beforeSelectCallback returning null clears the selection', async ({ page }) => {
     const p = pickerById(page, 'ctx-clear');
-    const result = await p.evaluate(async (el: any) => {
-        el.beforeSelectCallback = () => null;
+    const getSelection = () => p.evaluate((el: any) => [el.controller.selectedStartDate?.getDate() ?? null, el.controller.selectedEndDate, el.controller.selectedRanges.length]);
+    await p.evaluate(async (el: any) => {
+        const { createCallRecorder } = (window as any).fixture.kit;
+        // The callback answers when the test calls fixture.answerBeforeSelect(value) — so the
+        // selection is seen before (the picked start) and after the `null`.
+        el.beforeSelectCallback = createCallRecorder(
+            'beforeSelectCallback',
+            () => new Promise((resolve) => { (window as any).fixture.answerBeforeSelect = resolve; }),
+            { mapArgs: () => [] }
+        );
         await el.whenSettled();
         const root = el.shadowRoot;
         root.querySelector('.drp__day[data-date="2026-06-10"]').click();
         root.querySelector('.drp__day[data-date="2026-06-12"]').click();
-        await new Promise((r) => setTimeout(r, 100));
-        return [el.controller.selectedStartDate, el.controller.selectedEndDate, el.controller.selectedRanges.length];
     });
-    expect(result).toEqual([null, null, 0]);
+    await expect.poll(() => steps(page)).toEqual(['beforeSelectCallback']);
+    expect(await getSelection()).toEqual([10, null, 0]);
+    await page.evaluate(() => (window as any).fixture.answerBeforeSelect(null));
+    await expect.poll(getSelection).toEqual([null, null, 0]);
 });
 
 test('icon renders as a glyph before the label; isDanger adds the modifier; no internal data-* in dataset', async ({ page }) => {
@@ -219,36 +247,35 @@ test('icon renders as a glyph before the label; isDanger adds the modifier; no i
     const btn = buttonByText(p, 'ICONED');
     await expect(btn.locator('.drp__button-icon')).toHaveText('★');
     await expect(btn).toHaveClass(/drp__button--danger/);
-    const dataset = await p.evaluate(async (el: any) => {
-        let d: any;
-        el.addEventListener('action', (e: any) => { d = e.detail.dataset; });
-        el.shadowRoot.querySelector('.drp__button[data-id="iconed"]').click();
-        await new Promise((r) => setTimeout(r, 50));
-        return d;
-    });
-    expect(dataset).toEqual({});
+    await attachEventRecorder(p, ['action'], { mapDetail: (d: any) => d.dataset });
+    await p.evaluate((el: any) => el.shadowRoot.querySelector('.drp__button[data-id="iconed"]').click());
+    await expect.poll(async () => (await getRecordedEvents(page, 'action')).map((event) => event.detail)).toEqual([{}]);
 });
 
 test('getMonthDataCallback set after upgrade loads the visible months; reloadMonthData re-runs it', async ({ page }) => {
     const p = pickerById(page, 'ctx-events');
-    const calls = await p.evaluate(async (el: any) => {
-        const seen: string[] = [];
-        let label = 'A';
-        el.getMonthDataCallback = async ({ year, month }: any) => {
-            seen.push(`${year}-${month}`);
-            return { monthHeaders: new Map([[`${year}-${String(month + 1).padStart(2, '0')}`, `HDR-${label}`]]) };
-        };
+    const header = p.locator('.drp__month-year');
+    await p.evaluate(async (el: any) => {
+        const { createCallRecorder } = (window as any).fixture.kit;
+        // The header text the loader returns; the test flips it before reloadMonthData().
+        (window as any).fixture.monthHeaderLabel = 'A';
+        el.getMonthDataCallback = createCallRecorder(
+            'getMonthDataCallback',
+            async ({ year, month }: any) => ({
+                monthHeaders: new Map([[`${year}-${String(month + 1).padStart(2, '0')}`, `HDR-${(window as any).fixture.monthHeaderLabel}`]]),
+            }),
+            { mapArgs: ({ year, month }: any) => [`${year}-${month}`] }
+        );
         await el.whenSettled();
-        await new Promise((r) => setTimeout(r, 50));
-        const first = el.shadowRoot.querySelector('.drp__month-year').textContent;
-        label = 'B';
-        await el.controller.reloadMonthData();
-        const second = el.shadowRoot.querySelector('.drp__month-year').textContent;
-        return { seen, first, second };
     });
-    expect(calls.seen).toEqual(['2026-5', '2026-5']);
-    expect(calls.first).toBe('HDR-A');
-    expect(calls.second).toBe('HDR-B');
+    await expect(header).toHaveText('HDR-A');
+    const second = await p.evaluate(async (el: any) => {
+        (window as any).fixture.monthHeaderLabel = 'B';
+        await el.controller.reloadMonthData();
+        return el.shadowRoot.querySelector('.drp__month-year').textContent;
+    });
+    expect(second).toBe('HDR-B');
+    expect((await getRecordedCalls(page, 'getMonthDataCallback')).map((call) => call.args[0])).toEqual(['2026-5', '2026-5']);
 });
 
 test('el.controller is the frozen core facade: same object across a rebuild, no engine internals', async ({ page }) => {

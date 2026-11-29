@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, open, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, open, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * Default placement (below input), explicit calendar-placement, and the
@@ -99,8 +99,7 @@ test('close-on-scroll ignores the scroll that opening causes (focus scrolls the 
     });
     await p.locator('input').evaluate((input: HTMLInputElement) => input.focus());
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-    await page.waitForTimeout(300);
-    await expect(calendarOf(p)).toBeVisible();
+    expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(true);
 
     // A real scroll afterwards still closes it.
     await page.evaluate(() => window.scrollBy(0, 50));
@@ -125,17 +124,8 @@ test('a window resize closes the open floating calendar; a later picker still cl
 
 test('a page button that calls open() keeps the open calendar open through its click', async ({ page }) => {
     const p = await open(page, 'below');
-    await page.evaluate(() => {
-        const btn = document.createElement('button');
-        btn.id = 'page-open';
-        btn.textContent = 'open';
-        btn.style.cssText = 'position: fixed; right: 8px; bottom: 8px;';
-        btn.addEventListener('click', () => (document.getElementById('below') as any).open());
-        document.body.appendChild(btn);
-    });
-    await page.locator('#page-open').click();
-    await page.waitForTimeout(100);
-    await expect(calendarOf(p)).toBeVisible();
+    await page.locator('#page-open').click(); // the fixture page's button: #below.open()
+    expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(true);
     // A plain outside click still closes it.
     await page.mouse.click(5, 5);
     await expect(calendarOf(p)).toBeHidden();
@@ -150,8 +140,7 @@ test('a scroll of an unrelated scroller does not close the calendar; a page scro
     const p = await open(page, 'below');
     // #scrollbox-stay is elsewhere on the page — scrolling it doesn't move this input.
     await page.locator('#scrollbox-stay').evaluate((el) => { el.scrollTop = 80; });
-    await page.waitForTimeout(150);
-    await expect(calendarOf(p)).toBeVisible();
+    expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(true);
     await page.evaluate(() => window.scrollBy(0, 60));
     await expect(calendarOf(p)).toBeHidden();
 });

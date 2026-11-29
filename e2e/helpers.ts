@@ -32,3 +32,15 @@ export async function open(page: Page, id: string): Promise<Locator> {
     await expect(calendarOf(p)).toBeVisible();
     return p;
 }
+
+/**
+ * Wait until the modal's Back entry is given back (core back-entry): the entry is no longer the
+ * current one and the page's own `history.scrollRestoration` is back — the deferred
+ * `history.back()`, its traversal and the restoration resume (a task after `popstate`) are done.
+ */
+export async function expectBackEntryReleased(page: Page, scrollRestoration: string): Promise<void> {
+    await expect.poll(() => page.evaluate(() => ({
+        isHeld: history.state?.kmBackEntry === true,
+        scrollRestoration: history.scrollRestoration,
+    }))).toEqual({ isHeld: false, scrollRestoration });
+}

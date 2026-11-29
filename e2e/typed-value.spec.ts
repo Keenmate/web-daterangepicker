@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, dayByDate, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, pickerById, dayByDate, loadFixture, getRecordedEvents } from './fixtures';
 
 /**
  * A valid date TYPED into the input becomes the value — native <input> semantics:
@@ -12,7 +12,9 @@ const PAGE = 'typed-value';
 
 const textInput = (p: Locator) => p.locator('input.drp__input');
 const value = (p: Locator) => p.evaluate((el: any) => el.value);
-const changes = (page: Page, id: string) => page.evaluate((i) => (window as any).fixture.changes[i] ?? [], id);
+/** The formattedValue of every `change` picker `id` fired (recorded on the document). */
+const changes = async (page: Page, id: string) =>
+    (await getRecordedEvents(page, { name: 'change', target: `<web-daterangepicker#${id}>` })).map((event) => event.detail);
 const formValue = (page: Page, name: string) => page.evaluate((n) => (window as any).fixture.formValue(n), name);
 
 async function typeInto(p: Locator, text: string) {

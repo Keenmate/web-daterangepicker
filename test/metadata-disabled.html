@@ -41,23 +41,27 @@
         <web-daterangepicker id="drag-callback" selection-mode="range" initial-date="2026-06-15"></web-daterangepicker></div>
 
     <script type="module">
+        import { createCallRecorder } from '@keenmate/web-components-devkit/fixtures';
+
         await customElements.whenDefined('web-daterangepicker');
         const single = ['2026-06-02', '2026-06-03'];
         const range = ['2026-06-12', '2026-06-13'];
-        // Records every asked day on the element (__metaCalls): the callback is asked for rendered days only.
-        const callbackFor = (keys) => function ({ dateString }) {
-            (this.__metaCalls ??= []).push(dateString);
-            return keys.includes(dateString) ? { isDayDisabled: true } : null;
-        };
+        // Records every asked day as a `<id>.getDateMetadataCallback` call: the callback is asked for rendered days only.
+        const callbackFor = (keys, el) => createCallRecorder(
+            `${el.id}.getDateMetadataCallback`,
+            ({ dateString }) => (keys.includes(dateString) ? { isDayDisabled: true } : null),
+            { mapArgs: ({ dateString }) => [dateString] }
+        );
         const specialFor = (keys) => keys.map(date => ({ date, isDayDisabled: true }));
 
         document.getElementById('kb-rule').disabledDates = single;
         document.getElementById('kb-special').specialDates = specialFor(single);
-        document.getElementById('kb-callback').getDateMetadataCallback = callbackFor(single).bind(document.getElementById('kb-callback'));
+        const kbCallback = document.getElementById('kb-callback');
+        kbCallback.getDateMetadataCallback = callbackFor(single, kbCallback);
         for (const mode of ['prevent', 'block', 'individual', 'drag']) {
             document.getElementById(`${mode}-special`).specialDates = specialFor(range);
             const el = document.getElementById(`${mode}-callback`);
-            el.getDateMetadataCallback = callbackFor(range).bind(el);
+            el.getDateMetadataCallback = callbackFor(range, el);
         }
         for (const id of ['drag-special', 'drag-callback']) {
             document.getElementById(id).selectedRanges = [{ start: new Date(2026, 5, 14), end: new Date(2026, 5, 18) }];

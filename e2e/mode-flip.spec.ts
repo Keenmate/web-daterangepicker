@@ -1,4 +1,4 @@
-import { test, expect, loadFixture } from './fixtures';
+import { test, expect, loadFixture, expectUnchanged, waitForAnimations } from './fixtures';
 
 /**
  * Regression: a structural flip destroys + rebuilds the picker while its input
@@ -30,9 +30,11 @@ test('structural flip leaves no zombie floating picker on the reused input', asy
   // Trigger the input. Only the live picker should respond; a leaked listener from
   // the destroyed one would fire open() on its detached calendar and drift.
   await host.locator('input').click();
-  await page.waitForTimeout(800);
-
-  const drift = warnings.filter(w => w.includes('Calendar rendered'));
+  // The live picker opens and settles; core's drift check runs after each anchoring pass, so
+  // "no drift warning" has to hold while the open calendar stays anchored.
+  await expect(host.locator('.drp__picker--visible')).toBeVisible();
+  await waitForAnimations(host);
+  const drift = await expectUnchanged(() => warnings.filter(w => w.includes('Calendar rendered')));
   expect(drift, `unexpected drift warning(s):\n${drift.join('\n')}`).toHaveLength(0);
 
   // The calendar that opened must be the rebuilt two-month one, not a resurrected

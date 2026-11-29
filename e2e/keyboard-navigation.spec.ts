@@ -1,4 +1,4 @@
-import { test, expect, Page, loadFixture } from './fixtures';
+import { test, expect, Page, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * Keyboard interactions in floating-mode single picker. Picker is pinned to
@@ -171,8 +171,8 @@ for (const [key, date] of [['Control+Home', '2026-01-01'], ['Control+End', '2026
         await page.keyboard.press('ArrowRight');
         await page.keyboard.press(key);
         await expect(dayByDate(page, date)).toHaveClass(/drp__day--focused/);
-        await page.waitForTimeout(50);
-        await expect(focusedDay(page)).toHaveCount(1);
+        // No second ring shows up after the keys settle.
+        expect(await expectUnchanged(() => focusedDay(page).count())).toBe(1);
     });
 }
 

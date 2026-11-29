@@ -53,15 +53,17 @@
         <web-daterangepicker id="shortcuts" selection-mode="single"
             initial-date="2026-06-15"></web-daterangepicker>
         <script type="module">
+            import { attachEventRecorder } from '@keenmate/web-components-devkit/fixtures';
+
             await customElements.whenDefined('web-daterangepicker');
             const p = document.getElementById('shortcuts');
-            window.fixture.shortcutActions = [];
             p.actionButtons = [
                 { action: 'today', shortcut: 'Mod+T' },
                 { action: 'custom', id: 'mark', text: 'Mark', shortcut: 'm' },
                 { action: 'clear' },
             ];
-            p.addEventListener('action', (e) => window.fixture.shortcutActions.push(e.detail.id ?? e.detail.action));
+            // An action is recorded as the custom item's id, else the built-in's name.
+            attachEventRecorder(p, ['action'], { mapDetail: (detail) => detail.id ?? detail.action });
         </script>
     </div>
 

@@ -1,26 +1,22 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, loadFixture } from './fixtures';
+import {
+    test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, loadFixture,
+    attachEventRecorder, attachCallRecorder, getRecordedEvents, getRecordedTimeline,
+} from './fixtures';
 
 /**
  * Public events (`change`, `action`) and the programmatic property API
- * (`value`, `disabled`, `isOpen`, `updateOptions`). Event listeners are wired
- * from the spec via `page.evaluate` and stash collected detail on the picker
- * element under a known property — the spec then reads that property back.
+ * (`value`, `disabled`, `isOpen`, `updateOptions`). The spec attaches the devkit's
+ * event / call recorders to a picker and reads what they recorded.
  *
  * Fixture: test/events-api.html
  */
 
 const PAGE = 'events-api';
 
-async function captureEvent(picker: Locator, name: string) {
-    await picker.evaluate((el: any, evtName: string) => {
-        el.__capture = el.__capture || {};
-        el.__capture[evtName] = [];
-        el.addEventListener(evtName, (e: any) => el.__capture[evtName].push(e.detail));
-    }, name);
-}
-
-async function getCaptured(picker: Locator, name: string) {
-    return picker.evaluate((el: any, evtName: string) => el.__capture?.[evtName] ?? [], name);
+/** The details of the `name` events the recorder on `picker` recorded. */
+async function getCaptured(picker: Locator, name: string): Promise<any[]> {
+    const id = await picker.getAttribute('id');
+    return (await getRecordedEvents(picker.page(), { name, currentTarget: `#${id}` })).map((event) => event.detail);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -34,7 +30,7 @@ test.beforeEach(async ({ page }) => {
 test('change event fires when a day is selected and detail includes formattedValue + date', async ({ page }) => {
     const p = pickerById(page, 'basic');
 
-    await captureEvent(p, 'change');
+    await attachEventRecorder(p, ['change']);
     await inputOf(p).click();
     await dayByDate(p, '2026-06-15').click();
 
@@ -48,7 +44,7 @@ test('change event fires when a day is selected and detail includes formattedVal
 test('change event does NOT fire when the calendar opens (only on selection)', async ({ page }) => {
     const p = pickerById(page, 'basic');
 
-    await captureEvent(p, 'change');
+    await attachEventRecorder(p, ['change']);
     await inputOf(p).click(); // opens
     await expect(calendarOf(p)).toBeVisible();
 
@@ -58,7 +54,7 @@ test('change event does NOT fire when the calendar opens (only on selection)', a
 
 test('no separate select event fires — change is the only commit event', async ({ page }) => {
     const p = pickerById(page, 'basic');
-    await captureEvent(p, 'select');
+    await attachEventRecorder(p, ['select']);
     await inputOf(p).click();
     await dayByDate(p, '2026-06-15').click();
     expect((await getCaptured(p, 'select')).length).toBe(0);
@@ -70,20 +66,18 @@ test('no separate select event fires — change is the only commit event', async
 
 test('open / close events (and onOpen / onClose twins) fire once per transition', async ({ page }) => {
     const p = pickerById(page, 'basic');
-    await p.evaluate((el: any) => {
-        el.__log = [];
-        el.addEventListener('open', (e: any) => el.__log.push(`open:${typeof e.detail.controller?.close}`));
-        el.addEventListener('close', () => el.__log.push('close'));
-        el.onOpen = () => el.__log.push('onOpen');
-        el.onClose = () => el.__log.push('onClose');
-    });
+    await attachEventRecorder(p, ['open', 'close'], { mapDetail: (d: any, e: Event) => (e.type === 'open' ? typeof d.controller?.close : null) });
+    await attachCallRecorder(p, 'onOpen', { mapArgs: () => [] });
+    await attachCallRecorder(p, 'onClose', { mapArgs: () => [] });
     await inputOf(p).click();
     await expect(calendarOf(p)).toBeVisible();
     await p.evaluate((el: any) => el.open()); // already open → no second event
     await page.keyboard.press('Escape');
     await expect(calendarOf(p)).toBeHidden();
     await p.evaluate((el: any) => el.close()); // already closed → nothing
-    expect(await p.evaluate((el: any) => el.__log)).toEqual(['onOpen', 'open:function', 'onClose', 'close']);
+    const steps = (await getRecordedTimeline(page)).map((entry) =>
+        entry.kind === 'call' ? entry.name : entry.detail === null ? entry.name : `${entry.name}:${entry.detail}`);
+    expect(steps).toEqual(['onOpen', 'open:function', 'onClose', 'close']);
 });
 
 // =============================================================================
@@ -93,7 +87,7 @@ test('open / close events (and onOpen / onClose twins) fire once per transition'
 test('action event fires once when a custom action button is clicked', async ({ page }) => {
     const p = pickerById(page, 'custom');
 
-    await captureEvent(p, 'action');
+    await attachEventRecorder(p, ['action']);
     await inputOf(p).click();
     await expect(calendarOf(p)).toBeVisible();
 

@@ -60,11 +60,11 @@
     </script>
     <script type="module">
         import '/src/index.ts';
-        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import { attachEventRecorder, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
-        ensureFixtureHooks();
-        window.fixture.submits = 0;
-        document.getElementById('fs').addEventListener('submit', (e) => { e.preventDefault(); window.fixture.submits++; });
+        const form = document.getElementById('fs');
+        form.addEventListener('submit', (e) => e.preventDefault());
+        attachEventRecorder(form, ['submit'], { mapDetail: () => null });
 
         markFixtureReady();
     </script>

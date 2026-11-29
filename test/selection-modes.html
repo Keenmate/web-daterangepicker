@@ -75,13 +75,6 @@
         document.getElementById('range-manual').actionButtons = [
             { id: 'done', text: 'Done', onClick: (d) => d.controller.commit() }
         ];
-        const log = document.querySelector('[data-testid="selection-modes-log"]');
-        for (const type of ['change']) {
-            document.addEventListener(type, (e) => {
-                if (e.target.localName !== 'web-daterangepicker') return;
-                log.textContent += `${type}:${e.target.id}:${e.detail?.formattedValue ?? ''}\n`;
-            });
-        }
     </script>
     <script>
         // The specs read the shown text as ISO: pin the page-wide shown date format (an
@@ -90,8 +83,16 @@
         window.components.locale = { ...(window.components.locale || {}), dateFormat: 'YYYY-MM-DD' };
     </script>
     <script type="module">
-        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
-        import '/src/index.ts';
+        import { attachEventRecorder, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        // Every picker's change, recorded with its formattedValue (printed as "change:<id>:<value>").
+        for (const picker of document.querySelectorAll('web-daterangepicker')) {
+            attachEventRecorder(picker, ['change'], {
+                mapDetail: (detail) => detail?.formattedValue ?? '',
+                renderLogLine: (name, value) => `${name}:${picker.id}:${value}`,
+            });
+        }
+        await import('/src/index.ts');
 
         markFixtureReady();
     </script>

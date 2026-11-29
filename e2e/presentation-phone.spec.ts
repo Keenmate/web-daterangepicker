@@ -1,4 +1,4 @@
-import { test, expect, devices, loadFixture } from './fixtures';
+import { test, expect, devices, loadFixture, expectBackEntryReleased, waitForAnimations, type Page } from './fixtures';
 
 /**
  * Device-adaptive presentation (SPEC §12.9) on a PHONE. A `floating` picker with
@@ -176,7 +176,7 @@ test('the sheet is modal: .km-sheet frame, page inert, Tab stays inside, Escape 
   await expect(cal).toHaveClass(/drp__picker--fullscreen/);
   await expect(cal).toHaveClass(/km-sheet/);
   await expect(cal).toHaveAttribute('aria-modal', 'true');
-  await page.waitForTimeout(400); // the .km-sheet enter animation (translateY) settles
+  await waitForAnimations(cal); // the .km-sheet enter animation (translateY) settles
   const box = await cal.boundingBox();
   const vp = page.viewportSize()!;
   expect(Math.round(box!.x)).toBe(0);
@@ -286,18 +286,19 @@ test('closing the sheet (✕, then Back) keeps the page scrolled where it was', 
   const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
   const before = await scrollY();
   expect(before).toBeGreaterThan(1000);
+  const scrollRestoration = await page.evaluate(() => history.scrollRestoration);
 
   await host.evaluate(el => (el as any).open());
   await expect(host.locator('.drp__picker')).toHaveClass(/drp__picker--fullscreen/);
   await host.evaluate(el => (el.shadowRoot?.querySelector('.drp__fullscreen-close') as HTMLElement)?.click());
   await expect(host.locator('.drp__picker')).not.toHaveClass(/drp__picker--visible/);
-  await page.waitForTimeout(300); // the deferred history.back() and its traversal
+  await expectBackEntryReleased(page, scrollRestoration); // the deferred history.back() and its traversal
   expect(await scrollY()).toBe(before);
 
   await host.evaluate(el => (el as any).open());
   await expect(host.locator('.drp__picker')).toHaveClass(/drp__picker--fullscreen/);
   await page.evaluate(() => history.back());
   await expect(host.locator('.drp__picker')).not.toHaveClass(/drp__picker--visible/);
-  await page.waitForTimeout(300);
+  await expectBackEntryReleased(page, scrollRestoration);
   expect(await scrollY()).toBe(before);
 });

@@ -74,17 +74,18 @@
         window.components.locale = { ...(window.components.locale || {}), dateFormat: 'YYYY-MM-DD' };
     </script>
     <script type="module">
-        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
-        import '/src/index.ts';
+        import { attachEventRecorder, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        // Every picker's change, recorded with its formattedValue (printed as "change:<id>:<value>").
+        for (const picker of document.querySelectorAll('web-daterangepicker')) {
+            attachEventRecorder(picker, ['change'], {
+                mapDetail: (detail) => detail?.formattedValue ?? '',
+                renderLogLine: (name, value) => `${name}:${picker.id}:${value}`,
+            });
+        }
+        await import('/src/index.ts');
 
         markFixtureReady();
-    </script>
-    <script>
-        const log = document.querySelector('[data-testid="time-picker-log"]');
-        document.addEventListener('change', (e) => {
-            if (e.target.localName !== 'web-daterangepicker') return;
-            log.textContent += `change:${e.target.id}:${e.detail?.formattedValue ?? ''}\n`;
-        });
     </script>
 </body>
 </html>

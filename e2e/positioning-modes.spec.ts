@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * inline positioning mode and the `modal` presentation (floating + presentation="modal";
@@ -56,13 +56,12 @@ test.describe('inline ignores presentation', () => {
 });
 
 test.describe('positioning-mode is inline | floating only', () => {
-    test('the removed positioning-mode="modal" is rejected (warns, keeps floating)', async ({ page }) => {
-        const warnings: string[] = [];
-        page.on('console', m => { if (m.type() === 'warning') warnings.push(m.text()); });
+    test('the removed positioning-mode="modal" is rejected (warns, keeps floating)', async ({ page, consoleMessages }) => {
         const p = pickerById(page, 'modal');
         await p.evaluate((el: any) => { el.setAttribute('positioning-mode', 'modal'); return el.whenSettled(); });
         expect(await p.evaluate((el: any) => el.positioningMode)).toBe('floating');
-        expect(warnings.some(w => w.includes('positioning-mode') || w.includes('positioningMode'))).toBe(true);
+        await expect.poll(() => consoleMessages.some(m => m.type === 'warning'
+            && (m.text.includes('positioning-mode') || m.text.includes('positioningMode')))).toBe(true);
         // presentation="modal" still drives the chrome.
         await p.locator('input').click();
         await expect(calendarOf(p)).toHaveClass(/drp__picker--modal/);
@@ -154,8 +153,8 @@ test.describe('modal presentation extras', () => {
         const inputFocused = await p.evaluate((el) =>
             el.shadowRoot!.activeElement === el.shadowRoot!.querySelector('input'));
         expect(inputFocused).toBe(true);
-        await page.waitForTimeout(100);
-        await expect(calendarOf(p)).not.toHaveClass(/drp__picker--visible/);
+        // The focus handed back must not reopen it (the input's focus trigger).
+        expect(await expectUnchanged(() => calendarOf(p).getAttribute('class'))).not.toMatch(/drp__picker--visible/);
     });
 
     test('the grid always renders 6 weeks (42 cells), even for a 5-week month', async ({ page }) => {

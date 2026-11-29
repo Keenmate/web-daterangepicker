@@ -31,16 +31,15 @@
 
     <pre data-testid="defer-ready-log"></pre>
 
-    <script>
-        const log = document.querySelector('[data-testid="defer-ready-log"]');
-        document.addEventListener('ready', (e) => {
-            if (e.target.localName !== 'web-daterangepicker') return;
-            log.textContent += `ready:${e.target.id}\n`;
-        });
-    </script>
     <script type="module">
-        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
-        import '/src/index.ts';
+        import { attachEventRecorder, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        // Every picker's ready, recorded (and printed as "ready:<id>") before the element is
+        // defined: a non-deferred one fires it on upgrade.
+        for (const picker of document.querySelectorAll('web-daterangepicker')) {
+            attachEventRecorder(picker, ['ready'], { renderLogLine: (name) => `${name}:${picker.id}` });
+        }
+        await import('/src/index.ts');
 
         markFixtureReady();
     </script>

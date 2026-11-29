@@ -1,10 +1,11 @@
-import { test, expect, pickerById, calendarOf, inputOf, open, dayByDate, loadFixture } from './fixtures';
+import { test, expect, pickerById, calendarOf, inputOf, open, dayByDate, loadFixture, getRecordedEvents } from './fixtures';
 import type { Locator, Page } from './fixtures';
 
 /**
  * Time + datetime picker modes and the four `time-display` UIs.
  *
- * Fixture: test/time-picker.html. The e2e fixture pins the clock to
+ * Fixture: test/time-picker.html (every picker's `change` is a recorded event, detail: its
+ * formattedValue). The e2e fixture pins the clock to
  * 2026-05-22 10:00, so un-picked rolls focus 10:00.
  *
  * Time and datetime pickers default to `commit-mode="apply"`: picks are staged
@@ -13,7 +14,10 @@ import type { Locator, Page } from './fixtures';
 
 const PAGE = 'time-picker';
 
-const log = (page: Page) => page.getByTestId('time-picker-log');
+/** The formattedValue of every change one picker fired, in order. */
+async function changesOf(page: Page, id: string): Promise<string[]> {
+    return (await getRecordedEvents<string>(page, { name: 'change', currentTarget: `#${id}` })).map((event) => event.detail);
+}
 
 /** A roll item in the default `rolls` display (`hours` / `minutes` / `seconds` / `ampm`). */
 function rollItem(p: Locator, list: string, attr: string, value: string | number): Locator {
@@ -58,7 +62,7 @@ test.describe('picker-mode="time" (rolls)', () => {
         await rollItem(p, 'hours', 'data-hour', 14).click();
         await rollItem(p, 'minutes', 'data-minute', 35).click();
         await apply(p);
-        await expect(log(page)).toContainText('change:time:14:35');
+        await expect.poll(() => changesOf(page, 'time')).toContain('14:35');
     });
 
     test('the selectedTime setter renders the rolls and the input', async ({ page }) => {

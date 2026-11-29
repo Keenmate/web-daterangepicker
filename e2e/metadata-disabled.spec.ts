@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, loadFixture, attachEventRecorder, getRecordedEvents, getRecordedCalls } from './fixtures';
 
 /**
  * A day disabled ONLY through its metadata (a `specialDates` member, `getDateMetadataCallback`)
@@ -13,10 +13,8 @@ const PAGE = 'metadata-disabled';
 
 async function open(page: Page, id: string): Promise<Locator> {
     const p = pickerById(page, id);
-    await p.evaluate((el: any) => {
-        el.__lastChange = null;
-        el.addEventListener('change', (e: any) => { el.__lastChange = e.detail; });
-    });
+    // A change is recorded as its `dates` (day numbers) — the one field the specs read.
+    await attachEventRecorder(p, ['change'], { mapDetail: (d: any) => ({ dates: d.dates?.map((date: Date) => date.getDate()) }) });
     await inputOf(p).click();
     await expect(calendarOf(p)).toBeVisible();
     return p;
@@ -71,7 +69,7 @@ for (const kind of ['special', 'callback']) {
         const p = await open(page, `individual-${kind}`);
         await dayByDate(p, '2026-06-10').click();
         await dayByDate(p, '2026-06-15').click();
-        await expect.poll(() => p.evaluate((el: any) => el.__lastChange?.dates?.map((d: Date) => d.getDate()))).toEqual([10, 11, 14, 15]);
+        await expect.poll(async () => (await getRecordedEvents<any>(page, { name: 'change', currentTarget: `#individual-${kind}` })).at(-1)?.detail.dates).toEqual([10, 11, 14, 15]);
     });
 
     test(`drag-${kind}: dropping the range start on a metadata-disabled day snaps it to an enabled day`, async ({ page }) => {
@@ -100,7 +98,7 @@ test('getDateMetadataCallback is asked for rendered days only (range gaps, keybo
     await p.locator('.drp__nav--next[data-month-index="0"]').click(); // the next month's navigability: its days aren't rendered
     await expect(dayByDate(p, '2026-07-15')).toBeVisible();
     const rendered = new Set([...before, ...await renderedDays()]);
-    const asked: string[] = await p.evaluate((el: any) => [...new Set<string>(el.__metaCalls ?? [])]);
+    const asked = [...new Set((await getRecordedCalls<[string]>(page, 'block-callback.getDateMetadataCallback')).map((call) => call.args[0]))];
     expect(asked.length).toBeGreaterThan(0);
     expect(asked.filter(d => !rendered.has(d))).toEqual([]);
 });

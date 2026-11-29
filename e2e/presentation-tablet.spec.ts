@@ -1,4 +1,4 @@
-import { test, expect, devices, loadFixture } from './fixtures';
+import { test, expect, devices, loadFixture, expectBackEntryReleased, expectUnchanged, waitForAnimations, type Page } from './fixtures';
 
 /**
  * Device-adaptive presentation (SPEC §12.9) on a TABLET. This is the
@@ -45,8 +45,10 @@ test('tapping the input opens the modal and it STAYS open (ghost click swallowed
   const host = page.locator('#low'); // single mode → would auto-close on a stray day select
   await host.waitFor();
   await host.locator('input').tap();
-  await page.waitForTimeout(500);
-  const cls = await host.evaluate(el => el.shadowRoot?.querySelector('.drp__picker')?.className || 'NO');
+  const cal = host.locator('.drp__picker');
+  await expect(cal).toHaveClass(/drp__picker--visible/);
+  // The ghost click arrives right after the tap; a selected day would auto-close the modal.
+  const cls = await expectUnchanged(() => cal.getAttribute('class'), { duration: 500 });
   expect(cls).toContain('drp__picker--visible');
   expect(cls).toContain('drp__picker--modal');
 });
@@ -67,19 +69,20 @@ test('closing the modal (close(), then Back) keeps the page scrolled where it wa
   const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
   const before = await scrollY();
   expect(before).toBeGreaterThan(1000);
+  const scrollRestoration = await page.evaluate(() => history.scrollRestoration);
 
   await host.evaluate(el => (el as any).open());
   await expect(host.locator('.drp__picker')).toHaveClass(/drp__picker--modal/);
   await host.evaluate(el => (el as any).close());
   await expect(host.locator('.drp__picker')).not.toHaveClass(/drp__picker--visible/);
-  await page.waitForTimeout(300); // the deferred history.back() and its traversal
+  await expectBackEntryReleased(page, scrollRestoration); // the deferred history.back() and its traversal
   expect(await scrollY()).toBe(before);
 
   await host.evaluate(el => (el as any).open());
   await expect(host.locator('.drp__picker')).toHaveClass(/drp__picker--modal/);
   await page.evaluate(() => history.back());
   await expect(host.locator('.drp__picker')).not.toHaveClass(/drp__picker--visible/);
-  await page.waitForTimeout(300);
+  await expectBackEntryReleased(page, scrollRestoration);
   expect(await scrollY()).toBe(before);
 });
 
@@ -116,7 +119,9 @@ test('modal: a backdrop tap closes it and releases the page', async ({ page }) =
   await host.locator('input').tap();
   const cal = host.locator('.drp__picker');
   await expect(cal).toHaveClass(/drp__picker--modal/);
-  await page.waitForTimeout(100);
+  // The backdrop takes taps once it is visible (pointer-events: none before); let its fade-in end.
+  await expect(host.locator('.drp__backdrop')).toHaveClass(/drp__backdrop--visible/);
+  await waitForAnimations(host);
   await page.touchscreen.tap(10, 10); // the backdrop covers the viewport
   await expect(cal).not.toHaveClass(/drp__picker--visible/);
   expect(await page.locator('h1').evaluate(el => el.closest('[inert]') !== null)).toBe(false);
@@ -133,10 +138,10 @@ test('modal: close-on-outside-click="false" keeps it open on a backdrop tap', as
   await host.locator('input').tap();
   const cal = host.locator('.drp__picker');
   await expect(cal).toHaveClass(/drp__picker--modal/);
-  await page.waitForTimeout(100);
+  await expect(host.locator('.drp__backdrop')).toHaveClass(/drp__backdrop--visible/);
+  await waitForAnimations(host);
   await page.touchscreen.tap(10, 10);
-  await page.waitForTimeout(100);
-  await expect(cal).toHaveClass(/drp__picker--visible/);
+  expect(await expectUnchanged(() => cal.getAttribute('class'))).toContain('drp__picker--visible');
   await page.keyboard.press('Escape');
   await expect(cal).not.toHaveClass(/drp__picker--visible/);
 });

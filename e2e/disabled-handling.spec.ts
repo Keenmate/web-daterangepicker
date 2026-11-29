@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, loadFixture, attachEventRecorder, getRecordedEvents } from './fixtures';
 
 /**
  * The five `disabledDatesHandling` strategies. Each picker has
@@ -14,20 +14,17 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf
 
 const PAGE = 'disabled-handling';
 
-async function captureChange(p: Locator) {
-    await p.evaluate((el: any) => {
-        el.__lastChange = null;
-        el.addEventListener('change', (e: any) => { el.__lastChange = e.detail; });
-    });
-}
-
-async function getLastChange(p: Locator) {
-    return p.evaluate((el: any) => el.__lastChange);
+/** The detail of the last `change` the picker fired (waits for the first one). */
+async function getLastChange(p: Locator): Promise<any> {
+    const id = await p.getAttribute('id');
+    const getDetail = async () => (await getRecordedEvents(p.page(), { name: 'change', currentTarget: `#${id}` })).at(-1)?.detail;
+    await expect.poll(getDetail).toBeTruthy();
+    return getDetail();
 }
 
 async function open(page: Page, id: string) {
     const p = pickerById(page, id);
-    await captureChange(p);
+    await attachEventRecorder(p, ['change']);
     await inputOf(p).click();
     await expect(calendarOf(p)).toBeVisible();
     return p;

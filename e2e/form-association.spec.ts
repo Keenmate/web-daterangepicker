@@ -1,4 +1,7 @@
-import { test, expect, Page, Locator, dayByDate, loadFixture } from './fixtures';
+import {
+    test, expect, Page, Locator, dayByDate, loadFixture,
+    attachEventRecorder, getRecordedEvents, getRecordedCalls, expectUnchanged, waitForFixtureReady,
+} from './fixtures';
 
 /**
  * Form association. `<web-daterangepicker>` submits a stable ISO value under its
@@ -218,30 +221,23 @@ test('form.reset() and a `value` assignment are silent — no change / month-cha
     // Like a native form.reset() / input.value: the visible month moves (June -> September -> June)
     // but neither path fires month-change.
     const p = page.locator('#picker-default');
-    await p.evaluate((el: any) => {
-        (window as any).fixture.resetEvents = [];
-        for (const n of ['change', 'month-change', 'action', 'open', 'close']) {
-            el.addEventListener(n, () => (window as any).fixture.resetEvents.push(n));
-        }
-    });
+    await attachEventRecorder(p, ['change', 'month-change', 'action', 'open', 'close'], { mapDetail: () => null });
     await p.evaluate((el: any) => { el.value = '2026-09-01 - 2026-09-03'; });
     await expect(visibleInput(p)).toHaveValue('2026-09-01 - 2026-09-03');
     await page.locator('#reset-default').click();
     await expect(visibleInput(p)).toHaveValue('2026-06-10 - 2026-06-14');
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50))));
-    expect(await page.evaluate(() => (window as any).fixture.resetEvents)).toEqual([]);
+    expect(await expectUnchanged(() => getRecordedEvents(page))).toEqual([]);
 });
 
-test('an invalid value attribute warns, leaves the selection empty and the attribute untouched', async ({ page }) => {
-    const warnings: string[] = [];
-    page.on('console', (m) => { if (m.type() === 'warning') warnings.push(m.text()); });
+test('an invalid value attribute warns, leaves the selection empty and the attribute untouched', async ({ page, consoleMessages }) => {
     await page.reload();
+    await waitForFixtureReady(page);
     const p = page.locator('#picker-invalid');
     await expect(visibleInput(p)).toHaveValue('');
     expect(await p.evaluate((el: any) => el.selectedDate)).toBeNull();
     expect(await p.evaluate((el: any) => el.getAttribute('value'))).toBe('hroch');
     expect(await formValue(page, 'fx')).toBe('');
-    expect(warnings.some((w) => w.includes('hroch'))).toBe(true);
+    expect(consoleMessages.some((m) => m.type === 'warning' && m.text.includes('hroch'))).toBe(true);
 });
 
 test('a range value is lenient about the separator between the two dates', async ({ page }) => {
@@ -409,24 +405,31 @@ test('range json: a clicked range is a one-item list; several ranges list each',
 // ── A throwing getValueFormatCallback marks the host invalid (core setFormatError) ──
 
 async function armThrowingCallback(p: Locator) {
-    return p.evaluate(async (el: any) => {
-        const w = window as any;
-        w.fixture.fmtErrors = [];
-        w.fixture.twin = 0;
-        el.addEventListener('value-format-error', (e: any) => w.fixture.fmtErrors.push({
-            message: e.detail.error?.message, items: e.detail.value.items,
-        }));
-        el.onValueFormatError = () => { w.fixture.twin++; };
+    const state = await p.evaluate(async (el: any) => {
+        const { attachEventRecorder, createCallRecorder } = (window as any).fixture.kit;
+        attachEventRecorder(el, ['value-format-error'], {
+            mapDetail: (d: any) => ({ message: d.error?.message, items: d.value.items }),
+        });
+        el.onValueFormatError = createCallRecorder('onValueFormatError', undefined, { mapArgs: () => [] });
         el.getValueFormatCallback = () => { throw new Error('boom'); };
         await el.whenSettled();
         return {
             value: el.value,
             customError: el.validity.customError,
             message: el.validationMessage,
-            errors: w.fixture.fmtErrors,
-            twin: w.fixture.twin,
         };
     });
+    const page = p.page();
+    return {
+        ...state,
+        errors: (await getRecordedEvents(page, 'value-format-error')).map((event) => event.detail),
+        twin: (await getRecordedCalls(page, 'onValueFormatError')).length,
+    };
+}
+
+/** Keep `form` (by id) from navigating away: its `submit` is always prevented. */
+async function preventSubmit(page: Page, formId: string) {
+    await page.evaluate((id) => document.getElementById(id)!.addEventListener('submit', (e) => e.preventDefault()), formId);
 }
 
 test("a throwing getValueFormatCallback submits '', turns the host invalid and emits value-format-error", async ({ page }) => {
@@ -440,18 +443,13 @@ test("a throwing getValueFormatCallback submits '', turns the host invalid and e
     expect(await formValue(page, 'fe', 'when')).toBe('');
 
     // Submitting is blocked: `invalid` fires on the host, `submit` never does.
-    const outcome = await page.evaluate(async () => {
-        const form = document.getElementById('fe') as HTMLFormElement;
-        const host = document.getElementById('picker-err')!;
-        let submitted = false;
-        let invalid = false;
-        form.addEventListener('submit', (e) => { submitted = true; e.preventDefault(); });
-        host.addEventListener('invalid', () => { invalid = true; });
-        form.requestSubmit();
-        await new Promise((r) => setTimeout(r, 50));
-        return { submitted, invalid };
-    });
-    expect(outcome).toEqual({ submitted: false, invalid: true });
+    await preventSubmit(page, 'fe');
+    await attachEventRecorder(page.locator('#fe'), ['submit'], { mapDetail: () => null });
+    await attachEventRecorder(p, ['invalid'], { mapDetail: () => null });
+    await page.evaluate(() => (document.getElementById('fe') as HTMLFormElement).requestSubmit());
+    const outcome = await expectUnchanged(async () =>
+        (await getRecordedEvents(page)).filter((event) => event.name === 'submit' || event.name === 'invalid').map((event) => event.name));
+    expect(outcome).toEqual(['invalid']);
 
     // Recovery: a working callback formats again and clears the invalid state.
     const recovered = await p.evaluate(async (el: any) => {
@@ -481,16 +479,9 @@ test('an errors.valueFormat label override is the validation message', async ({ 
 test("<form novalidate> submits '' while the callback throws", async ({ page }) => {
     const p = page.locator('#picker-err-nv');
     await armThrowingCallback(p);
-    const outcome = await page.evaluate(async () => {
-        const form = document.getElementById('fen') as HTMLFormElement;
-        let data: string | null = null;
-        form.addEventListener('submit', (e) => {
-            data = new FormData(form).get('when') as string;
-            e.preventDefault();
-        });
-        form.requestSubmit();
-        await new Promise((r) => setTimeout(r, 50));
-        return data;
-    });
-    expect(outcome).toBe('');
+    await preventSubmit(page, 'fen');
+    // What the form submits, read while its `submit` is dispatched.
+    await attachEventRecorder(page.locator('#fen'), ['submit'], { mapDetail: (_d: any, e: Event) => new FormData(e.target as HTMLFormElement).get('when') });
+    await page.evaluate(() => (document.getElementById('fen') as HTMLFormElement).requestSubmit());
+    await expect.poll(async () => (await getRecordedEvents(page, 'submit')).map((event) => event.detail)).toEqual(['']);
 });

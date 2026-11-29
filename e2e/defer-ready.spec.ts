@@ -1,24 +1,21 @@
-import { test, expect, pickerById, calendarOf, inputOf, open, loadFixture } from './fixtures';
+import { test, expect, pickerById, calendarOf, inputOf, open, loadFixture, expectUnchanged, getRecordedEvents } from './fixtures';
 import type { Page } from './fixtures';
 
 /**
  * `defer` render gate + the core `ready` event / `ready` attribute / `isReady` / `release()` / `destroy()`.
  *
- * Fixture: test/defer-ready.html.
+ * Fixture: test/defer-ready.html (every picker's `ready` is a recorded event).
  */
 
 const PAGE = 'defer-ready';
-const log = (page: Page) => page.getByTestId('defer-ready-log');
-
-/** Lines of the ready log for one picker id. */
+/** How many times one picker fired ready. */
 async function readyCount(page: Page, id: string): Promise<number> {
-    const text = (await log(page).textContent()) ?? '';
-    return text.split('\n').filter((l) => l === `ready:${id}`).length;
+    return (await getRecordedEvents(page, { name: 'ready', currentTarget: `#${id}` })).length;
 }
 
 test.beforeEach(async ({ page }) => {
     await loadFixture(page, PAGE);
-    await expect(log(page)).toContainText('ready:plain');
+    await expect.poll(() => readyCount(page, 'plain')).toBe(1);
 });
 
 test('a non-deferred picker builds on upgrade, fires ready once and reflects the ready attribute', async ({ page }) => {
@@ -71,8 +68,7 @@ test('ready does not re-fire on a reinit or a reconnect; re-adding defer does no
         el.setAttribute('defer', '');                      // latched: must not re-hold
         await el.whenSettled();
     });
-    await page.waitForTimeout(100);
-    expect(await readyCount(page, 'plain')).toBe(1);
+    expect(await expectUnchanged(() => readyCount(page, 'plain'))).toBe(1);
     await expect(inputOf(p)).toHaveCount(1);
     await open(page, 'plain');
 });

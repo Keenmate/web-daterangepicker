@@ -1,4 +1,7 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open, loadFixture } from './fixtures';
+import {
+    test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open, loadFixture,
+    expectUnchanged, getRecordedCalls,
+} from './fixtures';
 
 /**
  * Custom rendering + lifecycle callbacks:
@@ -12,6 +15,11 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf
  */
 
 const PAGE = 'callbacks';
+
+/** How often #before-month-slow's beforeMonthChangeCallback ran. */
+async function getMonthChangeCallCount(page: Page): Promise<number> {
+    return (await getRecordedCalls(page, 'beforeMonthChangeCallback')).length;
+}
 
 test.beforeEach(async ({ page }) => {
     await loadFixture(page, PAGE);
@@ -130,19 +138,19 @@ test('rapid next clicks during a slow async beforeMonthChangeCallback move one m
     // The loader may cover the nav while the callback runs — click the button directly.
     for (let i = 0; i < 4; i++) await next.evaluate((el: HTMLElement) => el.click());
     await page.keyboard.press('PageDown');
-    expect(await page.evaluate(() => (window as any).fixture.monthChangeCalls)).toBe(1);
+    expect(await getMonthChangeCallCount(page)).toBe(1);
     await expect(title).toContainText(/June\s+2026/);
 
     await page.evaluate(() => (window as any).fixture.releaseMonthChange(true));
     await expect(title).toContainText(/July\s+2026/);
     // Settled: the refused clicks didn't queue — still one call, still July.
-    await page.waitForTimeout(100);
-    expect(await page.evaluate(() => (window as any).fixture.monthChangeCalls)).toBe(1);
-    await expect(title).toContainText(/July\s+2026/);
+    const settled = await expectUnchanged(async () => ({ calls: await getMonthChangeCallCount(page), title: await title.textContent() }));
+    expect(settled.calls).toBe(1);
+    expect(settled.title).toMatch(/July\s+2026/);
 
     // The runner is free again: the next click starts a new change.
     await next.evaluate((el: HTMLElement) => el.click());
-    await expect.poll(() => page.evaluate(() => (window as any).fixture.monthChangeCalls)).toBe(2);
+    await expect.poll(() => getMonthChangeCallCount(page)).toBe(2);
     await page.evaluate(() => (window as any).fixture.releaseMonthChange(true));
     await expect(title).toContainText(/August\s+2026/);
 });
@@ -155,9 +163,10 @@ test('a slow async beforeMonthChangeCallback refusing keeps the month (clicks me
     await next.evaluate((el: HTMLElement) => el.click());
     await next.evaluate((el: HTMLElement) => el.click());
     await page.evaluate(() => (window as any).fixture.releaseMonthChange(false));
-    await page.waitForTimeout(100);
-    await expect(title).toContainText(/June\s+2026/);
-    expect(await page.evaluate(() => (window as any).fixture.monthChangeCalls)).toBe(1);
+    // The refusal leaves June, and the click made meanwhile never starts a second change.
+    const settled = await expectUnchanged(async () => ({ calls: await getMonthChangeCallCount(page), title: await title.textContent() }));
+    expect(settled.title).toMatch(/June\s+2026/);
+    expect(settled.calls).toBe(1);
 });
 
 // BG7: a keyboard month change refocuses AFTER the new month renders (on the month-change
@@ -169,8 +178,14 @@ test('keyboard month change during a slow async beforeMonthChangeCallback focuse
     await expect(dayByDate(p, '2026-06-08')).toBeFocused();
 
     await page.keyboard.press('PageDown');
-    await page.waitForTimeout(100); // longer than the old setTimeout(0) refocus
-    await expect(title).toContainText(/June\s+2026/);
+    await expect.poll(() => getMonthChangeCallCount(page)).toBe(1);
+    // While the callback runs nothing moves (the old refocus was a setTimeout(0)).
+    const pending = await expectUnchanged(async () => ({
+        title: await title.textContent(),
+        isFocused: await dayByDate(p, '2026-06-08').evaluate((el) => el.matches(':focus')),
+    }));
+    expect(pending.title).toMatch(/June\s+2026/);
+    expect(pending.isFocused).toBe(true);
     await page.evaluate(() => (window as any).fixture.releaseMonthChange(true));
     await expect(title).toContainText(/July\s+2026/);
     await expect(p.locator('.drp__day--focused')).toHaveCount(1);
@@ -181,7 +196,7 @@ test('keyboard month change during a slow async beforeMonthChangeCallback focuse
     await page.keyboard.press('End');
     await expect(dayByDate(p, '2026-07-31')).toBeFocused();
     await page.keyboard.press('PageUp');
-    await page.waitForTimeout(100);
+    await expect.poll(() => getMonthChangeCallCount(page)).toBe(2); // the gate for June is the one released
     await page.evaluate(() => (window as any).fixture.releaseMonthChange(true));
     await expect(title).toContainText(/June\s+2026/);
     await expect(p.locator('.drp__day--focused')).toHaveCount(1);
@@ -190,7 +205,7 @@ test('keyboard month change during a slow async beforeMonthChangeCallback focuse
     // The roving grid's month edge (boundaryCallback → moveFocus): the same weekday is computed
     // from the NEW month — ArrowDown from Tue June 30 lands on Tue July 7.
     await page.keyboard.press('ArrowDown');
-    await page.waitForTimeout(100);
+    await expect.poll(() => getMonthChangeCallCount(page)).toBe(3);
     await page.evaluate(() => (window as any).fixture.releaseMonthChange(true));
     await expect(title).toContainText(/July\s+2026/);
     await expect(p.locator('.drp__day--focused')).toHaveCount(1);
@@ -202,20 +217,26 @@ test('keyboard month change during a slow async beforeMonthChangeCallback focuse
 // isDayDisabled (the day's), re-run in place when the component state changes
 // =============================================================================
 
-/** Install recording render callbacks on #render-ctx; each writes `<today label>|<isReadonly>|<isDisabled>`. */
+/**
+ * Install recording render callbacks on #render-ctx; each shows `<today label>|<isReadonly>|<isDisabled>`.
+ * The day-content and metadata callbacks are call recorders (window.fixture.kit): renderDayContentCallback
+ * records [dateString, tag, isDayDisabled], getDateMetadataCallback [tag].
+ */
 async function installRenderCtxCallbacks(p: Locator) {
     await p.evaluate((el: any) => {
+        const { createCallRecorder } = (window as any).fixture.kit;
         const tag = (ctx: any) => `${ctx.labels.text('buttons.today')}|${ctx.isReadonly}|${ctx.isDisabled}`;
-        (window as any).fixture.dayCtx = {};
         el.getMonthHeaderCallback = (ctx: any) => `H:${tag(ctx)}`;
-        el.renderDayContentCallback = (ctx: any) => {
-            (window as any).fixture.dayCtx[ctx.dateString] = { tag: tag(ctx), isDayDisabled: ctx.isDayDisabled };
-            return ctx.dayNumber === 15 ? `<i data-testid="ctx">${tag(ctx)}</i>` : null;
-        };
-        el.getDateMetadataCallback = (ctx: any) => {
-            (window as any).fixture.metaCtx = tag(ctx);
-            return ctx.dayNumber === 17 ? { isDayDisabled: true } : null;
-        };
+        el.renderDayContentCallback = createCallRecorder(
+            'renderDayContentCallback',
+            (ctx: any) => (ctx.dayNumber === 15 ? `<i data-testid="ctx">${tag(ctx)}</i>` : null),
+            { mapArgs: (ctx: any) => [ctx.dateString, tag(ctx), ctx.isDayDisabled], shouldPrintToLog: false },
+        );
+        el.getDateMetadataCallback = createCallRecorder(
+            'getDateMetadataCallback',
+            (ctx: any) => (ctx.dayNumber === 17 ? { isDayDisabled: true } : null),
+            { mapArgs: (ctx: any) => [tag(ctx)], shouldPrintToLog: false },
+        );
         el.renderSummaryCallback = (ctx: any) => `<b data-testid="sum">S:${tag(ctx)}</b>`;
         el.minDate = '2026-06-05';
         return el.whenSettled();
@@ -231,9 +252,14 @@ test('render callbacks get labels / isReadonly / isDisabled; DayContext.isDayDis
     await expect(p.locator('.drp__month-year').first()).toHaveText('H:Today|false|false');
     await expect(dayByDate(p, '2026-06-15').locator('[data-testid="ctx"]')).toHaveText('Today|false|false');
     await expect(p.locator('[data-testid="sum"]')).toHaveText('S:Today|false|false');
-    expect(await page.evaluate(() => (window as any).fixture.metaCtx)).toBe('Today|false|false');
+    expect((await getRecordedCalls<[string]>(page, 'getDateMetadataCallback')).at(-1)!.args[0]).toBe('Today|false|false');
 
-    const day = (key: string) => page.evaluate((k) => (window as any).fixture.dayCtx[k], key);
+    /** The context the day's last render saw. */
+    const day = async (dateString: string) => {
+        const calls = await getRecordedCalls<[string, string, boolean]>(page, 'renderDayContentCallback');
+        const [, dayTag, isDayDisabled] = calls.filter((call) => call.args[0] === dateString).at(-1)!.args;
+        return { tag: dayTag, isDayDisabled };
+    };
     expect((await day('2026-06-04')).isDayDisabled).toBe(true);   // before minDate
     expect((await day('2026-06-15')).isDayDisabled).toBe(false);
     // The metadata's `isDayDisabled` disables the day cell.
@@ -462,7 +488,8 @@ test('beforeSelectCallback receives ctx.subRanges and ctx.enabledDates in split 
     await dayByDate(p, '2026-06-10').click();
     await dayByDate(p, '2026-06-18').click();
 
-    const ctx = await p.evaluate((el: any) => el._lastCtx);
+    await expect.poll(async () => (await getRecordedCalls(page, 'beforeSelectCallback')).length).toBe(1);
+    const [{ args: [ctx] }] = await getRecordedCalls<[any]>(page, 'beforeSelectCallback');
     expect(ctx.hasSubRanges).toBe(true);
     expect(ctx.subRanges).toEqual([
         { start: '2026-06-10', end: '2026-06-12' },

@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open, loadFixture, getRecordedEvents, expectUnchanged } from './fixtures';
 
 /**
  * Action button visibility toggles (show-today/clear/apply) + action click
@@ -8,6 +8,11 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf
  */
 
 const PAGE = 'action-buttons';
+
+/** The actions #shortcuts ran: a custom item's id, a built-in's name. */
+async function getShortcutActions(page: Page): Promise<string[]> {
+    return (await getRecordedEvents<string>(page, { name: 'action', currentTarget: '#shortcuts' })).map((event) => event.detail);
+}
 
 test.beforeEach(async ({ page }) => {
     await loadFixture(page, PAGE);
@@ -110,7 +115,7 @@ test('an action with shortcut: Mod+T shows a keycap and runs on the chord while 
     // focus is in the input (a typing target) — a chord with a modifier still fires
     await expect(inputOf(p)).toBeFocused();
     await page.keyboard.press(chord);
-    await expect.poll(() => page.evaluate(() => (window as any).fixture.shortcutActions)).toEqual(['today']);
+    await expect.poll(() => getShortcutActions(page)).toEqual(['today']);
     await expect(inputOf(p)).not.toHaveValue('');
 });
 
@@ -119,14 +124,14 @@ test('a plain-key shortcut is skipped while typing in the input, runs from the d
     await expect(p.locator('.drp__button--custom kbd')).toHaveText('M');
 
     await page.keyboard.press('m');                                   // typing in the input
-    expect(await page.evaluate(() => (window as any).fixture.shortcutActions)).toEqual([]);
+    expect(await expectUnchanged(() => getShortcutActions(page))).toEqual([]);
 
     await dayByDate(p, '2026-06-15').focus();
     await page.keyboard.press('m');
-    await expect.poll(() => page.evaluate(() => (window as any).fixture.shortcutActions)).toEqual(['mark']);
+    await expect.poll(() => getShortcutActions(page)).toEqual(['mark']);
 
     await page.keyboard.press('Escape');                              // closed: the chord does nothing
     await expect(calendarOf(p)).not.toBeVisible();
     await page.keyboard.press('ControlOrMeta+t');
-    expect(await page.evaluate(() => (window as any).fixture.shortcutActions)).toEqual(['mark']);
+    expect(await expectUnchanged(() => getShortcutActions(page))).toEqual(['mark']);
 });

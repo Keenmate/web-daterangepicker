@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, dayByDate, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, dayByDate, loadFixture, getRenderedColors, getRenderedContrast, waitForAnimations } from './fixtures';
 
 /**
  * Basic dark-mode contrast checks.
@@ -32,61 +32,13 @@ function calendar(p: Locator): Locator {
 }
 
 /**
- * Parse a computed-style color string into [r, g, b, a] (0-255 RGB, 0-1 alpha).
- * Handles `rgb(...)` / `rgba(...)` and the modern `color(srgb r g b / a)` form that
- * Chrome returns for `color-mix()` results.
- */
-function parseColor(s: string): [number, number, number, number] {
-    const rgbMatch = s.match(/rgba?\(\s*([\d.]+)\s*,?\s*([\d.]+)\s*,?\s*([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)/);
-    if (rgbMatch) {
-        return [Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3]), rgbMatch[4] !== undefined ? Number(rgbMatch[4]) : 1];
-    }
-    const srgbMatch = s.match(/color\(\s*srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)/);
-    if (srgbMatch) {
-        return [
-            Math.round(Number(srgbMatch[1]) * 255),
-            Math.round(Number(srgbMatch[2]) * 255),
-            Math.round(Number(srgbMatch[3]) * 255),
-            srgbMatch[4] !== undefined ? Number(srgbMatch[4]) : 1
-        ];
-    }
-    throw new Error(`Unparseable color: ${s}`);
-}
-
-/** Composite `fg` over `bg` (both 0-255 RGB(A)) using normal alpha blending. */
-function compositeOver(fg: [number, number, number, number], bg: [number, number, number, number]): [number, number, number] {
-    const a = fg[3];
-    return [
-        Math.round(fg[0] * a + bg[0] * (1 - a)),
-        Math.round(fg[1] * a + bg[1] * (1 - a)),
-        Math.round(fg[2] * a + bg[2] * (1 - a))
-    ];
-}
-
-/** WCAG 2.1 relative luminance of an [r, g, b] color (0-255). */
-function relativeLuminance(rgb: [number, number, number]): number {
-    const [r, g, b] = rgb.map(c => {
-        const s = c / 255;
-        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** WCAG contrast ratio between two [r, g, b] colors. */
-function contrastRatio(a: [number, number, number], b: [number, number, number]): number {
-    const la = relativeLuminance(a);
-    const lb = relativeLuminance(b);
-    const [lighter, darker] = la > lb ? [la, lb] : [lb, la];
-    return (lighter + 0.05) / (darker + 0.05);
-}
-
-/**
  * APCA lightness contrast (Lc, APCA-W3 0.0.98G) of text on a background, both [r, g, b] 0-255.
  * The contract picks text on fills by APCA (`--base-on-<role>-text-color`) and requires
- * |Lc| >= 45 for every default fill, so fills are measured the same way here.
+ * |Lc| >= 45 for every default fill, so fills are measured the same way here. Kept here: the
+ * devkit's contrast helpers are WCAG 2 only (no APCA); the colours come from its getRenderedColors.
  */
-function apcaLc(text: [number, number, number], bg: [number, number, number]): number {
-    const y = ([r, g, b]: [number, number, number]) => {
+function apcaLc(text: readonly number[], bg: readonly number[]): number {
+    const y = ([r, g, b]: readonly number[]) => {
         const v = 0.2126729 * (r / 255) ** 2.4 + 0.7151522 * (g / 255) ** 2.4 + 0.072175 * (b / 255) ** 2.4;
         return v < 0.022 ? v + (0.022 - v) ** 1.414 : v;
     };
@@ -97,63 +49,6 @@ function apcaLc(text: [number, number, number], bg: [number, number, number]): n
     }
     const s = (yb ** 0.65 - yt ** 0.62) * 1.14;
     return s > -0.1 ? 0 : (s + 0.027) * 100;
-}
-
-/**
- * Computed colors as `rgba(…)`. The contract's formulas (`color-mix(in oklch, …)`, relative
- * colors) serialize as `oklch(…)` / `color(srgb …)`; painting one pixel on a canvas converts any
- * CSS color to 8-bit sRGB.
- */
-function toRgba(scope: Locator, colors: string[]): Promise<string[]> {
-    return scope.evaluate((_el, list) => {
-        const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-        return list.map((c) => {
-            ctx.clearRect(0, 0, 1, 1);
-            ctx.fillStyle = c;
-            ctx.fillRect(0, 0, 1, 1);
-            const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-            return `rgba(${r}, ${g}, ${b}, ${a / 255})`;
-        });
-    }, colors);
-}
-
-/** The effective [text, background] a day cell paints (backgrounds composited). */
-async function dayColors(day: Locator, container: Locator): Promise<[[number, number, number], [number, number, number]]> {
-    const [dayStyles, containerBg] = await Promise.all([
-        day.evaluate(el => {
-            const cs = getComputedStyle(el);
-            return { color: cs.color, bg: cs.backgroundColor };
-        }),
-        container.evaluate(el => getComputedStyle(el).backgroundColor)
-    ]);
-    const [c, b, cb] = await toRgba(day, [dayStyles.color, dayStyles.bg, containerBg]);
-    const effectiveBg = compositeOver(parseColor(b), parseColor(cb));
-    const effectiveText = compositeOver(parseColor(c), [...effectiveBg, 1]);
-    return [effectiveText, effectiveBg];
-}
-
-/**
- * Read the effective text-over-rendered-background contrast of a day cell.
- * Composites the cell's (possibly semi-transparent) background over the calendar's
- * background so we measure what the eye actually sees, not just the inline color values.
- */
-async function measureDayContrast(day: Locator, container: Locator): Promise<number> {
-    const [dayStyles, containerBg] = await Promise.all([
-        day.evaluate(el => {
-            const cs = getComputedStyle(el);
-            return { color: cs.color, bg: cs.backgroundColor };
-        }),
-        container.evaluate(el => getComputedStyle(el).backgroundColor)
-    ]);
-    const [c, b, cb] = await toRgba(day, [dayStyles.color, dayStyles.bg, containerBg]);
-    const text = parseColor(c);
-    const dayBg = parseColor(b);
-    const baseBg = parseColor(cb);
-    // Composite day bg over calendar bg (handles semi-transparent day highlights),
-    // then composite text over the result (handles semi-transparent text, rare but possible).
-    const effectiveBg = compositeOver(dayBg, baseBg);
-    const effectiveText = compositeOver(text, [...effectiveBg, 1]);
-    return contrastRatio(effectiveText, effectiveBg);
 }
 
 async function open(p: Locator): Promise<void> {
@@ -171,8 +66,11 @@ test('day hover state stays readable on a dark page', async ({ page }) => {
 
     const day = dayByDate(p, '2026-06-20');
     await day.hover();
+    await waitForAnimations(day); // the hover background-color transition
 
-    const ratio = await measureDayContrast(day, calendar(p));
+    // The cell's text over what is painted behind it (its possibly translucent hover background
+    // over the calendar's) — what the eye actually sees.
+    const ratio = await getRenderedContrast(day);
     // WCAG AA for non-text UI components is 3:1. Body-text AA is 4.5:1.
     // Hover state should clear the lower bar; if it doesn't, the day is illegible.
     expect(ratio, `hover contrast ratio was ${ratio.toFixed(2)}:1 — needs at least 3:1`).toBeGreaterThanOrEqual(3);
@@ -192,8 +90,11 @@ test('day hover stays readable when only the page declares color-scheme: dark', 
 
     const day = dayByDate(p, '2026-06-20');
     await day.hover();
+    await waitForAnimations(day); // the hover background-color transition
 
-    const ratio = await measureDayContrast(day, calendar(p));
+    // The cell's text over what is painted behind it (its possibly translucent hover background
+    // over the calendar's) — what the eye actually sees.
+    const ratio = await getRenderedContrast(day);
     expect(ratio, `hover contrast ratio was ${ratio.toFixed(2)}:1 — needs at least 3:1`).toBeGreaterThanOrEqual(3);
 });
 
@@ -208,8 +109,11 @@ test('day hover state stays readable with only minimal dark-theme overrides', as
 
     const day = dayByDate(p, '2026-06-20');
     await day.hover();
+    await waitForAnimations(day); // the hover background-color transition
 
-    const ratio = await measureDayContrast(day, calendar(p));
+    // The cell's text over what is painted behind it (its possibly translucent hover background
+    // over the calendar's) — what the eye actually sees.
+    const ratio = await getRenderedContrast(day);
     expect(ratio, `hover contrast ratio was ${ratio.toFixed(2)}:1 — needs at least 3:1`).toBeGreaterThanOrEqual(3);
 });
 
@@ -227,7 +131,8 @@ test('selected day stays readable on a dark page', async ({ page }) => {
     // The selected day is the accent FILL with the contract's text-on-fill (black or white
     // picked by APCA), so it is held to the contract's fill rule: |Lc| >= 45. (WCAG 2 under-
     // rates white on bright mid-tones such as the default sky accent: 2.8:1, Lc ~ 60.)
-    const [text, bg] = await dayColors(selected, calendar(p));
+    await waitForAnimations(selected);
+    const { foreground: text, background: bg } = await getRenderedColors(selected);
     const lc = Math.abs(apcaLc(text, bg));
     expect(lc, `selected day APCA contrast was Lc ${lc.toFixed(1)} — needs at least 45`).toBeGreaterThanOrEqual(45);
 });

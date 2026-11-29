@@ -18,11 +18,12 @@ function monthsOf(picker: Locator) {
     return picker.locator('.drp__month');
 }
 
-/** Resize the picker's containing `.box` and let the ~30ms-throttled RO settle. */
+/**
+ * Resize the picker's containing `.box`. The ~30ms-throttled RO and the rebuild run after it:
+ * callers wait for the state they reach (the month count) with a retrying assertion.
+ */
 async function setBoxWidth(page: Page, boxId: string, px: number) {
     await page.locator(`#${boxId}`).evaluate((el, w) => { (el as HTMLElement).style.width = `${w}px`; }, px);
-    // Throttle window is ~30ms leading+trailing; give the rebuild room to run.
-    await page.waitForTimeout(120);
 }
 
 test.beforeEach(async ({ page }) => {

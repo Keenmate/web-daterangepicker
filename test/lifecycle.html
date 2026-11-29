@@ -29,13 +29,6 @@
     <pre data-testid="lifecycle-log"></pre>
 
     <script>
-        const log = document.querySelector('[data-testid="lifecycle-log"]');
-        for (const type of ['ready', 'change']) {
-            document.addEventListener(type, (e) => {
-                if (e.target.localName !== 'web-daterangepicker') return;
-                log.textContent += `${type}:${e.target.id}\n`;
-            });
-        }
         /** Re-parent the picker into the other slot (a plain DOM move). */
         (window.fixture ??= {}).movePicker = () => {
             const el = document.getElementById('picker');
@@ -50,8 +43,13 @@
         window.components.locale = { ...(window.components.locale || {}), dateFormat: 'YYYY-MM-DD' };
     </script>
     <script type="module">
-        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
-        import '/src/index.ts';
+        import { attachEventRecorder, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        // The picker's ready / change, recorded (and printed as "<event>:<id>") before the
+        // element is defined: ready fires on upgrade.
+        const picker = document.getElementById('picker');
+        attachEventRecorder(picker, ['ready', 'change'], { renderLogLine: (name) => `${name}:${picker.id}` });
+        await import('/src/index.ts');
 
         markFixtureReady();
     </script>

@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, loadFixture } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, loadFixture, getRecordedCalls } from './fixtures';
 
 /**
  * v2.0.0 symmetric feedback API — the summary/loader/message imperative methods
@@ -209,13 +209,13 @@ test('the instance renderLoadingCallback beats the page hook; hideLoader runs it
         };
     });
     await p.evaluate(async (el: any) => {
-        (window as any).fixture.cleanups = 0;
+        const { createCallRecorder } = (window as any).fixture.kit;
         el.renderLoadingCallback = ({ context, containerElement }: any) => {
             const b = document.createElement('b');
             b.className = 'own-loader';
             b.dataset.context = context;
             containerElement.appendChild(b);
-            return () => { (window as any).fixture.cleanups++; };
+            return createCallRecorder('loaderCleanup');
         };
         await el.whenSettled();
         el.showLoader();
@@ -228,7 +228,7 @@ test('the instance renderLoadingCallback beats the page hook; hideLoader runs it
     await p.evaluate((el: any) => el.hideLoader());
     await expect(calendarOf(p).locator('.drp__loader-overlay')).toHaveCount(0);
     await expect(calendarOf(p).locator('.own-loader')).toHaveCount(0);
-    expect(await page.evaluate(() => (window as any).fixture.cleanups)).toBe(1);
+    expect(await getRecordedCalls(page, 'loaderCleanup')).toHaveLength(1);
 });
 
 // =============================================================================

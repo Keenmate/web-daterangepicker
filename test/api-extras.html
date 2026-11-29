@@ -92,14 +92,14 @@
 
     <pre data-testid="api-extras-log"></pre>
 
-    <script>
-        const apiLog = document.querySelector('[data-testid="api-extras-log"]');
-        for (const type of ['change']) {
-            document.addEventListener(type, (e) => {
-                if (e.target.localName !== 'web-daterangepicker') return;
-                apiLog.textContent += `${type}:${e.target.id}\n`;
-            });
-        }
+    <script type="module">
+        // Every picker's `change`, printed to the log as `change:<picker id>`.
+        import { attachEventRecorder } from '@keenmate/web-components-devkit/fixtures';
+
+        attachEventRecorder(document, ['change'], {
+            mapDetail: (_detail, event) => event.target.id,
+            renderLogLine: (name, id) => `${name}:${id}`,
+        });
     </script>
     <script type="module">
         import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';

@@ -1,4 +1,4 @@
-import { test, expect, pickerById, calendarOf, dayByDate, loadFixture } from './fixtures';
+import { test, expect, pickerById, calendarOf, dayByDate, loadFixture, expectUnchanged, getRecordedEvents } from './fixtures';
 import type { Locator, Page } from './fixtures';
 
 /**
@@ -9,11 +9,13 @@ import type { Locator, Page } from './fixtures';
  * connect() (NOTES.md #16 / DRP-4, fixed): disconnect() now only deactivates
  * the picker's document-level resources and connect() re-activates them.
  *
- * Fixture: test/lifecycle.html (`window.fixture.movePicker()` toggles slot A ↔ B).
+ * Fixture: test/lifecycle.html (`window.fixture.movePicker()` toggles slot A ↔ B; the picker's
+ * ready / change are recorded events).
  */
 
 const PAGE = 'lifecycle';
-const log = (page: Page) => page.getByTestId('lifecycle-log');
+/** The names of the picker's recorded events (ready / change), in order. */
+const recorded = async (page: Page) => (await getRecordedEvents(page)).map((event) => event.name);
 
 /** The visible text input (the picker also renders a light-DOM hidden form input). */
 const inputOf = (p: Locator) => p.locator('input.drp__input');
@@ -38,7 +40,7 @@ function formValue(page: Page): Promise<string | null> {
 
 test.beforeEach(async ({ page }) => {
     await loadFixture(page, PAGE);
-    await expect(log(page)).toContainText('ready:picker');
+    await expect.poll(() => recorded(page)).toContain('ready');
 });
 
 async function commitRange(page: Page): Promise<void> {
@@ -108,6 +110,5 @@ test('a move keeps a half-picked range (start chosen, end pending)', async ({ pa
 test('a move does not re-fire ready', async ({ page }) => {
     await move(page);
     await move(page);
-    await page.waitForTimeout(100);
-    await expect(log(page)).toHaveText('ready:picker\n');
+    expect(await expectUnchanged(() => recorded(page))).toEqual(['ready']);
 });

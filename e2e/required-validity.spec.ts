@@ -1,4 +1,4 @@
-import { test, expect, Page, dayByDate, loadFixture } from './fixtures';
+import { test, expect, Page, dayByDate, loadFixture, getRecordedEvents } from './fixtures';
 
 /**
  * `required` (core SPEC §6.6): while there is no complete value — nothing the form would
@@ -50,14 +50,14 @@ test('submit is blocked while empty; a picked day clears it and the form submits
         new Promise<boolean>((resolve) => el.addEventListener('invalid', () => resolve(true), { once: true })));
     await page.locator('#submit-single').click();
     expect(await invalid).toBe(true);
-    expect(await page.evaluate(() => (window as any).fixture.submits)).toBe(0);
+    expect(await getRecordedEvents(page, 'submit')).toHaveLength(0);
 
     const p = page.locator('#single');
     await p.locator('.drp__input').click();
     await dayByDate(p, '2026-06-15').click();
     expect(await validity(page, 'single')).toMatchObject({ valueMissing: false, valid: true, check: true });
     await page.locator('#submit-single').click();
-    expect(await page.evaluate(() => (window as any).fixture.submits)).toBe(1);
+    expect(await getRecordedEvents(page, 'submit')).toHaveLength(1);
 });
 
 test('clearing again (✕, clearSelection(), controller.clearSelection(), value = "") → valueMissing again', async ({ page }) => {
@@ -153,9 +153,7 @@ test('a getValueFormatCallback error stays customError, independent of required'
     pageErrors.length = 0;
 });
 
-test('reportValidity anchors on the visible input — no "anchor rejected" warning, also after a rebuild', async ({ page }) => {
-    const warnings: string[] = [];
-    page.on('console', (m) => { if (/anchor rejected/.test(m.text())) warnings.push(m.text()); });
+test('reportValidity anchors on the visible input — no "anchor rejected" warning, also after a rebuild', async ({ page, consoleMessages }) => {
     const p = page.locator('#single');
     expect(await p.evaluate((el: any) => el.reportValidity())).toBe(false);
     // A structural rebuild (inline → floating) replaces the input.
@@ -165,7 +163,7 @@ test('reportValidity anchors on the visible input — no "anchor rejected" warni
     expect(await p.evaluate((el: any) => el.reportValidity())).toBe(false);
     expect((await validity(page, 'single')).valueMissing).toBe(true);
     await expect(p.locator('.drp__input')).toHaveAttribute('aria-required', 'true');
-    expect(warnings).toEqual([]);
+    expect(consoleMessages.filter((m) => /anchor rejected/.test(m.text))).toEqual([]);
 });
 
 test('typed text that is not a complete date is empty; a complete typed date is a value', async ({ page }) => {
