@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A day cell with real keyboard focus but without `.drp__day--focused` now shows the ring (it had `outline: none`).
 - The nav ‹ ›, action buttons, message ✕, clock digits / numbers / AM-PM and compact AM-PM buttons get a
   `:focus-visible` ring (`--base-focused-outline`, else `--drp-focus-color`) instead of the browser default.
+- The phone sheet's ✕ ring: `--drp-sheet-close-focus-color`, else the page-wide `--km-sheet-close-focus-color`, else
+  `--drp-focus-color` (so a `--drp-accent-color` override recolours it) — the chain web-multiselect / grid / dropzone /
+  commandpalette use.
 - devDependency `@keenmate/base-css-variables` → `^2.3.0`.
 
 ### Added — a value too long for the field ends in an ellipsis + a full-value tooltip (2026-11-28)

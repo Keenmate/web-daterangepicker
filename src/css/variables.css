@@ -731,7 +731,7 @@
   --_km-sheet-close-border: var(--drp-sheet-close-border);
   --_km-sheet-close-border-radius: var(--drp-sheet-close-border-radius);
   --_km-sheet-close-edge-nudge: var(--drp-sheet-close-edge-nudge);
-  --_km-sheet-close-focus-color: var(--drp-sheet-close-focus-color);
+  --_km-sheet-close-focus-color: var(--drp-sheet-close-focus-color, var(--km-sheet-close-focus-color, var(--drp-focus-color)));
   /* The full-screen FRAME (core .km-sheet, added in full-screen mode): drp's documented sheet
      background / text colour / z-index drive it (these drp vars always resolve, so no fallback). */
   --_km-sheet-bg: var(--drp-fullscreen-bg);
