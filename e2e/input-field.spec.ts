@@ -74,6 +74,22 @@ test('focus: the ring is on the wrapper (:focus-within), not the input', async (
     expect(await p.locator('.drp__input').evaluate((i: Element) => getComputedStyle(i).outlineStyle)).toBe('none');
 });
 
+test('focus: border + a solid ring of --drp-focus-color make one 2px line (base-css-variables 2.3.0, no halo)', async ({ page }) => {
+    const p = pickerById(page, 'field');
+    await p.locator('.drp__input').focus();
+    // The focus colour, resolved on a probe inside the field; the border / ring settle after their transition.
+    const read = () => p.locator('.drp__input-wrapper').evaluate((w: Element) => {
+        const cs = getComputedStyle(w);
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--drp-focus-color)';
+        w.append(probe);
+        const focus = getComputedStyle(probe).color;
+        probe.remove();
+        return { borderMatches: cs.borderTopColor === focus, borderWidth: cs.borderTopWidth, shadowIsRing: cs.boxShadow === `${focus} 0px 0px 0px 1px` };
+    });
+    await expect.poll(read).toEqual({ borderMatches: true, borderWidth: '1px', shadowIsRing: true });
+});
+
 test('a press on the calendar icon / the field padding focuses the input and opens the calendar; the popover anchors to the box', async ({ page }) => {
     const p = pickerById(page, 'field');
     const g = await geo(p);

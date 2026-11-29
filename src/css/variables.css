@@ -133,6 +133,10 @@
   /* Accent Colors */
   --drp-accent-color: var(--base-primary-color, #3b82f6);
   --drp-accent-color-hover: var(--base-primary-color-hover, light-dark(color-mix(in srgb, black 15%, var(--drp-accent-color)), color-mix(in srgb, white 15%, var(--drp-accent-color))));
+  /* Keyboard-focus mark (base-css-variables 2.3.0): --base-focused-outline-color, else the contract's
+     formula on --drp-accent-color — the accent moved just far enough for 3:1 on every default surface
+     (luminance <= 0.235 light / >= 0.33 dark, linear sRGB). Every drp focus mark reads it. */
+  --drp-focus-color: var(--base-focused-outline-color, light-dark(color(from color(from var(--drp-accent-color) srgb-linear calc(r * min(1, 0.235 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) calc(g * min(1, 0.235 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) calc(b * min(1, 0.235 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))) srgb r g b), color(from color(from color(from oklch(from var(--drp-accent-color) max(l, 0.72) c h) srgb clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)) srgb-linear calc(r + (1 - r) * clamp(0, (0.33 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)) calc(g + (1 - g) * clamp(0, (0.33 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)) calc(b + (1 - b) * clamp(0, (0.33 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1))) srgb r g b)));
 
   /* Text Colors: text-color-1, and step 3 = it mixed 55% into the main bg (contract).
      text-color-on-accent = black or white by APCA contrast on the accent (contract formula);
@@ -282,13 +286,15 @@
   --drp-input-border-color: var(--base-input-border-color, light-dark(color-mix(in srgb, var(--drp-text-primary) 45%, var(--drp-main-bg)), color-mix(in srgb, var(--drp-text-primary) 35%, var(--drp-main-bg))));
   --drp-input-border: var(--base-input-border, var(--drp-border-width-base) solid var(--drp-input-border-color));
   --drp-input-border-hover: var(--base-input-border-hover, var(--drp-border-width-base) solid var(--drp-accent-color));
-  --drp-input-border-focus: var(--base-input-border-focus, var(--drp-border-width-base) solid var(--drp-accent-color));
+  --drp-input-border-focus: var(--base-input-border-focus, var(--drp-border-width-base) solid var(--drp-focus-color));
   --drp-input-placeholder-color: var(--base-input-placeholder-color, var(--drp-text-secondary));
   --drp-input-bg-disabled: var(--base-input-bg-disabled, var(--drp-disabled-bg));
 
   /* Input Focus State */
-  --drp-input-focus-shadow-color: var(--base-input-shadow-color-focus, color-mix(in srgb, var(--drp-accent-color) 5%, transparent));
-  --drp-input-focus-shadow-size: 3px;
+  /* A solid ring of the focus color outside the focus border: border + ring = one
+     --base-outline-width line (the contract's --base-input-box-shadow-focus geometry). */
+  --drp-input-focus-shadow-color: var(--base-input-shadow-color-focus, var(--drp-focus-color));
+  --drp-input-focus-shadow-size: calc(var(--base-outline-width, 2px) - var(--drp-border-width-base));
   --drp-input-icon-opacity: 0.6;
 
   /* The field (.drp__input-wrapper) is a flex row: input, ✕, calendar icon;
@@ -463,7 +469,7 @@
   --drp-compact-pill-font-size: var(--drp-font-size-2xl);
   --drp-compact-pill-padding-v: var(--drp-spacing-xs);
   --drp-compact-pill-padding-h: var(--drp-spacing-md);
-  --drp-compact-pill-focus-ring: var(--drp-accent-color);
+  --drp-compact-pill-focus-ring: var(--drp-focus-color);
   --drp-compact-sep-color: var(--drp-text-secondary);
   --drp-compact-ampm-bg: transparent;
   --drp-compact-ampm-bg-selected: var(--drp-accent-color);
@@ -502,7 +508,7 @@
   --drp-day-selected-color: var(--drp-text-color-on-accent);
   --drp-day-selected-bg-hover: var(--drp-accent-color-hover);
   --drp-day-selected-color-hover: var(--drp-day-selected-color);
-  --drp-day-focused-outline: var(--drp-accent-color);
+  --drp-day-focused-outline: var(--drp-focus-color);
   --drp-day-disabled-color: var(--drp-text-secondary);
   --drp-day-disabled-bg: var(--drp-disabled-bg);
   --drp-day-other-month-color: var(--drp-text-secondary);
@@ -515,7 +521,7 @@
   --drp-day-border-width: 2px;
   --drp-day-border-color: transparent;
   --drp-day-border: var(--drp-day-border-width) solid var(--drp-day-border-color);
-  --drp-day-focused-outline-width: 2px;
+  --drp-day-focused-outline-width: var(--base-outline-width, 2px);
   --drp-day-focused-outline-offset: 2px;
 
   /* Day Range Opacity Values — paired light/dark for adaptive contrast.

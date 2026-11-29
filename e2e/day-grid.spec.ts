@@ -65,6 +65,25 @@ test('arrows move real focus; a disabled day is skipped', async ({ page }) => {
     await expect(p.locator('.drp__day--focused')).toHaveCount(1);
 });
 
+test('the keyboard-focused day draws the --drp-focus-color ring, also without the position class', async ({ page }) => {
+    const p = page.locator('#inline');
+    await focusDay(p, '2026-06-02');
+    await page.keyboard.press('ArrowRight');
+    const ring = () => day(p, '2026-06-04').evaluate((cell: Element) => {
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--drp-focus-color)';
+        cell.append(probe);
+        const focus = getComputedStyle(probe).color;
+        probe.remove();
+        const cs = getComputedStyle(cell);
+        return { style: cs.outlineStyle, width: cs.outlineWidth, matches: cs.outlineColor === focus };
+    });
+    await expect.poll(ring).toEqual({ style: 'solid', width: '2px', matches: true });
+    // Real keyboard focus alone (the class out of sync) still shows the ring.
+    await day(p, '2026-06-04').evaluate((cell: Element) => cell.classList.remove('drp__day--focused'));
+    expect(await ring()).toEqual({ style: 'solid', width: '2px', matches: true });
+});
+
 test('Left / Right wrap the week (Sunday → next Monday)', async ({ page }) => {
     const p = page.locator('#inline');
     await focusDay(p, '2026-06-07');

@@ -29,6 +29,25 @@
 }
 
 /* ==============================================================================
+   KEYBOARD FOCUS — the picker's buttons
+   ==============================================================================
+   One readable mark (base-css-variables 2.3.0): the contract's --base-focused-outline,
+   else --drp-focus-color (its formula on the accent). The day cell, the compact pill
+   and the field draw theirs through their own knobs (calendar-grid / compact-picker /
+   controls). */
+
+.drp__nav:focus-visible,
+.drp__button:focus-visible,
+.drp__message-close:focus-visible,
+.drp__clock-header-digit:focus-visible,
+.drp__clock-number:focus-visible,
+.drp__clock-ampm-button:focus-visible,
+.drp__compact-ampm-button:focus-visible {
+  outline: var(--base-focused-outline, var(--base-outline-width, 2px) solid var(--drp-focus-color));
+  outline-offset: 2px;
+}
+
+/* ==============================================================================
    INLINE MODE MODIFIER (root state)
    ==============================================================================
    Inline-mode rendering is also tweaked at the popover container in

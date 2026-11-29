@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Changed — focus marks readable with any primary (base-css-variables 2.3.0) (2026-11-29)
+- New `--drp-focus-color`: the contract's `--base-focused-outline-color`, else the same formula on `--drp-accent-color`
+  (the accent moved just far enough for 3:1 on every default surface). A navy primary's rings went from ~1.4:1 to ~5.8:1
+  in dark mode. The default blue in light mode is unchanged.
+- The day cell outline (`--drp-day-focused-outline`), the compact time pill ring (`--drp-compact-pill-focus-ring`) and
+  the field's focus border (`--drp-input-border-focus` fallback) default to it. The knobs still override.
+- The field's 5% halo is now a solid ring of the focus color outside the focus border, so border + ring make one
+  `--base-outline-width` (2px) line. `--drp-input-focus-shadow-color` defaults to `--base-input-shadow-color-focus` /
+  `--drp-focus-color`, and `--drp-input-focus-shadow-size` to `--base-outline-width` minus the border (was 3px).
+- Focus widths read `--base-outline-width` (2px): the day outline (`--drp-day-focused-outline-width`), the pill.
+- A day cell with real keyboard focus but without `.drp__day--focused` now shows the ring (it had `outline: none`).
+- The nav ‹ ›, action buttons, message ✕, clock digits / numbers / AM-PM and compact AM-PM buttons get a
+  `:focus-visible` ring (`--base-focused-outline`, else `--drp-focus-color`) instead of the browser default.
+- devDependency `@keenmate/base-css-variables` → `^2.3.0`.
+
 ### Added — a value too long for the field ends in an ellipsis + a full-value tooltip (2026-11-28)
 - `.drp__input` has `text-overflow: ellipsis` (unfocused; focused = the normal scrolling text) instead of
   clipping mid-character. Hovering a field whose text is clipped shows the whole value in the drp tooltip

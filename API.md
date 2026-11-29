@@ -999,6 +999,7 @@ Each reads its `--base-*` token first; the defaults below apply without the cont
 | `--drp-primary-bg-hover` | stronger overlay | Active / pressed background |
 | `--drp-accent-color` | `#3b82f6` | Accent color (selected, focused) |
 | `--drp-accent-color-hover` | accent 15% toward black / white | Accent color hover |
+| `--drp-focus-color` | `--base-focused-outline-color`, else the accent moved to 3:1 (contract formula) | Keyboard-focus mark: day cell, compact pill, field border + ring, buttons |
 | `--drp-text-primary` | `light-dark(#334155, #f1f5f9)` | Primary text color |
 | `--drp-text-secondary` | text mixed 55% into the bg | Secondary text color |
 | `--drp-text-color-on-accent` | black or white by APCA on the accent | Text color on accent backgrounds |

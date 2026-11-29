@@ -26,7 +26,10 @@
     { "name": "base-disabled-opacity", "required": false, "usage": "Fade for disabled days, controls and locked regions" },
     { "name": "base-input-border-hover", "required": false, "usage": "Input border on hover" },
     { "name": "base-input-border-focus", "required": false, "usage": "Input border when focused" },
-    { "name": "base-input-shadow-color-focus", "required": false, "usage": "Input focus halo colour (one tone with pure-admin)" },
+    { "name": "base-input-shadow-color-focus", "required": false, "usage": "Input focus ring colour outside the focus border (2.3.0: the focus color)" },
+    { "name": "base-focused-outline-color", "required": false, "usage": "Readable keyboard-focus color (drives --drp-focus-color)" },
+    { "name": "base-focused-outline", "required": false, "usage": "Keyboard-focus outline of the picker's buttons" },
+    { "name": "base-outline-width", "required": false, "usage": "Focus mark width (day outline, compact pill, field ring, buttons)" },
     { "name": "base-input-placeholder-color", "required": false, "usage": "Placeholder text color" },
     { "name": "base-input-bg-disabled", "required": false, "usage": "Disabled input background (light-dark aware; drives --drp-input-bg-disabled)" },
     { "name": "base-input-icon-color", "required": false, "usage": "Field-clear (✕) glyph color (light-dark aware; drives --drp-input-clear-color)" },
@@ -105,6 +108,7 @@
     { "name": "drp-primary-bg-hover", "category": "surface", "usage": "Primary background hover" },
 
     { "name": "drp-accent-color", "category": "accent", "usage": "Primary accent color" },
+    { "name": "drp-focus-color", "category": "accent", "usage": "Keyboard-focus mark color (--base-focused-outline-color, else the contract formula on the accent: 3:1 on every surface)" },
     { "name": "drp-accent-color-hover", "category": "accent", "usage": "Accent color on hover" },
 
     { "name": "drp-text-primary", "category": "text", "usage": "Primary text color" },
@@ -166,8 +170,8 @@
     { "name": "drp-input-border-focus", "category": "input", "usage": "Input border when focused" },
     { "name": "drp-input-placeholder-color", "category": "input", "usage": "Placeholder text color" },
     { "name": "drp-input-bg-disabled", "category": "input", "usage": "Disabled input background" },
-    { "name": "drp-input-focus-shadow-color", "category": "input", "usage": "Input focus shadow color" },
-    { "name": "drp-input-focus-shadow-size", "category": "input", "usage": "Input focus shadow size" },
+    { "name": "drp-input-focus-shadow-color", "category": "input", "usage": "Input focus ring color (outside the focus border)" },
+    { "name": "drp-input-focus-shadow-size", "category": "input", "usage": "Input focus ring width (default: --base-outline-width minus the border, so border + ring = one 2px line)" },
     { "name": "drp-input-icon-opacity", "category": "input", "usage": "Input calendar icon opacity" },
 
 

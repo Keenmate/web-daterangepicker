@@ -176,9 +176,11 @@ to find calendar content.
 the most reliable a11y story is to keep the date input itself labeled
 correctly (via `<label for="…">` in your host markup) and rely on the
 summary block text for committed-range feedback. The day cell focus
-outline follows arrow-key navigation; its colour is the theme accent
-(`--drp-day-focused-outline`), so check its contrast against your
-calendar background — especially in dark mode with a dark primary colour.
+outline follows arrow-key navigation. Every focus mark (day outline,
+compact pill, field border + ring, buttons) uses `--drp-focus-color` —
+the contract's `--base-focused-outline-color`, else the same formula on
+`--drp-accent-color`: the accent moved just far enough for 3:1 on every
+default surface, so a dark primary stays visible in dark mode.
 
 ## Color contrast
 
