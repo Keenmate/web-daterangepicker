@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, dayByDate } from './fixtures';
+import { test, expect, Page, Locator, dayByDate, loadFixture } from './fixtures';
 
 /**
  * Basic dark-mode contrast checks.
@@ -17,7 +17,7 @@ import { test, expect, Page, Locator, dayByDate } from './fixtures';
  * Fixture: test/dark-mode.html (all pickers pinned to initial-date="2026-06-15").
  */
 
-const PAGE = '/test/dark-mode.html';
+const PAGE = 'dark-mode';
 
 function picker(page: Page, id: string): Locator {
     return page.locator(`#${id}`);
@@ -162,7 +162,7 @@ async function open(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('day hover state stays readable on a dark page', async ({ page }) => {

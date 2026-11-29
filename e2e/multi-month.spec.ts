@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, open, dayByDate, inputOf } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, open, dayByDate, inputOf, loadFixture } from './fixtures';
 
 /**
  * Multi-month rendering: visible-month-count, horizontal / grid layout,
@@ -7,7 +7,7 @@ import { test, expect, Page, Locator, pickerById, calendarOf, open, dayByDate, i
  * Fixture: test/multi-month.html
  */
 
-const PAGE = '/test/multi-month.html';
+const PAGE = 'multi-month';
 
 function months(p: Locator) {
     return p.locator('.drp__month');
@@ -26,7 +26,7 @@ function prevNavAt(p: Locator, index: number) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================

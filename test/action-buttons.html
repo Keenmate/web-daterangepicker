@@ -55,13 +55,13 @@
         <script type="module">
             await customElements.whenDefined('web-daterangepicker');
             const p = document.getElementById('shortcuts');
-            window.__shortcutActions = [];
+            window.fixture.shortcutActions = [];
             p.actionButtons = [
                 { action: 'today', shortcut: 'Mod+T' },
                 { action: 'custom', id: 'mark', text: 'Mark', shortcut: 'm' },
                 { action: 'clear' },
             ];
-            p.addEventListener('action', (e) => window.__shortcutActions.push(e.detail.id ?? e.detail.action));
+            p.addEventListener('action', (e) => window.fixture.shortcutActions.push(e.detail.id ?? e.detail.action));
         </script>
     </div>
 
@@ -71,6 +71,11 @@
         window.components = window.components || {};
         window.components.locale = { ...(window.components.locale || {}), dateFormat: 'YYYY-MM-DD' };
     </script>
-    <script type="module" src="/src/index.ts"></script>
+    <script type="module">
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import '/src/index.ts';
+
+        markFixtureReady();
+    </script>
 </body>
 </html>

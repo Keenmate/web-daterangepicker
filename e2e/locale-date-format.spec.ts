@@ -1,4 +1,4 @@
-import { test, expect, pickerById, inputOf, dayByDate } from './fixtures';
+import { test, expect, pickerById, inputOf, dayByDate, loadFixture } from './fixtures';
 
 /**
  * Unset `date-format-mask` = the locale's own format through core `/locale`
@@ -9,10 +9,10 @@ import { test, expect, pickerById, inputOf, dayByDate } from './fixtures';
  * Fixture: test/locale-date-format.html
  */
 
-const PAGE = '/test/locale-date-format.html';
+const PAGE = 'locale-date-format';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 const valueOf = (page: import('@playwright/test').Page, id: string) =>

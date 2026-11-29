@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, open } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, open, loadFixture } from './fixtures';
 
 /**
  * Verifies the v1.12.1 actions/summary CSS contract:
@@ -11,7 +11,7 @@ import { test, expect, Page, Locator, pickerById, calendarOf, open } from './fix
  * Fixture: test/summary-actions.html — two pickers (single, range).
  */
 
-const PAGE = '/test/summary-actions.html';
+const PAGE = 'summary-actions';
 
 function actionsOf(picker: Locator) {
     return picker.locator('.drp__actions');
@@ -22,7 +22,7 @@ function summaryOf(picker: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('single mode: actions row has no border-top', async ({ page }) => {

@@ -338,7 +338,7 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
     // gate is core's (SPEC §6.3): while it holds, core runs no reinit() at all.
     if (!this.isConnected) return;
     // A structural change on a live picker carries the committed selection across
-    // the rebuild (FINDINGS #21) — otherwise state reset to empty while the input
+    // the rebuild (NOTES #21) — otherwise state reset to empty while the input
     // kept the old text. The first build has nothing to carry.
     if (this.#picker) this.#rebuildPreservingSelection();
     else this.#buildPicker();
@@ -1196,7 +1196,7 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
   /** Align items within the rolling year/month selector (`flex-start` | `center` | `flex-end`). */
   setRollingItemAlignment(alignment: 'flex-start' | 'center' | 'flex-end'): void {
     // On the host (inherits into the shadow tree, beats the `:host` default) so it
-    // survives a rebuild of the `.drp__picker` node (FINDINGS #15).
+    // survives a rebuild of the `.drp__picker` node (NOTES #15).
     this.style.setProperty('--drp-rolling-item-justify-content', alignment);
   }
 
@@ -1259,7 +1259,7 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
   get selectedDatetime(): Date | null { this.flush(); return this.#picker?.selectedDatetime || null; }
   set selectedDatetime(value: Date | string | null) { this.flush(); if (this.#picker) { this.#picker.selectedDatetime = value; this.#afterSelectionSet(); } }
 
-  /** A programmatic selection write: keep the submitted form value and the ✕ in sync (FINDINGS #24). */
+  /** A programmatic selection write: keep the submitted form value and the ✕ in sync (NOTES #24). */
   #afterSelectionSet(): void {
     this.#refreshFormValue();
     this.#updateInputClear();

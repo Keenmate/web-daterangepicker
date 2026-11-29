@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * Device-adaptive presentation (SPEC §12.9) on DESKTOP (fine pointer). `auto`
@@ -9,7 +9,7 @@ import { test, expect } from './fixtures';
  */
 
 test('auto → floating: no full-screen sheet on a mouse device', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.evaluate(el => (el as any).open());
@@ -19,7 +19,7 @@ test('auto → floating: no full-screen sheet on a mouse device', async ({ page 
 });
 
 test('forced presentation="fullscreen" opens full-screen even on desktop', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.evaluate(el => el.setAttribute('presentation', 'fullscreen'));
@@ -37,7 +37,7 @@ const openClass = (host: import('@playwright/test').Locator) =>
   });
 
 test('instance responsive map: { device: { desktop: { presentation: "modal" } } } opens the modal, never reflects', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.evaluate((el: any) => { el.responsive = { device: { desktop: { presentation: 'modal' } } }; });
@@ -48,7 +48,7 @@ test('instance responsive map: { device: { desktop: { presentation: "modal" } } 
 
 test('breakpoint axis follows the window width on a mouse device; the old device-keyed shape is ignored', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 900 });  // narrowed desktop: device desktop, breakpoint mobile
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   // pre-rc15 shape: warns once and is ignored
@@ -67,7 +67,7 @@ test('breakpoint axis follows the window width on a mouse device; the old device
 });
 
 test('instance responsiveCallback receives the device class and its result applies', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   const seen = await host.evaluate(async (el: any) => {
@@ -81,7 +81,7 @@ test('instance responsiveCallback receives the device class and its result appli
 });
 
 test('per-tag page rule applies, but an explicit presentation attribute on an instance wins', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   await page.locator('#picker').waitFor();
   await page.evaluate(() => {
     (window as any).components['web-daterangepicker'].responsive = { device: { desktop: { presentation: 'modal' } } };

@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, open } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, open, loadFixture } from './fixtures';
 
 /**
  * Day-cell tooltip (Floating UI), action-button tooltip, and the
@@ -8,14 +8,14 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, open } 
  * Fixture: test/tooltips.html
  */
 
-const PAGE = '/test/tooltips.html';
+const PAGE = 'tooltips';
 
 function dayTooltip(p: Locator) {
     return p.locator('.drp__tooltip');
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================

@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * Regression: a structural flip destroys + rebuilds the picker while its input
@@ -15,7 +15,7 @@ test('structural flip leaves no zombie floating picker on the reused input', asy
     if (m.type() === 'warning' || m.type() === 'error') warnings.push(m.text());
   });
 
-  await page.goto('/test/mode-flip.html');
+  await loadFixture(page, 'mode-flip');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.evaluate(el => { (el.shadowRoot!.querySelector('input') as any).__reuseMark = true; });
@@ -45,7 +45,7 @@ test('structural flip leaves no zombie floating picker on the reused input', asy
 // ── selection-mode / picker-mode flip: the input always shows what the selection holds ──
 
 test('range → single flip: the range can not carry over, so the input text is cleared too', async ({ page }) => {
-  await page.goto('/test/mode-flip.html');
+  await loadFixture(page, 'mode-flip');
   const host = page.locator('#flip');
   await host.evaluate((el: any) => { el.selectedRanges = [{ start: new Date(2026, 5, 10), end: new Date(2026, 5, 14) }]; });
   await expect(host.locator('input.drp__input')).toHaveValue('2026-06-10 - 2026-06-14');
@@ -57,7 +57,7 @@ test('range → single flip: the range can not carry over, so the input text is 
 });
 
 test('single → multiple flip: the date carries over, reformatted for multiple mode', async ({ page }) => {
-  await page.goto('/test/mode-flip.html');
+  await loadFixture(page, 'mode-flip');
   const host = page.locator('#flip');
   await host.evaluate((el: any) => el.setAttribute('selection-mode', 'single'));
   await host.evaluate((el: any) => { el.selectedDate = new Date(2026, 5, 10); });
@@ -70,7 +70,7 @@ test('single → multiple flip: the date carries over, reformatted for multiple 
 });
 
 test('range → multiple flip: the range carries over as one range', async ({ page }) => {
-  await page.goto('/test/mode-flip.html');
+  await loadFixture(page, 'mode-flip');
   const host = page.locator('#flip');
   await host.evaluate((el: any) => { el.selectedRanges = [{ start: new Date(2026, 5, 10), end: new Date(2026, 5, 14) }]; });
   await host.evaluate((el: any) => el.setAttribute('selection-mode', 'multiple'));
@@ -79,7 +79,7 @@ test('range → multiple flip: the range carries over as one range', async ({ pa
 });
 
 test('datetime → date flip: the date part carries over and the time is dropped from the text', async ({ page }) => {
-  await page.goto('/test/mode-flip.html');
+  await loadFixture(page, 'mode-flip');
   const host = page.locator('#flip-dt');
   await host.evaluate((el: any) => { el.selectedDatetime = new Date(2026, 5, 10, 14, 30); });
   await expect(host.locator('input.drp__input')).toHaveValue('2026-06-10 14:30');
@@ -90,7 +90,7 @@ test('datetime → date flip: the date part carries over and the time is dropped
 });
 
 test('datetime → time flip keeps the time; date → time clears the stale date text', async ({ page }) => {
-  await page.goto('/test/mode-flip.html');
+  await loadFixture(page, 'mode-flip');
   const dt = page.locator('#flip-dt');
   await dt.evaluate((el: any) => { el.selectedDatetime = new Date(2026, 5, 10, 14, 30); });
   await dt.evaluate((el: any) => el.setAttribute('picker-mode', 'time'));

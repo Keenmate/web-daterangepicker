@@ -1,4 +1,4 @@
-import { test, expect, pickerById, dayByDate, open } from './fixtures';
+import { test, expect, pickerById, dayByDate, open, loadFixture } from './fixtures';
 
 /**
  * Action-button icons are data read by core `renderIcon` (SPEC §12.33): markup raw, a built-in name masked (no hook
@@ -15,7 +15,7 @@ const BUTTONS = [
 ];
 
 test.beforeEach(async ({ page }) => {
-    await page.goto('/test/icons.html');
+    await loadFixture(page, 'icons');
     await page.waitForFunction(() => !!customElements.get('web-daterangepicker'));
 });
 
@@ -52,7 +52,7 @@ test('the element hook beats the page hook; null falls through; a built-in never
             return name === 'star' ? '<b class="mine"></b>' : null;
         };
         el.actionButtons = buttons;
-        (window as any).__calls = calls;
+        (window as any).fixture.calls = calls;
         return el.whenSettled();
     }, BUTTONS);
     // Element hook answered 'star' → the page hook is not asked for it.
@@ -61,7 +61,7 @@ test('the element hook beats the page hook; null falls through; a built-in never
     await expect(icon(page, 'font').locator('b.page-fasolidfaflag')).toHaveCount(1);
     // Built-in stays the mask.
     await expect(icon(page, 'builtin').locator('.km-icon.drp__icon--check')).toHaveCount(1);
-    const calls: string[] = await page.evaluate(() => (window as any).__calls);
+    const calls: string[] = await page.evaluate(() => (window as any).fixture.calls);
     expect(calls).toContain('el:star:web-daterangepicker:drp:true:word');
     expect(calls).not.toContain('page:star');
     expect(calls).toContain('page:fa-solid fa-flag');

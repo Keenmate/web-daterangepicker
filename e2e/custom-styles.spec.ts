@@ -1,4 +1,4 @@
-import { test, expect, pickerById, calendarOf } from './fixtures';
+import { test, expect, pickerById, calendarOf, loadFixture } from './fixtures';
 
 /**
  * Custom CSS through core createCustomStyles() (rulebook C-CA-15): the page layer
@@ -9,14 +9,14 @@ import { test, expect, pickerById, calendarOf } from './fixtures';
  * Fixture: test/custom-styles.html
  */
 
-const PAGE = '/test/custom-styles.html';
+const PAGE = 'custom-styles';
 const PAGE_CSS = '.drp__picker { outline: 3px solid rgb(255, 0, 0); }';
 
 const outlineColor = (id: string) => (page: import('@playwright/test').Page) =>
     calendarOf(pickerById(page, id)).evaluate((el) => getComputedStyle(el).outlineColor);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.evaluate(async () => {
         await customElements.whenDefined('web-daterangepicker');
         for (const el of document.querySelectorAll('web-daterangepicker')) await (el as any).whenReady();

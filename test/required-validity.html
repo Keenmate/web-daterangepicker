@@ -60,8 +60,13 @@
     </script>
     <script type="module">
         import '/src/index.ts';
-        window.submits = 0;
-        document.getElementById('fs').addEventListener('submit', (e) => { e.preventDefault(); window.submits++; });
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+        window.fixture.submits = 0;
+        document.getElementById('fs').addEventListener('submit', (e) => { e.preventDefault(); window.fixture.submits++; });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

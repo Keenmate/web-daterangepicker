@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, open } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, open, loadFixture } from './fixtures';
 
 /**
  * renderDayCallback (full replacement), getCustomStylesCallback,
@@ -8,10 +8,10 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, open } 
  * Fixture: test/callbacks-extra.html
  */
 
-const PAGE = '/test/callbacks-extra.html';
+const PAGE = 'callbacks-extra';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================
@@ -30,16 +30,16 @@ test('a metadata-disabled day (specialDates) reports isDayDisabled: true in the 
     const p = await open(page, 'meta-disabled-render');
 
     await expect(dayByDate(p, '2026-06-18')).toHaveClass(/drp__day--disabled/);
-    await expect.poll(() => page.evaluate(() => (window as any).__dayDisabledRender['2026-06-18'])).toBe(true);
-    expect(await page.evaluate(() => (window as any).__dayDisabledRender['2026-06-17'])).toBe(false);
+    await expect.poll(() => page.evaluate(() => (window as any).fixture.dayDisabledRender['2026-06-18'])).toBe(true);
+    expect(await page.evaluate(() => (window as any).fixture.dayDisabledRender['2026-06-17'])).toBe(false);
 });
 
 test('a metadata-disabled day (getDateMetadataCallback) reports isDayDisabled: true in the renderDayContentCallback ctx', async ({ page }) => {
     const p = await open(page, 'meta-disabled-content');
 
     await expect(dayByDate(p, '2026-06-19')).toHaveClass(/drp__day--disabled/);
-    await expect.poll(() => page.evaluate(() => (window as any).__dayDisabledContent['2026-06-19'])).toBe(true);
-    expect(await page.evaluate(() => (window as any).__dayDisabledContent['2026-06-20'])).toBe(false);
+    await expect.poll(() => page.evaluate(() => (window as any).fixture.dayDisabledContent['2026-06-19'])).toBe(true);
+    expect(await page.evaluate(() => (window as any).fixture.dayDisabledContent['2026-06-20'])).toBe(false);
 });
 
 // =============================================================================

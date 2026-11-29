@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open, loadFixture } from './fixtures';
 
 /**
  * Action button visibility toggles (show-today/clear/apply) + action click
@@ -7,10 +7,10 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf
  * Fixture: test/action-buttons.html
  */
 
-const PAGE = '/test/action-buttons.html';
+const PAGE = 'action-buttons';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================
@@ -110,7 +110,7 @@ test('an action with shortcut: Mod+T shows a keycap and runs on the chord while 
     // focus is in the input (a typing target) — a chord with a modifier still fires
     await expect(inputOf(p)).toBeFocused();
     await page.keyboard.press(chord);
-    await expect.poll(() => page.evaluate(() => (window as any).__shortcutActions)).toEqual(['today']);
+    await expect.poll(() => page.evaluate(() => (window as any).fixture.shortcutActions)).toEqual(['today']);
     await expect(inputOf(p)).not.toHaveValue('');
 });
 
@@ -119,14 +119,14 @@ test('a plain-key shortcut is skipped while typing in the input, runs from the d
     await expect(p.locator('.drp__button--custom kbd')).toHaveText('M');
 
     await page.keyboard.press('m');                                   // typing in the input
-    expect(await page.evaluate(() => (window as any).__shortcutActions)).toEqual([]);
+    expect(await page.evaluate(() => (window as any).fixture.shortcutActions)).toEqual([]);
 
     await dayByDate(p, '2026-06-15').focus();
     await page.keyboard.press('m');
-    await expect.poll(() => page.evaluate(() => (window as any).__shortcutActions)).toEqual(['mark']);
+    await expect.poll(() => page.evaluate(() => (window as any).fixture.shortcutActions)).toEqual(['mark']);
 
     await page.keyboard.press('Escape');                              // closed: the chord does nothing
     await expect(calendarOf(p)).not.toBeVisible();
     await page.keyboard.press('ControlOrMeta+t');
-    expect(await page.evaluate(() => (window as any).__shortcutActions)).toEqual(['mark']);
+    expect(await page.evaluate(() => (window as any).fixture.shortcutActions)).toEqual(['mark']);
 });

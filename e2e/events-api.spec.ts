@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, loadFixture } from './fixtures';
 
 /**
  * Public events (`change`, `action`) and the programmatic property API
@@ -9,7 +9,7 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf
  * Fixture: test/events-api.html
  */
 
-const PAGE = '/test/events-api.html';
+const PAGE = 'events-api';
 
 async function captureEvent(picker: Locator, name: string) {
     await picker.evaluate((el: any, evtName: string) => {
@@ -24,7 +24,7 @@ async function getCaptured(picker: Locator, name: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================

@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, loadFixture } from './fixtures';
 
 /**
  * The five `disabledDatesHandling` strategies. Each picker has
@@ -12,7 +12,7 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf
  * Fixture: test/disabled-handling.html
  */
 
-const PAGE = '/test/disabled-handling.html';
+const PAGE = 'disabled-handling';
 
 async function captureChange(p: Locator) {
     await p.evaluate((el: any) => {
@@ -34,7 +34,7 @@ async function open(page: Page, id: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================

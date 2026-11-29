@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, dayByDate } from './fixtures';
+import { test, expect, Page, Locator, dayByDate, loadFixture } from './fixtures';
 
 /**
  * Form association. `<web-daterangepicker>` submits a stable ISO value under its
@@ -14,7 +14,7 @@ import { test, expect, Page, Locator, dayByDate } from './fixtures';
  * Fixture: test/form-association.html
  */
 
-const PAGE = '/test/form-association.html';
+const PAGE = 'form-association';
 
 // The VISIBLE input only — the light-DOM hidden form input is also an <input>.
 function visibleInput(p: Locator) {
@@ -36,7 +36,7 @@ function formValues(page: Page, formId: string, name = 'range[]') {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('el.form resolves the containing form (and event.target.form does too)', async ({ page }) => {
@@ -219,9 +219,9 @@ test('form.reset() and a `value` assignment are silent — no change / month-cha
     // but neither path fires month-change.
     const p = page.locator('#picker-default');
     await p.evaluate((el: any) => {
-        (window as any).__resetEvents = [];
+        (window as any).fixture.resetEvents = [];
         for (const n of ['change', 'month-change', 'action', 'open', 'close']) {
-            el.addEventListener(n, () => (window as any).__resetEvents.push(n));
+            el.addEventListener(n, () => (window as any).fixture.resetEvents.push(n));
         }
     });
     await p.evaluate((el: any) => { el.value = '2026-09-01 - 2026-09-03'; });
@@ -229,7 +229,7 @@ test('form.reset() and a `value` assignment are silent — no change / month-cha
     await page.locator('#reset-default').click();
     await expect(visibleInput(p)).toHaveValue('2026-06-10 - 2026-06-14');
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50))));
-    expect(await page.evaluate(() => (window as any).__resetEvents)).toEqual([]);
+    expect(await page.evaluate(() => (window as any).fixture.resetEvents)).toEqual([]);
 });
 
 test('an invalid value attribute warns, leaves the selection empty and the attribute untouched', async ({ page }) => {
@@ -411,20 +411,20 @@ test('range json: a clicked range is a one-item list; several ranges list each',
 async function armThrowingCallback(p: Locator) {
     return p.evaluate(async (el: any) => {
         const w = window as any;
-        w.__fmtErrors = [];
-        w.__twin = 0;
-        el.addEventListener('value-format-error', (e: any) => w.__fmtErrors.push({
+        w.fixture.fmtErrors = [];
+        w.fixture.twin = 0;
+        el.addEventListener('value-format-error', (e: any) => w.fixture.fmtErrors.push({
             message: e.detail.error?.message, items: e.detail.value.items,
         }));
-        el.onValueFormatError = () => { w.__twin++; };
+        el.onValueFormatError = () => { w.fixture.twin++; };
         el.getValueFormatCallback = () => { throw new Error('boom'); };
         await el.whenSettled();
         return {
             value: el.value,
             customError: el.validity.customError,
             message: el.validationMessage,
-            errors: w.__fmtErrors,
-            twin: w.__twin,
+            errors: w.fixture.fmtErrors,
+            twin: w.fixture.twin,
         };
     });
 }

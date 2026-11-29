@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * Touch drag-to-adjust. The drag handlers were converted from mouse events to
@@ -13,7 +13,7 @@ import { test, expect } from './fixtures';
 test.use({ hasTouch: true });
 
 test('touch pointer events on a range endpoint adjust the range', async ({ page }) => {
-  await page.goto('/test/drag-adjust.html');
+  await loadFixture(page, 'drag-adjust');
   const host = page.locator('#range');
   await host.waitFor();
   await host.evaluate(el => el.setAttribute('presentation', 'floating'));
@@ -62,7 +62,7 @@ async function touch(page: import('@playwright/test').Page, steps: { type: 'touc
 }
 
 async function openFloating(page: import('@playwright/test').Page) {
-  await page.goto('/test/drag-adjust.html');
+  await loadFixture(page, 'drag-adjust');
   const host = page.locator('#range');
   await host.waitFor();
   await host.evaluate(el => el.setAttribute('presentation', 'floating'));

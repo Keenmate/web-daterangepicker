@@ -1,4 +1,4 @@
-import { test, expect, Page } from './fixtures';
+import { test, expect, Page, loadFixture } from './fixtures';
 
 /**
  * Icon glyphs and --drp-rem chain to the shared --base-* / --base-icon-* contract
@@ -9,10 +9,10 @@ import { test, expect, Page } from './fixtures';
  * Fixture: test/icon-theming.html
  */
 
-const PAGE = '/test/icon-theming.html';
+const PAGE = 'icon-theming';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // Custom properties cross the shadow boundary via normal inheritance, and the

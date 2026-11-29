@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, loadFixture } from './fixtures';
 
 /**
  * The core interaction model (web-components-core `/actions`, SPEC §12.5 / §12.12):
@@ -11,14 +11,14 @@ import { test, expect, Page, Locator, pickerById, calendarOf } from './fixtures'
  * Fixture: test/context-callbacks.html.
  */
 
-const PAGE = '/test/context-callbacks.html';
+const PAGE = 'context-callbacks';
 
 function buttonByText(p: Locator, text: string) {
     return p.locator('.drp__button', { hasText: text });
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await expect(calendarOf(pickerById(page, 'ctx-actions'))).toBeVisible();
 });
 

@@ -9,7 +9,12 @@
          landscape side nav bar / camera cutout (see fullscreen.css). -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Test — presentation (device-adaptive)</title>
-    <script type="module" src="/src/index.ts"></script>
+    <script type="module">
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import '/src/index.ts';
+
+        markFixtureReady();
+    </script>
     <style>
         body { font-family: system-ui, sans-serif; margin: 2rem; }
     </style>

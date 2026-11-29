@@ -1,4 +1,4 @@
-import { test, expect, pickerById, calendarOf, inputOf, open } from './fixtures';
+import { test, expect, pickerById, calendarOf, inputOf, open, loadFixture } from './fixtures';
 import type { Locator } from './fixtures';
 
 /**
@@ -8,7 +8,7 @@ import type { Locator } from './fixtures';
  * Fixture: test/time-options.html (clock pinned to 2026-05-22 10:00:00).
  */
 
-const PAGE = '/test/time-options.html';
+const PAGE = 'time-options';
 
 function list(p: Locator, name: string): Locator {
     return p.locator(`[data-time-list="${name}"]`);
@@ -27,7 +27,7 @@ async function setAttr(p: Locator, name: string, value: string | null): Promise<
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('hour-cycle', () => {

@@ -29,6 +29,11 @@
             custom-styles=".drp__picker { outline-color: rgb(0, 128, 0); }"></web-daterangepicker>
     </div>
 
-    <script type="module" src="/src/index.ts"></script>
+    <script type="module">
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import '/src/index.ts';
+
+        markFixtureReady();
+    </script>
 </body>
 </html>

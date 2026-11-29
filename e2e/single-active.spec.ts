@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Cross-component "one overlay open at a time" — opening a calendar dismisses any other
@@ -9,13 +9,13 @@ import { test, expect, Page, Locator } from './fixtures';
  * Fixture: test/single-active.html — two floating single-date pickers side by side.
  */
 
-const PAGE = '/test/single-active.html';
+const PAGE = 'single-active';
 
 const calendarOf = (p: Locator): Locator => p.locator('.drp__picker');
 const inputOf = (p: Locator): Locator => p.locator('input');
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('opening a second datepicker closes the first', async ({ page }) => {

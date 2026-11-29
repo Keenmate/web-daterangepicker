@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, inputOf } from './fixtures';
+import { test, expect, Page, Locator, pickerById, inputOf, loadFixture } from './fixtures';
 
 /**
  * Progressive input masking: as the user types digits, the picker auto-inserts
@@ -9,7 +9,7 @@ import { test, expect, Page, Locator, pickerById, inputOf } from './fixtures';
  * Fixture: test/input-behavior.html
  */
 
-const PAGE = '/test/input-behavior.html';
+const PAGE = 'input-behavior';
 
 async function typeInto(p: Locator, text: string) {
     const inp = inputOf(p);
@@ -18,7 +18,7 @@ async function typeInto(p: Locator, text: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================
@@ -128,7 +128,7 @@ test.describe('paste', () => {
     test('paste: the pasted text is cleaned to digits + separators and masked', async ({ page }) => {
         const inp = inputOf(pickerById(page, 'iso'));
         await inp.focus();
-        const isPrevented = await inp.evaluate((el: HTMLInputElement) => (window as any).__paste(el, ' 2026/06/10\r\n'));
+        const isPrevented = await inp.evaluate((el: HTMLInputElement) => (window as any).fixture.paste(el, ' 2026/06/10\r\n'));
         expect(isPrevented).toBe(true);
         await expect(inp).toHaveValue('2026-06-10');
     });
@@ -136,7 +136,7 @@ test.describe('paste', () => {
     test('paste: DD.MM.YYYY mask applies to the pasted digits', async ({ page }) => {
         const inp = inputOf(pickerById(page, 'eu'));
         await inp.focus();
-        await inp.evaluate((el: HTMLInputElement) => (window as any).__paste(el, '10062026'));
+        await inp.evaluate((el: HTMLInputElement) => (window as any).fixture.paste(el, '10062026'));
         await expect(inp).toHaveValue('10.06.2026');
     });
 });

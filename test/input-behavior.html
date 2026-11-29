@@ -45,7 +45,7 @@
             configurable: true,
             value: { writeText: () => Promise.resolve(), readText: () => Promise.resolve('') },
         });
-        window.__paste = (input, text) => {
+        (window.fixture ??= {}).paste = (input, text) => {
             const data = new DataTransfer();
             data.setData('text/plain', text);
             const event = new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true });
@@ -53,6 +53,11 @@
             return event.defaultPrevented;
         };
     </script>
-    <script type="module" src="/src/index.ts"></script>
+    <script type="module">
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import '/src/index.ts';
+
+        markFixtureReady();
+    </script>
 </body>
 </html>

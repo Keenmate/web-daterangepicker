@@ -1015,7 +1015,7 @@ export function commit(picker: any) {
     // Take the staged selection, and clear it BEFORE the deferred onChange fires:
     // the host bridge suppresses onChange while a selection is still pending (that's
     // how a staged pick stays silent until Apply), so clearing it after the call
-    // swallowed every Apply's select/change and form-value refresh (FINDINGS #17).
+    // swallowed every Apply's select/change and form-value refresh (NOTES #17).
     const pending = picker.pendingSelection;
     picker.pendingSelection = null;
 

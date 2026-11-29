@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, dayByDate } from './fixtures';
+import { test, expect, Page, Locator, pickerById, dayByDate, loadFixture } from './fixtures';
 
 /**
  * A valid date TYPED into the input becomes the value — native <input> semantics:
@@ -8,12 +8,12 @@ import { test, expect, Page, Locator, pickerById, dayByDate } from './fixtures';
  * Fixture: test/typed-value.html
  */
 
-const PAGE = '/test/typed-value.html';
+const PAGE = 'typed-value';
 
 const textInput = (p: Locator) => p.locator('input.drp__input');
 const value = (p: Locator) => p.evaluate((el: any) => el.value);
-const changes = (page: Page, id: string) => page.evaluate((i) => (window as any).__changes[i] ?? [], id);
-const formValue = (page: Page, name: string) => page.evaluate((n) => (window as any).__formValue(n), name);
+const changes = (page: Page, id: string) => page.evaluate((i) => (window as any).fixture.changes[i] ?? [], id);
+const formValue = (page: Page, name: string) => page.evaluate((n) => (window as any).fixture.formValue(n), name);
 
 async function typeInto(p: Locator, text: string) {
     const inp = textInput(p);
@@ -22,7 +22,7 @@ async function typeInto(p: Locator, text: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.locator('#datetime[ready]').waitFor();
 });
 

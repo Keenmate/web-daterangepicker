@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById } from './fixtures';
+import { test, expect, Page, Locator, pickerById, loadFixture } from './fixtures';
 
 /**
  * Container-responsive compaction through core's responsive `container` axis:
@@ -12,7 +12,7 @@ import { test, expect, Page, Locator, pickerById } from './fixtures';
  * Fixture: test/responsive-compact.html
  */
 
-const PAGE = '/test/responsive-compact.html';
+const PAGE = 'responsive-compact';
 
 function monthsOf(picker: Locator) {
     return picker.locator('.drp__month');
@@ -26,7 +26,7 @@ async function setBoxWidth(page: Page, boxId: string, px: number) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('container axis: narrow = one month', () => {

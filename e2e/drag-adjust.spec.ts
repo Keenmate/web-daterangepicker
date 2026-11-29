@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Drag-to-adjust: grabbing a range-start or range-end cell and dragging
@@ -7,7 +7,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * Fixture: test/drag-adjust.html (range mode pre-seeded to 06-10..06-15)
  */
 
-const PAGE = '/test/drag-adjust.html';
+const PAGE = 'drag-adjust';
 
 function picker(page: Page) {
     return page.locator('#range');
@@ -49,7 +49,7 @@ async function dragDay(page: Page, fromIso: string, toIso: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await inputOf(page).click();
     await expect(calendar(page)).toBeVisible();
 });

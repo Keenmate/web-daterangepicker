@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, open } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, open, loadFixture } from './fixtures';
 
 /**
  * Prev/next nav buttons, rolling-selector toggle via month-year header,
@@ -8,14 +8,14 @@ import { test, expect, Page, Locator, pickerById, calendarOf, open } from './fix
  * Fixture: test/navigation-extras.html
  */
 
-const PAGE = '/test/navigation-extras.html';
+const PAGE = 'navigation-extras';
 
 function focusedDay(p: Locator) {
     return p.locator('.drp__day--focused');
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================

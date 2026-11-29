@@ -1,4 +1,4 @@
-import { test, expect, Page } from './fixtures';
+import { test, expect, Page, loadFixture } from './fixtures';
 
 /**
  * Verifies the floating-mode positioning escapes an ancestor with
@@ -11,7 +11,7 @@ import { test, expect, Page } from './fixtures';
  * edge must extend past the container's bottom edge.
  */
 
-const PAGE = '/test/floating-overflow.html';
+const PAGE = 'floating-overflow';
 
 function picker(page: Page) {
     return page.locator('#picker');
@@ -24,7 +24,7 @@ function calendar(page: Page) {
 }
 
 async function openPicker(page: Page) {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     // The input is the focusable child inside the web component's shadow root.
     await picker(page).locator('input').click();
     await expect(calendar(page)).toBeVisible();

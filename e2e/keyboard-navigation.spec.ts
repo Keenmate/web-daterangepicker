@@ -1,4 +1,4 @@
-import { test, expect, Page } from './fixtures';
+import { test, expect, Page, loadFixture } from './fixtures';
 
 /**
  * Keyboard interactions in floating-mode single picker. Picker is pinned to
@@ -10,7 +10,7 @@ import { test, expect, Page } from './fixtures';
  * Fixture: test/keyboard-navigation.html
  */
 
-const PAGE = '/test/keyboard-navigation.html';
+const PAGE = 'keyboard-navigation';
 
 function picker(page: Page) {
     return page.locator('#picker');
@@ -29,7 +29,7 @@ function dayByDate(page: Page, isoDate: string) {
 }
 
 async function openPicker(page: Page) {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await picker(page).locator('input').click();
     await expect(calendar(page)).toBeVisible();
 }
@@ -164,7 +164,7 @@ test('Ctrl+Home goes to January 1st; pressed again, to the previous year', async
     await expect(header(page)).toContainText(/January\s+2025/);
 });
 
-// FINDINGS #26: back-to-back keys used to leave the previous day's focus ring too.
+// NOTES #26: back-to-back keys used to leave the previous day's focus ring too.
 for (const [key, date] of [['Control+Home', '2026-01-01'], ['Control+End', '2026-12-31']] as const) {
     test(`ArrowRight immediately followed by ${key} leaves exactly one focused day`, async ({ page }) => {
         await openPicker(page);

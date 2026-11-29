@@ -25,6 +25,7 @@
         // Consume the SAME environment signal the component reacts to, from the
         // component's own export surface (the "tunnel") — no direct core dep.
         import { observeViewport, classifyDevice } from '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         await customElements.whenDefined('web-daterangepicker');
         const el = document.querySelector('#adaptive');
@@ -64,6 +65,8 @@
             last = key;
             el.actionButtons = set;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

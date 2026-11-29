@@ -1,4 +1,4 @@
-import { test, expect, Page, dayByDate } from './fixtures';
+import { test, expect, Page, dayByDate, loadFixture } from './fixtures';
 
 /**
  * `required` (core SPEC §6.6): while there is no complete value — nothing the form would
@@ -8,7 +8,7 @@ import { test, expect, Page, dayByDate } from './fixtures';
  * Fixture: test/required-validity.html
  */
 
-const PAGE = '/test/required-validity.html';
+const PAGE = 'required-validity';
 
 type Validity = { valueMissing: boolean; customError: boolean; valid: boolean; message: string; check: boolean; isRequiredState: boolean };
 
@@ -27,8 +27,7 @@ function validity(page: Page, id: string): Promise<Validity> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (document.getElementById('single') as any)?.isReady);
+    await loadFixture(page, PAGE); // the page marks itself ready once every picker has settled
 });
 
 test('required + empty → valueMissing with the errors.required message, :state(required), reflected attribute', async ({ page }) => {
@@ -51,14 +50,14 @@ test('submit is blocked while empty; a picked day clears it and the form submits
         new Promise<boolean>((resolve) => el.addEventListener('invalid', () => resolve(true), { once: true })));
     await page.locator('#submit-single').click();
     expect(await invalid).toBe(true);
-    expect(await page.evaluate(() => (window as any).submits)).toBe(0);
+    expect(await page.evaluate(() => (window as any).fixture.submits)).toBe(0);
 
     const p = page.locator('#single');
     await p.locator('.drp__input').click();
     await dayByDate(p, '2026-06-15').click();
     expect(await validity(page, 'single')).toMatchObject({ valueMissing: false, valid: true, check: true });
     await page.locator('#submit-single').click();
-    expect(await page.evaluate(() => (window as any).submits)).toBe(1);
+    expect(await page.evaluate(() => (window as any).fixture.submits)).toBe(1);
 });
 
 test('clearing again (✕, clearSelection(), controller.clearSelection(), value = "") → valueMissing again', async ({ page }) => {

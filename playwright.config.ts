@@ -1,4 +1,4 @@
-import { definePlaywrightConfig, devices } from '@keenmate/web-components-devkit/playwright';
+import { definePlaywrightConfig } from '@keenmate/web-components-devkit/playwright';
 
 /**
  * Playwright config for end-to-end tests.
@@ -15,12 +15,4 @@ import { definePlaywrightConfig, devices } from '@keenmate/web-components-devkit
  *   npm run test:e2e:all       # chromium + firefox + webkit
  *   npm run test:e2e:ui        # Playwright Test UI (debugging)
  */
-const viewport = { width: 1440, height: 1024 };
-
-export default definePlaywrightConfig({
-  projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'], viewport } },
-  ],
-});
+export default definePlaywrightConfig();

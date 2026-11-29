@@ -1,4 +1,4 @@
-import { test, expect, calendarOf, open } from './fixtures';
+import { test, expect, calendarOf, open, loadFixture } from './fixtures';
 import type { Locator, Page } from './fixtures';
 
 /**
@@ -8,16 +8,16 @@ import type { Locator, Page } from './fixtures';
  *
  * The layout mirrors through flexbox/grid; `:host(:dir(rtl))` swaps the chevron
  * rotations and the keydown handler swaps ArrowLeft/Right (core `isRtl`,
- * FINDINGS.md #28). A runtime `dir` change on the element goes through core's
+ * NOTES.md #28). A runtime `dir` change on the element goes through core's
  * `directionChanged()` hook.
  *
  * Fixture: test/rtl.html (#rtl inside dir="rtl", #ltr control).
  */
 
-const PAGE = '/test/rtl.html';
+const PAGE = 'rtl';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 /** The rendered `transform` of a nav button's chevron (the default `prevMonth` / `nextMonth` glyph). */

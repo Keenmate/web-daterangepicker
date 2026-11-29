@@ -1,4 +1,4 @@
-import { test, expect, pickerById, calendarOf, inputOf, open } from './fixtures';
+import { test, expect, pickerById, calendarOf, inputOf, open, loadFixture } from './fixtures';
 import type { Page } from './fixtures';
 
 /**
@@ -7,7 +7,7 @@ import type { Page } from './fixtures';
  * Fixture: test/defer-ready.html.
  */
 
-const PAGE = '/test/defer-ready.html';
+const PAGE = 'defer-ready';
 const log = (page: Page) => page.getByTestId('defer-ready-log');
 
 /** Lines of the ready log for one picker id. */
@@ -17,7 +17,7 @@ async function readyCount(page: Page, id: string): Promise<number> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await expect(log(page)).toContainText('ready:plain');
 });
 

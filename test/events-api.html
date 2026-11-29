@@ -49,6 +49,11 @@
         window.components = window.components || {};
         window.components.locale = { ...(window.components.locale || {}), dateFormat: 'YYYY-MM-DD' };
     </script>
-    <script type="module" src="/src/index.ts"></script>
+    <script type="module">
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import '/src/index.ts';
+
+        markFixtureReady();
+    </script>
 </body>
 </html>

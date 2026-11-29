@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from './fixtures';
+import { test, expect, Page, Locator, loadFixture } from './fixtures';
 
 /**
  * Dark / light signals from the page (signal #4) and on the host (signal #5).
@@ -11,7 +11,7 @@ import { test, expect, Page, Locator } from './fixtures';
  * Fixture: test/dark-mode.html — #drp-dark-auto has no colour overrides.
  */
 
-const PAGE = '/test/dark-mode.html';
+const PAGE = 'dark-mode';
 const DARK = { colorScheme: 'dark', lightText: true };
 const LIGHT = { colorScheme: 'light', lightText: false };
 
@@ -30,7 +30,7 @@ async function scheme(host: Locator): Promise<{ colorScheme: string; lightText: 
 }
 
 async function open(page: Page): Promise<void> {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await expect(autoPicker(page).locator('input')).toBeAttached();
 }
 

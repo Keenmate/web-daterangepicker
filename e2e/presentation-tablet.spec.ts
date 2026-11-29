@@ -1,4 +1,4 @@
-import { test, expect, devices } from './fixtures';
+import { test, expect, devices, loadFixture } from './fixtures';
 
 /**
  * Device-adaptive presentation (SPEC §12.9) on a TABLET. This is the
@@ -18,7 +18,7 @@ test.use({ ...TABLET });
 test.skip(({ browserName }) => browserName === 'firefox', 'isMobile emulation is not supported in Firefox');
 
 test('auto → modal on a tablet (touch, shorter side ≥ 600px)', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.evaluate(el => (el as any).open());
@@ -41,7 +41,7 @@ test('auto → modal on a tablet (touch, shorter side ≥ 600px)', async ({ page
 // cell). The open-gesture guard must swallow that ghost click so the modal stays
 // open instead of selecting a day and single-mode auto-closing.
 test('tapping the input opens the modal and it STAYS open (ghost click swallowed)', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#low'); // single mode → would auto-close on a stray day select
   await host.waitFor();
   await host.locator('input').tap();
@@ -54,7 +54,7 @@ test('tapping the input opens the modal and it STAYS open (ghost click swallowed
 // Regression (core claimBackEntry, rulebook C-RO-15): closing the modal — programmatically or
 // with Back — used to jump the page to the top (its Back entry was pushed while scroll-locked).
 test('closing the modal (close(), then Back) keeps the page scrolled where it was', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await page.evaluate(() => {
@@ -86,7 +86,7 @@ test('closing the modal (close(), then Back) keeps the page scrolled where it wa
 // The modal is a core modal session (SPEC §12.19 of core): the page behind is inert, Tab stays
 // in the calendar, Escape closes it and a keyboard open hands focus back to the input.
 test('modal: the page behind is inert, Tab stays inside, Escape closes and focus returns to the input', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.locator('input').focus();
@@ -110,7 +110,7 @@ test('modal: the page behind is inert, Tab stays inside, Escape closes and focus
 });
 
 test('modal: a backdrop tap closes it and releases the page', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.locator('input').tap();
@@ -126,7 +126,7 @@ test('modal: a backdrop tap closes it and releases the page', async ({ page }) =
 // G5: the backdrop is the modal's "outside" — close-on-outside-click="false" keeps it open on a
 // backdrop tap (core's backdrop click, gated in drp's dismissCallback).
 test('modal: close-on-outside-click="false" keeps it open on a backdrop tap', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.evaluate(async (el: any) => { el.setAttribute('close-on-outside-click', 'false'); await el.whenSettled(); });
@@ -145,7 +145,7 @@ test('modal: close-on-outside-click="false" keeps it open on a backdrop tap', as
 // overlay opening (another picker's floating calendar, opened in code) dismissed the modal. The modal
 // is now only its core modal session (the modal-only overlay group).
 test('modal: a page overlay opening in code does not dismiss the modal', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   const low = page.locator('#low');
   await host.waitFor();

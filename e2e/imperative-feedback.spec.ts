@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, loadFixture } from './fixtures';
 
 /**
  * v2.0.0 symmetric feedback API — the summary/loader/message imperative methods
@@ -8,7 +8,7 @@ import { test, expect, Page, Locator, pickerById, calendarOf } from './fixtures'
  * so .drp__picker, .drp__message and .drp__summary are always rendered.
  */
 
-const PAGE = '/test/imperative-feedback.html';
+const PAGE = 'imperative-feedback';
 
 function summaryOf(p: Locator) { return p.locator('.drp__summary'); }
 function messageOf(p: Locator) { return p.locator('.drp__message'); }
@@ -17,7 +17,7 @@ function enabledDays(p: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await expect(calendarOf(pickerById(page, 'feedback'))).toBeVisible();
 });
 
@@ -209,13 +209,13 @@ test('the instance renderLoadingCallback beats the page hook; hideLoader runs it
         };
     });
     await p.evaluate(async (el: any) => {
-        (window as any).__cleanups = 0;
+        (window as any).fixture.cleanups = 0;
         el.renderLoadingCallback = ({ context, containerElement }: any) => {
             const b = document.createElement('b');
             b.className = 'own-loader';
             b.dataset.context = context;
             containerElement.appendChild(b);
-            return () => { (window as any).__cleanups++; };
+            return () => { (window as any).fixture.cleanups++; };
         };
         await el.whenSettled();
         el.showLoader();
@@ -228,7 +228,7 @@ test('the instance renderLoadingCallback beats the page hook; hideLoader runs it
     await p.evaluate((el: any) => el.hideLoader());
     await expect(calendarOf(p).locator('.drp__loader-overlay')).toHaveCount(0);
     await expect(calendarOf(p).locator('.own-loader')).toHaveCount(0);
-    expect(await page.evaluate(() => (window as any).__cleanups)).toBe(1);
+    expect(await page.evaluate(() => (window as any).fixture.cleanups)).toBe(1);
 });
 
 // =============================================================================

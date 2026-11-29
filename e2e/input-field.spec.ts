@@ -1,4 +1,4 @@
-import { test, expect, pickerById, calendarOf } from './fixtures';
+import { test, expect, pickerById, calendarOf, loadFixture } from './fixtures';
 import type { Locator } from '@playwright/test';
 
 /**
@@ -7,7 +7,7 @@ import type { Locator } from '@playwright/test';
  * row with `--drp-input-gap`. Fixture: test/input-field.html.
  */
 test.beforeEach(async ({ page }) => {
-    await page.goto('/test/input-field.html');
+    await loadFixture(page, 'input-field');
     await page.waitForFunction(() => !!customElements.get('web-daterangepicker'));
     await page.evaluate(() => Promise.all([...document.querySelectorAll('web-daterangepicker')].map((el: any) => el.whenReady())));
 });

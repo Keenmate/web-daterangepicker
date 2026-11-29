@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, open } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, open, loadFixture } from './fixtures';
 
 /**
  * Round-out for several smaller features:
@@ -12,10 +12,10 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, open } 
  *  e2e/presentation-*.spec.ts, which needs per-project device emulation.)
  */
 
-const PAGE = '/test/misc-features.html';
+const PAGE = 'misc-features';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================

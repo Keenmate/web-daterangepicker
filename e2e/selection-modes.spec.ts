@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open, loadFixture } from './fixtures';
 
 /**
  * Covers the three selection modes and the commit-mode / Apply-button
@@ -8,10 +8,10 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf
  * Fixture: test/selection-modes.html
  */
 
-const PAGE = '/test/selection-modes.html';
+const PAGE = 'selection-modes';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================
@@ -160,22 +160,22 @@ test.describe('Apply button (range mode)', () => {
         await expect(inputOf(p)).toHaveValue('2026-06-10 - 2026-06-15');
     });
 
-    // FINDINGS.md #17: Apply used to commit the input silently — no select/change
+    // NOTES.md #17: Apply used to commit the input silently — no select/change
     // and no refresh of the hidden form input.
     test('Apply fires change once and refreshes the form value', async ({ page }) => {
         const p = pickerById(page, 'range-apply');
         await p.evaluate((el: any) => {
             el.setAttribute('name', 'stay');
-            (window as any).__ev = [];
-            for (const t of ['change']) el.addEventListener(t, () => (window as any).__ev.push(t));
+            (window as any).fixture.ev = [];
+            for (const t of ['change']) el.addEventListener(t, () => (window as any).fixture.ev.push(t));
         });
         await p.locator('.drp__input').click();
         await dayByDate(p, '2026-06-10').click();
         await dayByDate(p, '2026-06-15').click();
-        expect(await page.evaluate(() => (window as any).__ev)).toEqual([]);   // staged → silent
+        expect(await page.evaluate(() => (window as any).fixture.ev)).toEqual([]);   // staged → silent
         await p.locator('.drp__button--apply').click();
 
-        expect(await page.evaluate(() => (window as any).__ev)).toEqual(['change']);
+        expect(await page.evaluate(() => (window as any).fixture.ev)).toEqual(['change']);
         const submitted = await p.evaluate((el: any) =>
             [...el.querySelectorAll('input[type="hidden"][name="stay"]')].map((i: any) => i.value));
         expect(submitted).toEqual(['2026-06-10/2026-06-15']);
@@ -210,7 +210,7 @@ test.describe('commit-mode="manual" (range, app-driven commit)', () => {
         await expect(p.locator('.drp__button[data-id="done"]')).toBeVisible();
     });
 
-    test('nothing is committed (no change) until the app calls controller.commit() (FINDINGS #22)', async ({ page }) => {
+    test('nothing is committed (no change) until the app calls controller.commit() (NOTES #22)', async ({ page }) => {
         const p = await open(page, 'range-manual');
         await dayByDate(p, '2026-06-10').click();
         await dayByDate(p, '2026-06-12').click();

@@ -2,7 +2,8 @@
  * Locator helpers shared across specs (re-exported from `./fixtures`).
  * Every picker in a fixture page is addressed by its element id.
  */
-import { expect, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { expect } from '@keenmate/web-components-devkit/playwright';
 
 /** The `<web-daterangepicker id="…">` host. */
 export function pickerById(page: Page, id: string): Locator {

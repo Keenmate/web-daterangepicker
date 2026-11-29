@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, inputOf, open } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, inputOf, open, loadFixture } from './fixtures';
 
 /**
  * locale (Intl names), labels, monthNames override, week-start-day.
@@ -6,10 +6,10 @@ import { test, expect, Page, Locator, pickerById, calendarOf, inputOf, open } fr
  * Fixture: test/locale.html
  */
 
-const PAGE = '/test/locale.html';
+const PAGE = 'locale';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================
@@ -118,7 +118,7 @@ test('week-start-day="1": first weekday header column is Monday', async ({ page 
 test('week-start-day auto follows the locale input, not the browser language', async ({ page }) => {
     // Pin the browser to a Sunday-first language so the locale input is what decides.
     await page.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'en-US' }));
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     const de = await open(page, 'de-auto-week');
     await expect(de.locator('.drp__weekdays > *').first()).toContainText(/^\s*Mo/i);
     await page.keyboard.press('Escape');
@@ -128,7 +128,7 @@ test('week-start-day auto follows the locale input, not the browser language', a
 
 test('a live locale change moves an auto week start', async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'language', { get: () => 'en-US' }));
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     const p = pickerById(page, 'us-auto-week');
     await p.evaluate(async (el: any) => { el.locale = 'de'; await el.whenSettled(); });
     await open(page, 'us-auto-week');
@@ -146,7 +146,7 @@ test('month-names attribute overrides month header (June → "Červen")', async 
 });
 
 test('month / weekday names are plain text: markup in a name is shown escaped, never parsed (weekday header + rolling month list)', async ({ page }) => {
-    const evil = '<img src=x onerror="window.__drpXss=1">';
+    const evil = '<img src=x onerror="window.fixture.drpXss=1">';
     await pickerById(page, 'monday').evaluate(async (el: any, name: string) => {
         el.monthNames = Array.from({ length: 12 }, (_, i) => i === 5 ? name : `M${i + 1}`);
         el.weekdayNames = Array.from({ length: 7 }, (_, i) => i === 1 ? name : `D${i}`);
@@ -162,7 +162,7 @@ test('month / weekday names are plain text: markup in a name is shown escaped, n
     await expect(june).toHaveText(evil);
 
     expect(await cal.locator('img').count()).toBe(0);
-    expect(await page.evaluate(() => (window as any).__drpXss)).toBeUndefined();
+    expect(await page.evaluate(() => (window as any).fixture.drpXss)).toBeUndefined();
 });
 
 // =============================================================================

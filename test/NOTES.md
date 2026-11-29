@@ -153,7 +153,7 @@ whether to fix the picker, change the docs, or accept the behavior.
 ## Open bugs from the e2e coverage plan (2026-10-24)
 
 Tracked in `web-components-core/docs/e2e-coverage-plan.md` (WP-DRP). Each is pinned by a
-`test.fail(true, 'FINDINGS.md #N')` spec that asserts the **correct** behaviour; when the
+`test.fail(true, 'NOTES.md #N')` spec that asserts the **correct** behaviour; when the
 component is fixed the test starts passing and Playwright flags it — drop the `test.fail`.
 
 13. **~~DRP-1 — `formResetCallback()` clears to `''` instead of the default `value`.~~** ✅ FIXED

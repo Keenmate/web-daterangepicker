@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * Back-gesture trap: while a modal or full-screen sheet is open, the phone Back
@@ -10,7 +10,7 @@ import { test, expect } from './fixtures';
  */
 for (const mode of ['modal', 'fullscreen'] as const) {
   test(`${mode}: Back closes the sheet and does not navigate away`, async ({ page }) => {
-    await page.goto('/test/presentation.html');
+    await loadFixture(page, 'presentation');
     const url = page.url();
     const host = page.locator('#picker');
     await host.waitFor();

@@ -1,4 +1,4 @@
-import { test, expect, pickerById, open } from './fixtures';
+import { test, expect, pickerById, open, loadFixture } from './fixtures';
 
 /**
  * Page-wide locale through core /locale: `window.components.locale` localizes every
@@ -8,10 +8,10 @@ import { test, expect, pickerById, open } from './fixtures';
  * Fixture: test/page-locale.html
  */
 
-const PAGE = '/test/page-locale.html';
+const PAGE = 'page-locale';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('window.components.locale = cs-CZ localizes a picker without its own locale', async ({ page }) => {
@@ -108,8 +108,8 @@ test('renderSummaryCallback ctx.labels: element + page translateCallback, locale
     await el.evaluate((e: any) => {
         e.translateCallback = ({ key, params }: any) => key === 'web-daterangepicker.labels.days' ? `Element ${params.ctx.count} dní` : null;
         e.renderSummaryCallback = (ctx: any) => {
-            (window as any).__labelsKeys = Object.keys(ctx.labels).sort();
-            (window as any).__labelsFrozen = Object.isFrozen(ctx.labels);
+            (window as any).fixture.labelsKeys = Object.keys(ctx.labels).sort();
+            (window as any).fixture.labelsFrozen = Object.isFrozen(ctx.labels);
             return `<span class="x-days">${ctx.labels.html('labels.days', { ctx: { ...ctx, count: ctx.days } })}</span>`
                 + `<span class="x-nights">${ctx.labels.html('labels.nights', { ctx: { ...ctx, count: ctx.nights } })}</span>`
                 + `<span class="x-count">${ctx.labels.text('labels.selectionCount', { ctx: { count: 1500 } })}</span>`;
@@ -124,8 +124,8 @@ test('renderSummaryCallback ctx.labels: element + page translateCallback, locale
     await expect(summary.locator('.x-nights')).toHaveText('Page 3 nocí');
     // the default {ctx.count} formatting goes through the locale (cs-CZ groups with a (narrow) no-break space)
     await expect(summary.locator('.x-count')).toHaveText(/^1\s500 selected$/);
-    expect(await page.evaluate(() => (window as any).__labelsKeys)).toEqual(['html', 'text']);
-    expect(await page.evaluate(() => (window as any).__labelsFrozen)).toBe(true);
+    expect(await page.evaluate(() => (window as any).fixture.labelsKeys)).toEqual(['html', 'text']);
+    expect(await page.evaluate(() => (window as any).fixture.labelsFrozen)).toBe(true);
 
     // the instance labels win over both callbacks
     await el.evaluate((e: any) => { e.labels = { 'labels.days': 'Mine {ctx.count}' }; return e.whenSettled(); });

@@ -1536,7 +1536,7 @@ export function updateSummaryWithPreview(picker: any) {
 /**
  * Paint the would-be range while the user is in the half-selected state
  * (start clicked, end pending). Mode-aware per the disabled-handling semantics
- * — see FINDINGS.md #6 for the design rationale.
+ * — see NOTES.md #6 for the design rationale.
  *
  *   allow       full range → '--hover-preview' on every cell (disabled overlay wins)
  *   prevent     range crosses disabled → '--hover-preview-invalid'; else '--hover-preview'

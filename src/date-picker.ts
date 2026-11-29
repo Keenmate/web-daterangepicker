@@ -789,7 +789,7 @@ class DateRangePickerEngine {
             'hourCycle',
             // The time UI skeleton (clock / wheel / compact / rolls) is built once in
             // createCalendar(), and the time mask derives hour cycle + seconds at
-            // construction — both need a rebuild (FINDINGS #18, #20).
+            // construction — both need a rebuild (NOTES #18, #20).
             'timeDisplay',
             'timeFormatMask',
         ];
@@ -2766,7 +2766,7 @@ class DateRangePickerEngine {
         } else if (this.options.selectionMode === 'multiple') {
             // Multiple mode: the input carries the selection count (as a pick does);
             // leaving it empty made the next open() re-sync from '' and wipe the
-            // assigned selection (FINDINGS #25).
+            // assigned selection (NOTES #25).
             this.writeMultipleInputText();
         } else if (this.input && !this.stagesSelection()) {
             // Clear input if no ranges or not in range mode
@@ -2828,7 +2828,7 @@ class DateRangePickerEngine {
         this.summaryOverride = null;
         this._selectedDates = dates.map(d => new Date(d));
         // Write the input text like a pick does, so the next open() (which re-syncs
-        // from the input) keeps the assigned dates (FINDINGS #25).
+        // from the input) keeps the assigned dates (NOTES #25).
         if (this.options.selectionMode === 'multiple') this.writeMultipleInputText();
         Selection.storeCommittedSnapshot(this); // programmatic = committed (see selectedRanges)
         this.renderCalendar();

@@ -81,13 +81,18 @@
     </form>
 
     <script>
-        window.__changes = {};
+        (window.fixture ??= {}).changes = {};
         document.addEventListener('change', (e) => {
             if (!(e instanceof CustomEvent) || e.target.localName !== 'web-daterangepicker') return;
-            (window.__changes[e.target.id] ||= []).push(e.detail.formattedValue);
+            (window.fixture.changes[e.target.id] ||= []).push(e.detail.formattedValue);
         });
-        window.__formValue = (name) => new FormData(document.getElementById('f')).getAll(name);
+        window.fixture.formValue = (name) => new FormData(document.getElementById('f')).getAll(name);
     </script>
-    <script type="module" src="/src/index.ts"></script>
+    <script type="module">
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import '/src/index.ts';
+
+        markFixtureReady();
+    </script>
 </body>
 </html>

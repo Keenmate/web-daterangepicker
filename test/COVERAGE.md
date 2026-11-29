@@ -32,7 +32,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | Apply-required: cancel restores `originalInputValue`          | ✓      | `selection-modes.spec.ts`    | `selection-modes.html`    |
 | `commitMode`: `'selection'` (default) / `'apply'` / `'manual'`  | ✓      | `selection-modes.spec.ts`    | `selection-modes.html`    |
 | `commit-mode="manual"`: no close, no Apply; custom button → `controller.commit()` commits | ✓ | `selection-modes.spec.ts` | `selection-modes.html` |
-| `commit-mode="manual"`: picks only stage — nothing written / no events before `commit()` (FINDINGS #22, fixed) | ✓ | `selection-modes.spec.ts` | `selection-modes.html` |
+| `commit-mode="manual"`: picks only stage — nothing written / no events before `commit()` (NOTES #22, fixed) | ✓ | `selection-modes.spec.ts` | `selection-modes.html` |
 | `commit-mode="manual"`: outside click doesn't close by default; Escape / `close()` discard the staged pick | ✓ | `selection-modes.spec.ts` | `selection-modes.html` |
 | `close-on-outside-click` (`false` in selection mode; `true` overriding the manual default) | ✓ | `selection-modes.spec.ts` | `selection-modes.html` |
 | `close-on-select="false"` — booking.com flow: written on every pick, stays open; runtime toggle | ✓ | `selection-modes.spec.ts` | `selection-modes.html` |
@@ -52,7 +52,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | `modal` mode: centered overlay + backdrop                     | ✓      | `positioning-modes.spec.ts`  | `positioning-modes.html`  |
 | `modal` mode: backdrop click closes                           | ✓      | `positioning-modes.spec.ts`  | `positioning-modes.html`  |
 | `modal` mode: body scroll locked while open                   | ✓      | `positioning-modes.spec.ts`  | `positioning-modes.html`  |
-| `modal` mode: input blurred to suppress mobile keyboard; focus restored on close after a keyboard open (FINDINGS #29, fixed) | ✓ | `positioning-modes.spec.ts` | `positioning-modes.html` |
+| `modal` mode: input blurred to suppress mobile keyboard; focus restored on close after a keyboard open (NOTES #29, fixed) | ✓ | `positioning-modes.spec.ts` | `positioning-modes.html` |
 | `modal` mode: container-query inner layout tiers              | ✗      |      |         |
 | `mobile-modal-breakpoint` auto-engages modal at small widths  | ✓      | `misc-features.spec.ts`      | `misc-features.html`      |
 | Positioning-mode flip leaves no zombie floating picker / drift warning | ✓ | `mode-flip.spec.ts` | `mode-flip.html` |
@@ -83,7 +83,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | `enable-unified-navigation`: single header drives all columns        | △      | `multi-month.spec.ts`        | `multi-month.html`        |
 | `unified-navigation-anchor-index`: unified month/year pick lands in column N | ✓ | `multi-month.spec.ts` | `multi-month.html` |
 | `month-layout` row → grid at runtime renders the grid | ✓ | `multi-month.spec.ts` | `multi-month.html` |
-| `month-layout` switch keeps the range (FINDINGS #21, fixed) | ✓ | `multi-month.spec.ts` | `multi-month.html` |
+| `month-layout` switch keeps the range (NOTES #21, fixed) | ✓ | `multi-month.spec.ts` | `multi-month.html` |
 | `unified-header-interactive` opens unified rolling selector   | ✓      | `misc-features.spec.ts`      | `misc-features.html`      |
 | Always-6-week rendering (42 cells, stable height in modal)    | ✓      | `positioning-modes.spec.ts`  | `positioning-modes.html`  |
 
@@ -98,7 +98,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | Keyboard: arrows (day), Ctrl+arrows / PgUp/PgDn (month)       | ✓      | `keyboard-navigation.spec.ts` | `keyboard-navigation.html` |
 | Keyboard: Home/End (start/end of month)                       | ✓      | `keyboard-navigation.spec.ts` | `keyboard-navigation.html` |
 | Keyboard: Ctrl+Home/End (year jump, step year-by-year)        | ✓      | `keyboard-navigation.spec.ts`, `navigation-extras.spec.ts` | `keyboard-navigation.html`, `navigation-extras.html` |
-| Keyboard: Ctrl+Home/End leave a single focused day (FINDINGS #26, fixed) | ✓ | `keyboard-navigation.spec.ts` | `keyboard-navigation.html` |
+| Keyboard: Ctrl+Home/End leave a single focused day (NOTES #26, fixed) | ✓ | `keyboard-navigation.spec.ts` | `keyboard-navigation.html` |
 | Day grid: ARIA grid roles, one tab stop, real-focus arrows (disabled skipped, RTL), PgDn / Shift+PgDn, month-edge arrows (LTR / RTL, min / max edge stays, from a neighbour-month cell), Enter / Space, focus back to the input | ✓ | `day-grid.spec.ts` | `day-grid.html` |
 | Keyboard: `t` jumps to today                                  | ✓      | `keyboard-navigation.spec.ts` | `keyboard-navigation.html` |
 | Keyboard: crossing a month edge leaves a single focused day   | ✓      | `keyboard-navigation.spec.ts` | `keyboard-navigation.html` |
@@ -128,7 +128,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | `disabledDates` (specific dates)                              | ✓      | `disabled-handling.spec.ts`  | `disabled-handling.html`  |
 | `initial-date` controls opening month                         | ✓      | `date-restrictions.spec.ts`  | `date-restrictions.html`  |
 | `rolling-year-range` (absolute; runtime change)               | ✓      | `date-restrictions.spec.ts`, `rolling-selector.spec.ts` | `date-restrictions.html`, `rolling-selector.html` |
-| `rolling-year-range` relative `-1:+2` (from today's year), mixed `2023:+1`, single `2026`; invalid → warn + keep (FINDINGS #27, fixed) | ✓ | `rolling-selector.spec.ts` | `rolling-selector.html` |
+| `rolling-year-range` relative `-1:+2` (from today's year), mixed `2023:+1`, single `2026`; invalid → warn + keep (NOTES #27, fixed) | ✓ | `rolling-selector.spec.ts` | `rolling-selector.html` |
 | `rolling-month-range`                                         | ✗      |      |         |
 | Rolling selector: min/max-date bound years, disable months; disabled month inert | ✓ | `rolling-selector.spec.ts` | `rolling-selector.html` |
 
@@ -151,7 +151,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | Today button jumps + selects today                            | ✓      | `action-buttons.spec.ts`     | `action-buttons.html`     |
 | Clear button clears selection + input                         | ✓      | `action-buttons.spec.ts`     | `action-buttons.html`     |
 | Apply commits pending selection, closes picker                | ✓      | `selection-modes.spec.ts`    | `selection-modes.html`    |
-| Apply fires `change` (once) and refreshes the form value (FINDINGS #17) | ✓ | `selection-modes.spec.ts` | `selection-modes.html` |
+| Apply fires `change` (once) and refreshes the form value (NOTES #17) | ✓ | `selection-modes.spec.ts` | `selection-modes.html` |
 | `show-today-button` / `show-clear-button` / `commit-mode="apply"` (Apply button) | ✓    | `action-buttons.spec.ts`     | `action-buttons.html`     |
 | Custom `actionButtons` array (incl. `action` event)           | ✓      | `events-api.spec.ts`         | `events-api.html`         |
 | Action-button tooltip on hover                                | ✓      | `tooltips.spec.ts`           | `tooltips.html`           |
@@ -226,17 +226,17 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | `cancel` event                                                | n/a    | _no event; pending selection restores prior input value_ |         |
 | `action` event fires once per custom button click             | ✓      | `events-api.spec.ts`         | `events-api.html`         |
 | `selectedDate` / `selectedRanges` setters → input + classes   | ✓      | `api-extras.spec.ts`         | `api-extras.html`         |
-| `selectedDates` / `selectedRanges` (multiple) setters survive open (FINDINGS #25, fixed) | ✓ | `api-extras.spec.ts`    | `api-extras.html`         |
-| Selection setters refresh the form value (FINDINGS #24, fixed) | ✓ | `api-extras.spec.ts`    | `api-extras.html`         |
+| `selectedDates` / `selectedRanges` (multiple) setters survive open (NOTES #25, fixed) | ✓ | `api-extras.spec.ts`    | `api-extras.html`         |
+| Selection setters refresh the form value (NOTES #24, fixed) | ✓ | `api-extras.spec.ts`    | `api-extras.html`         |
 | `clearSelection()` clears input, classes, form value          | ✓      | `api-extras.spec.ts`         | `api-extras.html`         |
 | `setRollingItemAlignment()` sets the variable                 | ✓      | `api-extras.spec.ts`         | `api-extras.html`         |
-| `setRollingItemAlignment()` survives a rebuild (FINDINGS #15, fixed) | ✓ | `api-extras.spec.ts`    | `api-extras.html`         |
+| `setRollingItemAlignment()` survives a rebuild (NOTES #15, fixed) | ✓ | `api-extras.spec.ts`    | `api-extras.html`         |
 | `isOpen` setter opens/closes programmatically                 | ✓      | `events-api.spec.ts`, `triggers.spec.ts` | `events-api.html`, `triggers.html` |
 | `updateOptions(partial)` survives without losing selection    | ✓      | `events-api.spec.ts`         | `events-api.html`         |
 | `showMessage` / `hideMessage`                                 | ✓      | `api-extras.spec.ts`         | `api-extras.html`         |
 | raw-HTML `showMessage` + the built-in ✕ (`hide-message`)      | ✓      | `imperative-feedback.spec.ts`| `imperative-feedback.html`|
 | `value` setter populates input + selection + form value       | ✓      | `events-api.spec.ts`, `api-extras.spec.ts` | `events-api.html`, `api-extras.html` |
-| `value` getter right after `setAttribute('value')` (FINDINGS #14, fixed) | ✓ | `api-extras.spec.ts` | `api-extras.html`       |
+| `value` getter right after `setAttribute('value')` (NOTES #14, fixed) | ✓ | `api-extras.spec.ts` | `api-extras.html`       |
 | `disabled` setter disables input + suppresses open            | ✓      | `events-api.spec.ts`         | `events-api.html`         |
 | HTML `data-action="custom" data-id` in `showMessage` → `action` (`source: 'message'`, `dataset`) | ✓ | `context-callbacks.spec.ts` | `context-callbacks.html` |
 | Internal controls (nav arrows) do not fire `action`           | ✓      | `context-callbacks.spec.ts`  | `context-callbacks.html`  |
@@ -264,7 +264,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 
 | Feature                                                       | Status | Spec | Fixture |
 | ------------------------------------------------------------- | :----: | ---- | ------- |
-| `spacing` / `font-size` / `cell-size` scale variants          | n/a    | _attributes documented in CLAUDE.md but not implemented (see FINDINGS.md #11)_ |         |
+| `spacing` / `font-size` / `cell-size` scale variants          | n/a    | _attributes documented in CLAUDE.md but not implemented (see NOTES.md #11)_ |         |
 | CSS-variable overrides flow through                           | ✓      | `sizing-theming.spec.ts`     | `sizing-theming.html`     |
 
 ## 16. v2.0.0 symmetric feedback API & interaction model
@@ -297,7 +297,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | Selection submits the ISO value under `name` (single entry)   | ✓      | `form-association.spec.ts`   | `form-association.html`   |
 | Programmatic `value` reflected into the submission            | ✓      | `form-association.spec.ts`   | `form-association.html`   |
 | `form.reset()` clears selection + submitted value             | ✓      | `form-association.spec.ts`   | `form-association.html`   |
-| `form.reset()` restores the selection parsed from the default `value` attribute (FINDINGS #13) | ✓ | `api-extras.spec.ts`, `form-association.spec.ts` | `api-extras.html`, `form-association.html` |
+| `form.reset()` restores the selection parsed from the default `value` attribute (NOTES #13) | ✓ | `api-extras.spec.ts`, `form-association.spec.ts` | `api-extras.html`, `form-association.html` |
 | `value` attribute = initial selection; `el.value` (assigned twice) never writes the attribute; submit sends current state | ✓ | `form-association.spec.ts` | `form-association.html` |
 | Invalid `value` attribute → warning, empty selection, attribute untouched | ✓ | `form-association.spec.ts` | `form-association.html` |
 | Inline picker submits via hidden field                        | ✓      | `form-association.spec.ts`   | `form-association.html`   |
@@ -357,15 +357,15 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | `picker-mode="datetime"`: grid + rolls, commits `selectedDatetime`; ISO setter splits | ✓ | `time-picker.spec.ts` | `time-picker.html` |
 | `selectedTime` setter renders rolls + input                   | ✓      | `time-picker.spec.ts`        | `time-picker.html`        |
 | `time-display` clock / wheel / compact each commit            | ✓      | `time-picker.spec.ts`        | `time-picker.html`        |
-| Apply fires `change` (FINDINGS #17, fixed)                    | ✓      | `time-picker.spec.ts`   | `time-picker.html`        |
-| Runtime `time-display` switch renders the new UI (FINDINGS #18, fixed) | ✓ | `time-picker.spec.ts` | `time-picker.html`        |
-| `placeholder-time-format-mask` hint in time mode; fallback to `time-format-mask`; datetime = date + ' ' + time hint; follows runtime changes (FINDINGS #19, fixed) | ✓ | `time-picker.spec.ts` | `time-picker.html` |
+| Apply fires `change` (NOTES #17, fixed)                    | ✓      | `time-picker.spec.ts`   | `time-picker.html`        |
+| Runtime `time-display` switch renders the new UI (NOTES #18, fixed) | ✓ | `time-picker.spec.ts` | `time-picker.html`        |
+| `placeholder-time-format-mask` hint in time mode; fallback to `time-format-mask`; datetime = date + ' ' + time hint; follows runtime changes (NOTES #19, fixed) | ✓ | `time-picker.spec.ts` | `time-picker.html` |
 | `hour-cycle` h12 (1-12 + AM/PM, formats `hh:mm a`); derived from the mask | ✓ | `time-options.spec.ts` | `time-options.html` |
-| Runtime `hour-cycle` switch keeps the time (FINDINGS #21, fixed) | ✓ | `time-options.spec.ts`  | `time-options.html`       |
+| Runtime `hour-cycle` switch keeps the time (NOTES #21, fixed) | ✓ | `time-options.spec.ts`  | `time-options.html`       |
 | `time-step` (declared + runtime)                              | ✓      | `time-options.spec.ts`       | `time-options.html`       |
 | `show-seconds` (declared + runtime toggle)                | ✓      | `time-options.spec.ts`       | `time-options.html`       |
 | `show-now-button`: Now commits the pinned now; hidden (declared + runtime) | ✓ | `time-options.spec.ts` | `time-options.html` |
-| Runtime `time-format-mask` change incl. derived hour cycle (FINDINGS #20, fixed) | ✓ | `time-options.spec.ts`  | `time-options.html`       |
+| Runtime `time-format-mask` change incl. derived hour cycle (NOTES #20, fixed) | ✓ | `time-options.spec.ts`  | `time-options.html`       |
 | Phone full-screen sheet: time / datetime / wheel commit via Apply; ✕ discards | ✓ | `mobile-time.spec.ts` | `mobile-time-e2e.html` |
 
 ## 23. Lifecycle
@@ -378,7 +378,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | `headers.fullscreen` heading + `ariaLabels.close` ✕ ARIA label | ✓ | `presentation-phone.spec.ts` | `presentation.html` |
 | `defer` holds the build; attribute removal / core `release()` builds once; `ready` never re-fires (reinit, reconnect); `ready` attribute / `isReady` / `whenReady()` / `:state(ready)`; `destroy()` tears down + inert | ✓ | `defer-ready.spec.ts` | `defer-ready.html` |
 | DOM move keeps input value, form value, a half-picked range; no second `ready` | ✓ | `lifecycle.spec.ts` | `lifecycle.html` |
-| DOM move keeps the committed selection state + open state (D1, FINDINGS #16, fixed) | ✓ | `lifecycle.spec.ts` | `lifecycle.html` |
+| DOM move keeps the committed selection state + open state (D1, NOTES #16, fixed) | ✓ | `lifecycle.spec.ts` | `lifecycle.html` |
 | DOM move / removal pauses document listeners; re-insert re-activates (outside click) | ✓ | `lifecycle.spec.ts` | `lifecycle.html` |
 
 ## 24. Misc: transitions, logging, RTL
@@ -392,9 +392,9 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | Removed `show-debug-info` attribute has no effect | ✓ | `logging.spec.ts` | `logging.html` |
 | Building a picker doesn't override `window.components.logging` | ✓ | `logging.spec.ts` | `logging.html` |
 | RTL: header + grid mirror (prev on the right)                 | ✓      | `rtl.spec.ts`                | `rtl.html`                |
-| RTL: chevrons point outward, ArrowLeft = next day (FINDINGS #28, fixed) | ✓ | `rtl.spec.ts`        | `rtl.html`                |
+| RTL: chevrons point outward, ArrowLeft = next day (NOTES #28, fixed) | ✓ | `rtl.spec.ts`        | `rtl.html`                |
 | RTL: Ctrl+ArrowLeft/Right = next/previous month; runtime `dir` flip on the element | ✓ | `rtl.spec.ts` | `rtl.html` |
-| Wheel commit logs via `console.log` (FINDINGS #23, fixed — removed) | ✓ | _no test (console noise)_ |              |
+| Wheel commit logs via `console.log` (NOTES #23, fixed — removed) | ✓ | _no test (console noise)_ |              |
 
 ## Unit layer
 

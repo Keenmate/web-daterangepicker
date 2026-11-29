@@ -184,11 +184,14 @@
     </script>
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
         customElements.whenDefined('web-daterangepicker').then(() => {
             // Custom serialization: prefix the ISO atom(s).
             document.getElementById('picker-cb').getValueFormatCallback =
                 (selection) => 'D:' + selection.items.join('|');
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

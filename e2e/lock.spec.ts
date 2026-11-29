@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, loadFixture } from './fixtures';
 
 /**
  * v2.0.0-rc02 scoped read-only lock — lock() / unlock() / toggleLock(), the
@@ -10,7 +10,7 @@ import { test, expect, Page, Locator, pickerById, calendarOf } from './fixtures'
  * Clear shown) and a floating picker (#floatpick) for the 'open' aspect.
  */
 
-const PAGE = '/test/lock.html';
+const PAGE = 'lock';
 
 function enabledDays(p: Locator) {
     return p.locator('.drp__day:not(.drp__day--disabled):not(.drp__day--other-month)');
@@ -28,7 +28,7 @@ function rangesOf(p: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await expect(calendarOf(pickerById(page, 'lockpick'))).toBeVisible();
 });
 

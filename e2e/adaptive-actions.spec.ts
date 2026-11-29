@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * Device-adaptive action buttons: the demo page picks its `actionButtons` set from
@@ -12,11 +12,11 @@ import { test, expect } from './fixtures';
  * (6 buttons) on desktop, essentials (2) on phone.
  */
 
-const PAGE = '/test/adaptive-actions.html';
+const PAGE = 'adaptive-actions';
 const buttons = '#adaptive .drp__actions .drp__button';
 
 test('desktop (fine pointer) renders the rich action set', async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     // Wide, mouse-driven context → classifyDevice → 'desktop' → 6 buttons.
     await expect(page.locator(buttons)).toHaveCount(6);
 });

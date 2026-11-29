@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, loadFixture } from './fixtures';
 
 /**
  * inline positioning mode and the `modal` presentation (floating + presentation="modal";
@@ -8,10 +8,10 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate } from '
  * Fixture: test/positioning-modes.html
  */
 
-const PAGE = '/test/positioning-modes.html';
+const PAGE = 'positioning-modes';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================

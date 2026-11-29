@@ -1,4 +1,4 @@
-import { test, expect, devices, pickerById, calendarOf, inputOf, dayByDate } from './fixtures';
+import { test, expect, devices, pickerById, calendarOf, inputOf, dayByDate, loadFixture } from './fixtures';
 import type { Locator, Page } from './fixtures';
 
 /**
@@ -17,7 +17,7 @@ test.use({ ...PHONE });
 // Firefox has no `isMobile` emulation (Playwright refuses the option there).
 test.skip(({ browserName }) => browserName === 'firefox', 'isMobile emulation is not supported in Firefox');
 
-const PAGE = '/test/mobile-time-e2e.html';
+const PAGE = 'mobile-time-e2e';
 
 /** Open via the API (tap emulation is unreliable — see presentation-phone.spec.ts). */
 async function openSheet(page: Page, id: string): Promise<Locator> {
@@ -34,7 +34,7 @@ async function apply(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test('time: picking hour + minute in the sheet and Apply commits and closes', async ({ page }) => {

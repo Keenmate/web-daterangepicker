@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, loadFixture } from './fixtures';
 
 /**
  * A day disabled ONLY through its metadata (a `specialDates` member, `getDateMetadataCallback`)
@@ -9,7 +9,7 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf
  * Fixture: test/metadata-disabled.html
  */
 
-const PAGE = '/test/metadata-disabled.html';
+const PAGE = 'metadata-disabled';
 
 async function open(page: Page, id: string): Promise<Locator> {
     const p = pickerById(page, id);
@@ -23,7 +23,7 @@ async function open(page: Page, id: string): Promise<Locator> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 for (const id of ['kb-rule', 'kb-special', 'kb-callback']) {

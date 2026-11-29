@@ -1,4 +1,4 @@
-import { test, expect, pickerById, calendarOf, dayByDate } from './fixtures';
+import { test, expect, pickerById, calendarOf, dayByDate, loadFixture } from './fixtures';
 import type { Locator, Page } from './fixtures';
 
 /**
@@ -6,13 +6,13 @@ import type { Locator, Page } from './fixtures';
  * state: committed selection, input value, form value, open state and a
  * half-picked range. Core's lifecycle is build-once + activate/deactivate, but
  * the component used to destroy the picker in disconnect() and rebuild it in
- * connect() (FINDINGS.md #16 / DRP-4, fixed): disconnect() now only deactivates
+ * connect() (NOTES.md #16 / DRP-4, fixed): disconnect() now only deactivates
  * the picker's document-level resources and connect() re-activates them.
  *
- * Fixture: test/lifecycle.html (`window.movePicker()` toggles slot A ↔ B).
+ * Fixture: test/lifecycle.html (`window.fixture.movePicker()` toggles slot A ↔ B).
  */
 
-const PAGE = '/test/lifecycle.html';
+const PAGE = 'lifecycle';
 const log = (page: Page) => page.getByTestId('lifecycle-log');
 
 /** The visible text input (the picker also renders a light-DOM hidden form input). */
@@ -26,7 +26,7 @@ async function open(page: Page, id: string): Promise<Locator> {
 }
 
 async function move(page: Page): Promise<void> {
-    await page.evaluate(() => (window as any).movePicker());
+    await page.evaluate(() => (window as any).fixture.movePicker());
 }
 
 function formValue(page: Page): Promise<string | null> {
@@ -37,7 +37,7 @@ function formValue(page: Page): Promise<string | null> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await expect(log(page)).toContainText('ready:picker');
 });
 
@@ -86,9 +86,9 @@ test('after a move the open picker is re-activated: an outside click still close
 
 test('a removed (open) picker stops listening to the document; re-inserting restores it', async ({ page }) => {
     const p = await open(page, 'picker');
-    await page.evaluate(() => { (window as any).__parked = document.getElementById('picker'); (window as any).__parked.remove(); });
+    await page.evaluate(() => { (window as any).fixture.parked = document.getElementById('picker'); (window as any).fixture.parked.remove(); });
     await page.locator('h1').click();   // document click while detached: no outside-click close
-    await page.evaluate(() => document.getElementById('slot-b')!.appendChild((window as any).__parked));
+    await page.evaluate(() => document.getElementById('slot-b')!.appendChild((window as any).fixture.parked));
     await expect(calendarOf(p)).toHaveClass(/drp__picker--visible/);
     await page.locator('h1').click();
     await expect(calendarOf(p)).not.toHaveClass(/drp__picker--visible/);

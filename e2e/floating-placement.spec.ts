@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, open } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, open, loadFixture } from './fixtures';
 
 /**
  * Default placement (below input), explicit calendar-placement, and the
@@ -7,10 +7,10 @@ import { test, expect, Page, Locator, pickerById, calendarOf, open } from './fix
  * Fixture: test/floating-placement.html
  */
 
-const PAGE = '/test/floating-placement.html';
+const PAGE = 'floating-placement';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================

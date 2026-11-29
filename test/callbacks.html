@@ -43,7 +43,7 @@
     </div>
 
     <div class="fixture">
-        <div class="fixture-label">beforeMonthChangeCallback — slow async (resolved by window.releaseMonthChange(answer))</div>
+        <div class="fixture-label">beforeMonthChangeCallback — slow async (resolved by window.fixture.releaseMonthChange(answer))</div>
         <web-daterangepicker id="before-month-slow" selection-mode="single"
             initial-date="2026-06-15"></web-daterangepicker>
     </div>
@@ -86,6 +86,9 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
         await customElements.whenDefined('web-daterangepicker');
 
         document.getElementById('content').renderDayContentCallback = ({ dayNumber }) => {
@@ -110,10 +113,10 @@
 
         // Slow async gate: each call waits until the test calls releaseMonthChange(answer)
         // (true / undefined = allow, false = refuse). monthChangeCalls counts the invocations.
-        window.monthChangeCalls = 0;
+        window.fixture.monthChangeCalls = 0;
         document.getElementById('before-month-slow').beforeMonthChangeCallback = () => {
-            window.monthChangeCalls++;
-            return new Promise((resolve) => { window.releaseMonthChange = resolve; });
+            window.fixture.monthChangeCalls++;
+            return new Promise((resolve) => { window.fixture.releaseMonthChange = resolve; });
         };
 
         document.getElementById('metadata').getDateMetadataCallback = ({ date }) => {
@@ -158,6 +161,11 @@
         window.components = window.components || {};
         window.components.locale = { ...(window.components.locale || {}), dateFormat: 'YYYY-MM-DD' };
     </script>
-    <script type="module" src="/src/index.ts"></script>
+    <script type="module">
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import '/src/index.ts';
+
+        markFixtureReady();
+    </script>
 </body>
 </html>

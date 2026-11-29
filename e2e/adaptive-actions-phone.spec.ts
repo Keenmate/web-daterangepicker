@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * Phone half of the device-adaptive action-buttons check (see
@@ -28,11 +28,11 @@ test.use({
 // hovering pointer, and so classify the page as `desktop`.
 test.skip(({ browserName }) => browserName !== 'chromium', 'coarse-pointer emulation needs the Chromium-only --blink-settings flag');
 
-const PAGE = '/test/adaptive-actions.html';
+const PAGE = 'adaptive-actions';
 const buttons = '#adaptive .drp__actions .drp__button';
 
 test('phone (coarse pointer, no hover, < 600px) renders only the essentials', async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     // isTouchPrimary + 390px short side → classifyDevice → 'mobile' → 2 buttons.
     await expect(page.locator(buttons)).toHaveCount(2);
 });

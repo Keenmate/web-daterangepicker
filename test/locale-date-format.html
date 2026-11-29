@@ -53,6 +53,11 @@
         <web-daterangepicker id="cs-datetime" picker-mode="datetime" locale="cs" value="2026-11-17 14:30"></web-daterangepicker>
     </div>
 
-    <script type="module" src="/src/index.ts"></script>
+    <script type="module">
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import '/src/index.ts';
+
+        markFixtureReady();
+    </script>
 </body>
 </html>

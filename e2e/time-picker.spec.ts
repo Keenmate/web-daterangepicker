@@ -1,4 +1,4 @@
-import { test, expect, pickerById, calendarOf, inputOf, open, dayByDate } from './fixtures';
+import { test, expect, pickerById, calendarOf, inputOf, open, dayByDate, loadFixture } from './fixtures';
 import type { Locator, Page } from './fixtures';
 
 /**
@@ -11,7 +11,7 @@ import type { Locator, Page } from './fixtures';
  * until the Apply button commits them to the input (and closes the popover).
  */
 
-const PAGE = '/test/time-picker.html';
+const PAGE = 'time-picker';
 
 const log = (page: Page) => page.getByTestId('time-picker-log');
 
@@ -27,7 +27,7 @@ async function apply(p: Locator): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('picker-mode="time" (rolls)', () => {
@@ -170,7 +170,7 @@ test.describe('time-display variants', () => {
     }
 });
 
-test('placeholder-time-format-mask is the placeholder hint in time mode (FINDINGS #19)', async ({ page }) => {
+test('placeholder-time-format-mask is the placeholder hint in time mode (NOTES #19)', async ({ page }) => {
     await expect(inputOf(pickerById(page, 'masked'))).toHaveAttribute('placeholder', 'hh:mm');
 });
 

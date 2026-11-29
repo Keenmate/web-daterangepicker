@@ -1,4 +1,4 @@
-import { test, expect, pickerById, calendarOf, open } from './fixtures';
+import { test, expect, pickerById, calendarOf, open, loadFixture } from './fixtures';
 
 /**
  * beforeScrollCallback (rulebook D-CA-5 / C-CA-6): every scroll the picker does on its
@@ -9,10 +9,10 @@ import { test, expect, pickerById, calendarOf, open } from './fixtures';
  * Fixture: test/before-scroll.html (clock pinned to 2026-05-22 10:00:00).
  */
 
-const PAGE = '/test/before-scroll.html';
+const PAGE = 'before-scroll';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 /** Activate the inline calendar's keyboard handling, then walk the focus down 5 weeks. */
@@ -26,9 +26,9 @@ async function walkDown(page: import('@playwright/test').Page): Promise<void> {
 test('a keyboard move reveals the focused day through the callback (ctx: day, date, keyboard, container, options)', async ({ page }) => {
     const p = pickerById(page, 'days');
     await p.evaluate((el: any) => {
-        (window as any).__scrolls = [];
+        (window as any).fixture.scrolls = [];
         el.beforeScrollCallback = (ctx: any) => {
-            (window as any).__scrolls.push({
+            (window as any).fixture.scrolls.push({
                 target: ctx.target, source: ctx.source, date: ctx.date ? ctx.date.getDate() : null,
                 isItemDay: ctx.item.classList.contains('drp__day'), containerId: ctx.container?.id ?? null,
                 options: ctx.options, hasController: !!ctx.controller, isElement: ctx.element === el,
@@ -37,7 +37,7 @@ test('a keyboard move reveals the focused day through the callback (ctx: day, da
         return el.whenSettled();
     });
     await walkDown(page);
-    const scrolls = await page.evaluate(() => (window as any).__scrolls);
+    const scrolls = await page.evaluate(() => (window as any).fixture.scrolls);
     expect(scrolls.length).toBeGreaterThan(0);
     const last = scrolls[scrolls.length - 1];
     expect(last).toMatchObject({
@@ -72,15 +72,15 @@ test('returned options replace the defaults (block: start puts the focused day a
 test('opening a time picker centres each roll through the callback (source open, timeField, timeValue)', async ({ page }) => {
     const p = pickerById(page, 'time');
     await p.evaluate((el: any) => {
-        (window as any).__scrolls = [];
+        (window as any).fixture.scrolls = [];
         el.beforeScrollCallback = (ctx: any) => {
-            (window as any).__scrolls.push({ target: ctx.target, source: ctx.source, field: ctx.timeField, value: ctx.timeValue, block: ctx.options.block, containerIsRoll: ctx.container?.dataset?.timeList ?? null });
+            (window as any).fixture.scrolls.push({ target: ctx.target, source: ctx.source, field: ctx.timeField, value: ctx.timeValue, block: ctx.options.block, containerIsRoll: ctx.container?.dataset?.timeList ?? null });
         };
         return el.whenSettled();
     });
     await open(page, 'time');
-    await expect.poll(() => page.evaluate(() => (window as any).__scrolls.length)).toBeGreaterThanOrEqual(2);
-    const scrolls = await page.evaluate(() => (window as any).__scrolls);
+    await expect.poll(() => page.evaluate(() => (window as any).fixture.scrolls.length)).toBeGreaterThanOrEqual(2);
+    const scrolls = await page.evaluate(() => (window as any).fixture.scrolls);
     expect(scrolls).toContainEqual({ target: 'time', source: 'open', field: 'hours', value: 10, block: 'center', containerIsRoll: 'hours' });
     expect(scrolls).toContainEqual({ target: 'time', source: 'open', field: 'minutes', value: 0, block: 'center', containerIsRoll: 'minutes' });
     expect(await p.locator('[data-time-list="hours"]').evaluate((l) => l.scrollTop)).toBeGreaterThan(0);
@@ -115,28 +115,28 @@ test('grid focus (roving): an arrow move reveals the day inside the box', async 
 test('grid focus (roving): beforeScrollCallback returning false stops the scroll on arrow moves', async ({ page }) => {
     const p = pickerById(page, 'days');
     await p.evaluate((el: any) => {
-        (window as any).__gridScrolls = 0;
-        el.beforeScrollCallback = (ctx: any) => { if (ctx.target === 'day') (window as any).__gridScrolls++; return false; };
+        (window as any).fixture.gridScrolls = 0;
+        el.beforeScrollCallback = (ctx: any) => { if (ctx.target === 'day') (window as any).fixture.gridScrolls++; return false; };
         return el.whenSettled();
     });
     await walkDownInGrid(page);
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    expect(await page.evaluate(() => (window as any).__gridScrolls)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => (window as any).fixture.gridScrolls)).toBeGreaterThan(0);
     expect(await page.locator('#box').evaluate((b) => b.scrollTop)).toBe(0);
 });
 
 test('opening a wheel time picker centres each column through the callback (source open, timeField, timeValue)', async ({ page }) => {
     const p = pickerById(page, 'wheel');
     await p.evaluate((el: any) => {
-        (window as any).__scrolls = [];
+        (window as any).fixture.scrolls = [];
         el.beforeScrollCallback = (ctx: any) => {
-            (window as any).__scrolls.push({ target: ctx.target, source: ctx.source, field: ctx.timeField, value: ctx.timeValue, block: ctx.options.block, behavior: ctx.options.behavior, column: ctx.container?.dataset?.wheelList ?? null });
+            (window as any).fixture.scrolls.push({ target: ctx.target, source: ctx.source, field: ctx.timeField, value: ctx.timeValue, block: ctx.options.block, behavior: ctx.options.behavior, column: ctx.container?.dataset?.wheelList ?? null });
         };
         return el.whenSettled();
     });
     await open(page, 'wheel');
-    await expect.poll(() => page.evaluate(() => (window as any).__scrolls.length)).toBeGreaterThanOrEqual(2);
-    const scrolls = await page.evaluate(() => (window as any).__scrolls);
+    await expect.poll(() => page.evaluate(() => (window as any).fixture.scrolls.length)).toBeGreaterThanOrEqual(2);
+    const scrolls = await page.evaluate(() => (window as any).fixture.scrolls);
     expect(scrolls).toContainEqual({ target: 'time', source: 'open', field: 'hours', value: 10, block: 'center', behavior: 'instant', column: 'hours' });
     expect(scrolls).toContainEqual({ target: 'time', source: 'open', field: 'minutes', value: 0, block: 'center', behavior: 'instant', column: 'minutes' });
     // The value sits in the centre band: its row is centred in the column.
@@ -152,14 +152,14 @@ test('clicking a wheel row centres it through the callback (source select, the -
     const p = pickerById(page, 'wheel');
     await open(page, 'wheel');
     await p.evaluate((el: any) => {
-        (window as any).__scrolls = [];
+        (window as any).fixture.scrolls = [];
         el.beforeScrollCallback = (ctx: any) => {
-            (window as any).__scrolls.push({ source: ctx.source, field: ctx.timeField, value: ctx.timeValue, behavior: ctx.options.behavior, column: ctx.container?.dataset?.wheelList ?? null });
+            (window as any).fixture.scrolls.push({ source: ctx.source, field: ctx.timeField, value: ctx.timeValue, behavior: ctx.options.behavior, column: ctx.container?.dataset?.wheelList ?? null });
         };
         return el.whenSettled();
     });
     await p.locator('[data-wheel-list="hours"] [data-wheel-value="12"]').click();
-    await expect.poll(() => page.evaluate(() => (window as any).__scrolls)).toContainEqual(
+    await expect.poll(() => page.evaluate(() => (window as any).fixture.scrolls)).toContainEqual(
         { source: 'select', field: 'hours', value: 12, behavior: 'smooth', column: 'hours' });
     await expect.poll(() => p.locator('[data-wheel-list="hours"]').evaluate((col) => {
         const item = col.querySelector('[data-wheel-value="12"]')!;

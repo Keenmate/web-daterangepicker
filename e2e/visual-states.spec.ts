@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, open } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, open, loadFixture } from './fixtures';
 
 /**
  * Class modifiers on day cells: today / other-month / range positions.
@@ -8,10 +8,10 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, open } 
  * Fixture: test/visual-states.html
  */
 
-const PAGE = '/test/visual-states.html';
+const PAGE = 'visual-states';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================

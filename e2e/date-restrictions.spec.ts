@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open, loadFixture } from './fixtures';
 
 /**
  * Disable strategies: min-date / max-date bounds, disabled-weekdays, the
@@ -8,10 +8,10 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf
  * Fixture: test/date-restrictions.html
  */
 
-const PAGE = '/test/date-restrictions.html';
+const PAGE = 'date-restrictions';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================

@@ -1,4 +1,4 @@
-import { test, expect, Page } from './fixtures';
+import { test, expect, Page, loadFixture } from './fixtures';
 
 /**
  * Two v1.12.1 behaviors:
@@ -16,7 +16,7 @@ import { test, expect, Page } from './fixtures';
  * of the viewport so it flips above the input.
  */
 
-const PAGE = '/test/anchor-stability.html';
+const PAGE = 'anchor-stability';
 
 function picker(page: Page) {
     return page.locator('#picker');
@@ -27,7 +27,7 @@ function calendar(page: Page) {
 }
 
 async function openPicker(page: Page) {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await picker(page).locator('input').click();
     await expect(calendar(page)).toBeVisible();
 }

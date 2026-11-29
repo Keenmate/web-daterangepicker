@@ -14,6 +14,11 @@
 
     <web-daterangepicker id="parity" selection-mode="range" initial-date="2026-06-15"></web-daterangepicker>
 
-    <script type="module" src="/src/index.ts"></script>
+    <script type="module">
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import '/src/index.ts';
+
+        markFixtureReady();
+    </script>
 </body>
 </html>

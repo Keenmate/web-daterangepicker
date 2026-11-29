@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, open, loadFixture } from './fixtures';
 
 /**
  * Custom rendering + lifecycle callbacks:
@@ -11,10 +11,10 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf
  * Fixture: test/callbacks.html
  */
 
-const PAGE = '/test/callbacks.html';
+const PAGE = 'callbacks';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================
@@ -58,14 +58,14 @@ test('renderDayCallback: false hides the content, null draws the default, a stri
 test('renderSummaryCallback: false hides the summary, null draws the default', async ({ page }) => {
     const p = pickerById(page, 'slot-results');
     const summary = p.locator('.drp__summary');
-    await p.evaluate((el: any) => { (window as any).__summary = false; el.renderSummaryCallback = () => (window as any).__summary; return el.whenSettled(); });
+    await p.evaluate((el: any) => { (window as any).fixture.summary = false; el.renderSummaryCallback = () => (window as any).fixture.summary; return el.whenSettled(); });
     await dayByDate(p, '2026-06-10').click();
     await dayByDate(p, '2026-06-12').click();
     await expect(summary).toHaveClass(/drp__summary--visible/); // a range is picked …
     await expect(summary).toHaveAttribute('hidden', '');       // … but the callback hid the block
     await expect(summary).toBeHidden();
 
-    await p.evaluate(() => { (window as any).__summary = null; });
+    await p.evaluate(() => { (window as any).fixture.summary = null; });
     await dayByDate(p, '2026-06-20').click();
     await dayByDate(p, '2026-06-23').click();
     await expect(summary).toBeVisible();
@@ -130,20 +130,20 @@ test('rapid next clicks during a slow async beforeMonthChangeCallback move one m
     // The loader may cover the nav while the callback runs — click the button directly.
     for (let i = 0; i < 4; i++) await next.evaluate((el: HTMLElement) => el.click());
     await page.keyboard.press('PageDown');
-    expect(await page.evaluate(() => (window as any).monthChangeCalls)).toBe(1);
+    expect(await page.evaluate(() => (window as any).fixture.monthChangeCalls)).toBe(1);
     await expect(title).toContainText(/June\s+2026/);
 
-    await page.evaluate(() => (window as any).releaseMonthChange(true));
+    await page.evaluate(() => (window as any).fixture.releaseMonthChange(true));
     await expect(title).toContainText(/July\s+2026/);
     // Settled: the refused clicks didn't queue — still one call, still July.
     await page.waitForTimeout(100);
-    expect(await page.evaluate(() => (window as any).monthChangeCalls)).toBe(1);
+    expect(await page.evaluate(() => (window as any).fixture.monthChangeCalls)).toBe(1);
     await expect(title).toContainText(/July\s+2026/);
 
     // The runner is free again: the next click starts a new change.
     await next.evaluate((el: HTMLElement) => el.click());
-    await expect.poll(() => page.evaluate(() => (window as any).monthChangeCalls)).toBe(2);
-    await page.evaluate(() => (window as any).releaseMonthChange(true));
+    await expect.poll(() => page.evaluate(() => (window as any).fixture.monthChangeCalls)).toBe(2);
+    await page.evaluate(() => (window as any).fixture.releaseMonthChange(true));
     await expect(title).toContainText(/August\s+2026/);
 });
 
@@ -154,10 +154,10 @@ test('a slow async beforeMonthChangeCallback refusing keeps the month (clicks me
 
     await next.evaluate((el: HTMLElement) => el.click());
     await next.evaluate((el: HTMLElement) => el.click());
-    await page.evaluate(() => (window as any).releaseMonthChange(false));
+    await page.evaluate(() => (window as any).fixture.releaseMonthChange(false));
     await page.waitForTimeout(100);
     await expect(title).toContainText(/June\s+2026/);
-    expect(await page.evaluate(() => (window as any).monthChangeCalls)).toBe(1);
+    expect(await page.evaluate(() => (window as any).fixture.monthChangeCalls)).toBe(1);
 });
 
 // BG7: a keyboard month change refocuses AFTER the new month renders (on the month-change
@@ -171,7 +171,7 @@ test('keyboard month change during a slow async beforeMonthChangeCallback focuse
     await page.keyboard.press('PageDown');
     await page.waitForTimeout(100); // longer than the old setTimeout(0) refocus
     await expect(title).toContainText(/June\s+2026/);
-    await page.evaluate(() => (window as any).releaseMonthChange(true));
+    await page.evaluate(() => (window as any).fixture.releaseMonthChange(true));
     await expect(title).toContainText(/July\s+2026/);
     await expect(p.locator('.drp__day--focused')).toHaveCount(1);
     await expect(dayByDate(p, '2026-07-08')).toHaveClass(/drp__day--focused/);
@@ -182,7 +182,7 @@ test('keyboard month change during a slow async beforeMonthChangeCallback focuse
     await expect(dayByDate(p, '2026-07-31')).toBeFocused();
     await page.keyboard.press('PageUp');
     await page.waitForTimeout(100);
-    await page.evaluate(() => (window as any).releaseMonthChange(true));
+    await page.evaluate(() => (window as any).fixture.releaseMonthChange(true));
     await expect(title).toContainText(/June\s+2026/);
     await expect(p.locator('.drp__day--focused')).toHaveCount(1);
     await expect(dayByDate(p, '2026-06-30')).toBeFocused();
@@ -191,7 +191,7 @@ test('keyboard month change during a slow async beforeMonthChangeCallback focuse
     // from the NEW month — ArrowDown from Tue June 30 lands on Tue July 7.
     await page.keyboard.press('ArrowDown');
     await page.waitForTimeout(100);
-    await page.evaluate(() => (window as any).releaseMonthChange(true));
+    await page.evaluate(() => (window as any).fixture.releaseMonthChange(true));
     await expect(title).toContainText(/July\s+2026/);
     await expect(p.locator('.drp__day--focused')).toHaveCount(1);
     await expect(dayByDate(p, '2026-07-07')).toBeFocused();
@@ -206,14 +206,14 @@ test('keyboard month change during a slow async beforeMonthChangeCallback focuse
 async function installRenderCtxCallbacks(p: Locator) {
     await p.evaluate((el: any) => {
         const tag = (ctx: any) => `${ctx.labels.text('buttons.today')}|${ctx.isReadonly}|${ctx.isDisabled}`;
-        (window as any).__dayCtx = {};
+        (window as any).fixture.dayCtx = {};
         el.getMonthHeaderCallback = (ctx: any) => `H:${tag(ctx)}`;
         el.renderDayContentCallback = (ctx: any) => {
-            (window as any).__dayCtx[ctx.dateString] = { tag: tag(ctx), isDayDisabled: ctx.isDayDisabled };
+            (window as any).fixture.dayCtx[ctx.dateString] = { tag: tag(ctx), isDayDisabled: ctx.isDayDisabled };
             return ctx.dayNumber === 15 ? `<i data-testid="ctx">${tag(ctx)}</i>` : null;
         };
         el.getDateMetadataCallback = (ctx: any) => {
-            (window as any).__metaCtx = tag(ctx);
+            (window as any).fixture.metaCtx = tag(ctx);
             return ctx.dayNumber === 17 ? { isDayDisabled: true } : null;
         };
         el.renderSummaryCallback = (ctx: any) => `<b data-testid="sum">S:${tag(ctx)}</b>`;
@@ -231,9 +231,9 @@ test('render callbacks get labels / isReadonly / isDisabled; DayContext.isDayDis
     await expect(p.locator('.drp__month-year').first()).toHaveText('H:Today|false|false');
     await expect(dayByDate(p, '2026-06-15').locator('[data-testid="ctx"]')).toHaveText('Today|false|false');
     await expect(p.locator('[data-testid="sum"]')).toHaveText('S:Today|false|false');
-    expect(await page.evaluate(() => (window as any).__metaCtx)).toBe('Today|false|false');
+    expect(await page.evaluate(() => (window as any).fixture.metaCtx)).toBe('Today|false|false');
 
-    const day = (key: string) => page.evaluate((k) => (window as any).__dayCtx[k], key);
+    const day = (key: string) => page.evaluate((k) => (window as any).fixture.dayCtx[k], key);
     expect((await day('2026-06-04')).isDayDisabled).toBe(true);   // before minDate
     expect((await day('2026-06-15')).isDayDisabled).toBe(false);
     // The metadata's `isDayDisabled` disables the day cell.

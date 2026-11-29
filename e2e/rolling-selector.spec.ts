@@ -1,4 +1,4 @@
-import { test, expect, Page } from './fixtures';
+import { test, expect, Page, loadFixture } from './fixtures';
 
 /**
  * Verifies the rolling year/month selector overlays its container correctly
@@ -8,7 +8,7 @@ import { test, expect, Page } from './fixtures';
  * Fixture: test/rolling-selector.html — single picker, defaults.
  */
 
-const PAGE = '/test/rolling-selector.html';
+const PAGE = 'rolling-selector';
 
 function picker(page: Page) {
     return page.locator('#picker');
@@ -27,7 +27,7 @@ function rollingLists(page: Page) {
 }
 
 async function openCalendarAndRollingSelector(page: Page) {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await picker(page).locator('input').click();
     await expect(calendar(page)).toBeVisible();
 
@@ -108,7 +108,7 @@ test('rolling selector is opaque and paints below the sticky month/year header',
 
 test.describe('rolling entries vs restrictions', () => {
     async function openRolling(page: Page, id: string) {
-        await page.goto(PAGE);
+        await loadFixture(page, PAGE);
         const p = page.locator(`#${id}`);
         await p.locator('input').click();
         await p.locator('.drp__month-year').first().click();
@@ -137,7 +137,7 @@ test.describe('rolling entries vs restrictions', () => {
         await expect(p.locator('.drp__month-year').first()).toContainText(/June\s+2026/);
     });
 
-    test('rolling-year-range relative form "-1:+2" lists the years around today (FINDINGS #27)', async ({ page }) => {
+    test('rolling-year-range relative form "-1:+2" lists the years around today (NOTES #27)', async ({ page }) => {
         const p = await openRolling(page, 'relative');
         await expect(years(p)).toHaveText(['2025', '2026', '2027', '2028']);
     });
@@ -160,7 +160,7 @@ test.describe('rolling entries vs restrictions', () => {
     test('an invalid rolling-year-range warns and keeps the previous value', async ({ page }) => {
         const warnings: string[] = [];
         page.on('console', (m) => { if (m.type() === 'warning') warnings.push(m.text()); });
-        await page.goto(PAGE);
+        await loadFixture(page, PAGE);
         const p = page.locator('#relative');
         const kept = await p.evaluate(async (el: any) => {
             el.setAttribute('rolling-year-range', 'hroch');
@@ -178,7 +178,7 @@ test.describe('rolling entries vs restrictions', () => {
     });
 
     test('changing rolling-year-range at runtime re-renders the year list', async ({ page }) => {
-        await page.goto(PAGE);
+        await loadFixture(page, PAGE);
         const p = page.locator('#runtime-range');
         await p.evaluate((el: any) => { el.setAttribute('rolling-year-range', '2023-2026'); return el.whenSettled(); });
         await p.locator('input').click();

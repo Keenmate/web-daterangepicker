@@ -90,6 +90,11 @@
             : dayNumber === 16 ? 'A long tooltip sentence that has to wrap somewhere once it reaches the max-width cap of the box'
             : null;
     </script>
-    <script type="module" src="/src/index.ts"></script>
+    <script type="module">
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import '/src/index.ts';
+
+        markFixtureReady();
+    </script>
 </body>
 </html>

@@ -1,9 +1,9 @@
-import { test, expect, Page, Locator, pickerById, dayByDate } from './fixtures';
+import { test, expect, Page, Locator, pickerById, dayByDate, loadFixture } from './fixtures';
 
 /**
  * Hover preview in range mode: after the first click sets a start date, the
  * picker paints the would-be range as the mouse moves over candidate end days.
- * Behavior is mode-aware per disabledDatesHandling — see FINDINGS.md #6 and
+ * Behavior is mode-aware per disabledDatesHandling — see NOTES.md #6 and
  * the source comment on updateHoverPreview() for the per-mode strategy.
  *
  * Fixture: test/hover-preview.html (initial-date=2026-06-15,
@@ -14,7 +14,7 @@ import { test, expect, Page, Locator, pickerById, dayByDate } from './fixtures';
  *   Mon 06-15  Tue 06-16  Wed 06-17  Thu 06-18  Fri 06-19
  */
 
-const PAGE = '/test/hover-preview.html';
+const PAGE = 'hover-preview';
 
 async function open(p: Locator) {
     await p.locator('input').click();
@@ -22,7 +22,7 @@ async function open(p: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================

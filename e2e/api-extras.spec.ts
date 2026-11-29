@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf, loadFixture } from './fixtures';
 
 /**
  * Programmatic property setters: selectedDate, selectedRanges. Message API:
@@ -7,10 +7,10 @@ import { test, expect, Page, Locator, pickerById, calendarOf, dayByDate, inputOf
  * Fixture: test/api-extras.html
  */
 
-const PAGE = '/test/api-extras.html';
+const PAGE = 'api-extras';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================
@@ -250,7 +250,7 @@ test.describe('setters keep the input and the form value in sync', () => {
         await expect(dayByDate(p, '2026-06-09')).toHaveClass(/drp__day--selected/);
     });
 
-    test('selectedDates / selectedRanges setters (multiple) write the count and survive open (FINDINGS #25)', async ({ page }) => {
+    test('selectedDates / selectedRanges setters (multiple) write the count and survive open (NOTES #25)', async ({ page }) => {
         const p = pickerById(page, 'api-multi');
         await p.evaluate((el: any) => { el.selectedDates = [new Date(2026, 5, 3), new Date(2026, 5, 9)]; });
         await expect(textInput(p)).toHaveValue('2 selected');

@@ -1,4 +1,4 @@
-import { test, expect, type Page, type Locator } from './fixtures';
+import { test, expect, type Page, type Locator, loadFixture } from './fixtures';
 
 /**
  * The calendar day grid is a WAI-ARIA grid with ONE tab stop (core createRovingFocus): the arrows
@@ -9,7 +9,7 @@ import { test, expect, type Page, type Locator } from './fixtures';
  * Fixture: test/day-grid.html
  */
 
-const PAGE = '/test/day-grid.html';
+const PAGE = 'day-grid';
 
 /** `data-date` of the deep active element (through shadow roots), or its tag when not a day. */
 async function focusedDate(page: Page): Promise<string | null> {
@@ -28,7 +28,7 @@ async function focusDay(p: Locator, iso: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await expect(page.locator('#inline .drp__day').first()).toBeVisible();
 });
 

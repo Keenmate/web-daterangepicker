@@ -1,4 +1,4 @@
-import { test, expect, devices } from './fixtures';
+import { test, expect, devices, loadFixture } from './fixtures';
 
 /**
  * Device-adaptive presentation (SPEC §12.9) on a PHONE. A `floating` picker with
@@ -17,7 +17,7 @@ test.use({ ...PHONE });
 test.skip(({ browserName }) => browserName === 'firefox', 'isMobile emulation is not supported in Firefox');
 
 test('auto → fullscreen: opening shows the edge-to-edge sheet with a close header', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
 
@@ -41,7 +41,7 @@ test('auto → fullscreen: opening shows the edge-to-edge sheet with a close hea
 });
 
 test('the ✕ close button dismisses the full-screen sheet', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.evaluate(el => (el as any).open());
@@ -52,7 +52,7 @@ test('the ✕ close button dismisses the full-screen sheet', async ({ page }) =>
 });
 
 test('headers.fullscreen shows a heading; ariaLabels.close is the ✕ ARIA label', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.evaluate(async (el: any) => { el.labels = { 'headers.fullscreen': 'Choose dates', 'ariaLabels.close': 'Zavřít' }; await el.whenSettled(); el.open(); });
@@ -62,7 +62,7 @@ test('headers.fullscreen shows a heading; ariaLabels.close is the ✕ ARIA label
 });
 
 test('the sheet header is core sheet chrome: km-sheet-* classes, masked ✕ (no text), instance var override', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.evaluate(async (el: any) => {
@@ -79,7 +79,7 @@ test('the sheet header is core sheet chrome: km-sheet-* classes, masked ✕ (no 
 });
 
 test('with no title, the ✕ merges into the month-nav row and stays on top', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker'); // no fullscreen-title
   await host.waitFor();
   await host.evaluate(el => (el as any).open());
@@ -98,7 +98,7 @@ test('with no title, the ✕ merges into the month-nav row and stays on top', as
 });
 
 test('show-fullscreen-input: the trigger input relocates into the header (numeric keypad) and restores on close', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
 
@@ -140,7 +140,7 @@ test('show-fullscreen-input: the trigger input relocates into the header (numeri
 });
 
 test('keyboard-off default: the input is not focused when the sheet opens', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.evaluate(el => (el as any).open());
@@ -152,7 +152,7 @@ test('keyboard-off default: the input is not focused when the sheet opens', asyn
 // The sheet is modal (the page behind is inert), so the input autofocus focuses moves into the
 // sheet header (as show-fullscreen-input does) and goes back home on close.
 test('fullscreen-autofocus: the input moves into the header and is focused when the sheet opens', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.evaluate(async (el: any) => { el.setAttribute('fullscreen-autofocus', ''); await el.whenSettled(); el.open(); });
@@ -168,7 +168,7 @@ test('fullscreen-autofocus: the input moves into the header and is focused when 
 // Q2 / Q8: the sheet is core's .km-sheet frame run as a core modal session — the page behind is
 // inert, Tab stays in the sheet, Escape closes it and a keyboard open hands focus back to the input.
 test('the sheet is modal: .km-sheet frame, page inert, Tab stays inside, Escape closes, focus returns', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.locator('input').focus(); // a keyboard / focus open
@@ -203,7 +203,7 @@ test('the sheet is modal: .km-sheet frame, page inert, Tab stays inside, Escape 
 });
 
 test('the tokens live on :host only; the sheet rescales --drp-rem on the host, never on <html>', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   const read = () => host.evaluate(el => ({
@@ -223,7 +223,7 @@ test('the tokens live on :host only; the sheet rescales --drp-rem on the host, n
 });
 
 test('the .km-sheet frame takes the documented --drp-fullscreen-bg / -text-color / --drp-z-index-fullscreen', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await host.evaluate(el => {
@@ -243,7 +243,7 @@ test('the .km-sheet frame takes the documented --drp-fullscreen-bg / -text-color
 
 // Q3: opening the modal sheet closes the page's open overlays (another picker's floating calendar).
 test('opening the sheet closes an open floating calendar on the page', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const low = page.locator('#low');
   const host = page.locator('#picker');
   await host.waitFor();
@@ -255,7 +255,7 @@ test('opening the sheet closes an open floating calendar on the page', async ({ 
 });
 
 test('responsive map: the device axis beats the breakpoint axis on a phone', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   const r = await host.evaluate(async (el: any) => {
@@ -273,7 +273,7 @@ test('responsive map: the device axis beats the breakpoint axis on a phone', asy
 // the page was scroll-locked (window scroll 0), so closing it — ✕ or Back — jumped the page to
 // the top once the history entry was given back / popped.
 test('closing the sheet (✕, then Back) keeps the page scrolled where it was', async ({ page }) => {
-  await page.goto('/test/presentation.html');
+  await loadFixture(page, 'presentation');
   const host = page.locator('#picker');
   await host.waitFor();
   await page.evaluate(() => {

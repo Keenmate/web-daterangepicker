@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, inputOf } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, inputOf, loadFixture } from './fixtures';
 
 /**
  * `calendar-open-trigger` modes and outside-click / re-open behavior.
@@ -7,10 +7,10 @@ import { test, expect, Page, Locator, pickerById, calendarOf, inputOf } from './
  * and an "outside" div for outside-click tests.
  */
 
-const PAGE = '/test/triggers.html';
+const PAGE = 'triggers';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 // =============================================================================

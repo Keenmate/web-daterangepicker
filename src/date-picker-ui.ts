@@ -346,7 +346,7 @@ function startCalendarSession(picker: any, opts: Pick<ModalSessionOptions, 'back
     const isPointerOpen = !!picker.openViaPointer;
     picker.openViaPointer = false;
     // Compare against the input's own root: inside the web component's shadow root
-    // `document.activeElement` is the HOST, never the input (FINDINGS #29).
+    // `document.activeElement` is the HOST, never the input (NOTES #29).
     const root = picker.input?.getRootNode() as Document | ShadowRoot | undefined;
     // Keyboard / programmatic focus opened it — hand focus back on close. Not after a pointer
     // open: that would bring the soft keyboard back up.

@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator, pickerById } from './fixtures';
+import { test, expect, Page, Locator, pickerById, loadFixture } from './fixtures';
 
 /**
  * Sizing is one unit: `--drp-rem` scales the field, the calendar popup and the icons together
@@ -8,10 +8,10 @@ import { test, expect, Page, Locator, pickerById } from './fixtures';
  * Fixture: test/sizing-theming.html
  */
 
-const PAGE = '/test/sizing-theming.html';
+const PAGE = 'sizing-theming';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.waitForFunction(() => !!customElements.get('web-daterangepicker'));
     await page.evaluate(() => Promise.all([...document.querySelectorAll('web-daterangepicker')].map((el: any) => el.whenReady())));
 });

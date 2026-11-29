@@ -77,6 +77,10 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         await customElements.whenDefined('web-daterangepicker');
 
         document.getElementById('full-render').renderDayCallback = ({ dayNumber }) => {
@@ -127,28 +131,30 @@
         ];
 
         // One "is this day disabled" answer: the ctx must agree with the cell for a metadata-disabled day.
-        window.__dayDisabledRender = {};
+        window.fixture.dayDisabledRender = {};
         {
             const el = document.getElementById('meta-disabled-render');
             el.specialDates = [{ date: '2026-06-18', badgeText: 'X', isDayDisabled: true }];
             el.renderDayCallback = ({ dateString, isDayDisabled }) => {
-                window.__dayDisabledRender[dateString] = isDayDisabled;
+                window.fixture.dayDisabledRender[dateString] = isDayDisabled;
                 return null;
             };
         }
-        window.__dayDisabledContent = {};
+        window.fixture.dayDisabledContent = {};
         {
             const el = document.getElementById('meta-disabled-content');
             el.getDateMetadataCallback = ({ dateString }) =>
                 dateString === '2026-06-19' ? { isDayDisabled: true } : null;
             el.renderDayContentCallback = ({ dateString, isDayDisabled }) => {
-                window.__dayDisabledContent[dateString] = isDayDisabled;
+                window.fixture.dayDisabledContent[dateString] = isDayDisabled;
                 return null;
             };
         }
 
         document.getElementById('unified-header').getUnifiedHeaderCallback = ({ firstMonth, lastMonth, monthNames }) =>
             `${monthNames[firstMonth.getMonth()]} → ${monthNames[lastMonth.getMonth()]}`;
+
+        markFixtureReady();
     </script>
     <script type="module" src="/src/index.ts"></script>
 </body>
