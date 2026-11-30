@@ -12,6 +12,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts', 'test/unit/**/*.test.ts'],
     exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
+    // node: the unit suite is pure logic (dates, parsing, masks, converters) — no DOM needed; the element is covered by e2e
     environment: 'node',
   },
 });
