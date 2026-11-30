@@ -294,6 +294,7 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 | Feature                                                       | Status | Spec | Fixture |
 | ------------------------------------------------------------- | :----: | ---- | ------- |
 | `el.form` resolves the containing form                        | ✓      | `form-association.spec.ts`   | `form-association.html`   |
+| `<label for>` / wrapping `<label>` click focuses the input (opens the calendar: trigger focus); the input is named by the label / host `aria-label`, a later label change renames it, unlabelled keeps its own; a disabled host ignores the click (core §6.6) | ✓ | `form-label.spec.ts` | `form-association.html` |
 | Selection submits the ISO value under `name` (single entry)   | ✓      | `form-association.spec.ts`   | `form-association.html`   |
 | Programmatic `value` reflected into the submission            | ✓      | `form-association.spec.ts`   | `form-association.html`   |
 | `form.reset()` clears selection + submitted value             | ✓      | `form-association.spec.ts`   | `form-association.html`   |

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Fixed — a `<label>` reaches the input (core 1.0.0-rc29) (2026-11-30)
+- A `<label for>` / wrapping `<label>` click focuses the picker's input (with the default `calendar-open-trigger="focus"`
+  it also opens the calendar, like tabbing in), and the input is named by the label / the host's `aria-label` /
+  `aria-labelledby` (screen readers read "Check-in date", was the placeholder "YYYY-MM-DD"). A disabled picker ignores
+  the label click. Done by core (SPEC §6.6 "Labels") over the validity anchor; e2e `form-label.spec.ts`.
+
 ### Changed — focus marks readable with any primary (base-css-variables 2.3.0) (2026-11-29)
 - New `--drp-focus-color`: the contract's `--base-focused-outline-color`, else the same formula on `--drp-accent-color`
   (the accent moved just far enough for 3:1 on every default surface). A navy primary's rings went from ~1.4:1 to ~5.8:1

@@ -176,6 +176,21 @@
         </form>
     </div>
 
+    <div class="fixture">
+        <div class="fixture-label">labels (form-label.spec.ts) — &lt;label for&gt;, wrapping &lt;label&gt;, host aria-label, unlabelled, disabled</div>
+        <form id="fl">
+            <label for="picker-label-for" id="label-for">Check-in date</label>
+            <web-daterangepicker id="picker-label-for" name="checkin" selection-mode="single"></web-daterangepicker>
+            <label id="label-wrap">Check-out date
+                <web-daterangepicker id="picker-label-wrap" name="checkout" selection-mode="single"></web-daterangepicker>
+            </label>
+            <web-daterangepicker id="picker-aria" name="arrival" selection-mode="single" aria-label="Arrival day"></web-daterangepicker>
+            <web-daterangepicker id="picker-unlabelled" name="plain" selection-mode="single"></web-daterangepicker>
+            <label for="picker-label-disabled" id="label-disabled">Disabled date</label>
+            <web-daterangepicker id="picker-label-disabled" name="off" selection-mode="single" disabled></web-daterangepicker>
+        </form>
+    </div>
+
     <script>
         // The specs read the shown text as ISO: pin the page-wide shown date format (an
         // unset date-format-mask follows the locale — core /locale `dateFormat`).
