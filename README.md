@@ -274,6 +274,11 @@ over rendering but requires sanitizing untrusted data:
 | `renderDayContentCallback` | Day cells (innerHTML) | HTML injection |
 | `getDateMetadataCallback` (`badgeText`, `dayTooltip`) | Badges / tooltips (innerHTML) | HTML injection |
 | `renderSummaryCallback` | Summary display (innerHTML) | HTML injection |
+| `showSummary(html)` | Summary display (innerHTML, pinned until the next selection change) | HTML injection |
+| `getDayTooltipCallback`, `getBadgeTooltipCallback` | Day / badge tooltips (escaped into `data-tooltip`, decoded into innerHTML) | HTML injection |
+| `icons` / `el.icons` map values, page-wide `window.components.icons`, `actionButtons[].icon` (markup strings) | Icon slots, action-button icons (innerHTML via core `renderIcon`) | HTML injection |
+| `renderIconCallback` (element / page-wide `window.components.renderIconCallback`) | Icon slots, action-button icons (returned markup → innerHTML) | HTML injection |
+| `renderLoadingCallback` (element / page-wide `window.components.renderLoadingCallback`) | Loader container (the callback draws its own DOM) | HTML injection — whatever the callback writes |
 | `labels` content keys: `labels.preview`, `labels.days`, `labels.nights`, `labels.time`, `labels.hours`, `labels.minutes`, `labels.seconds`, `labels.am` / `labels.pm` | Summary and time-picker headers / buttons (innerHTML) | HTML injection — developer-supplied strings; `{ctx.*}` values are escaped |
 | `getCustomStylesCallback` / `custom-styles`, page-wide `window.components['web-daterangepicker'].customStyles` / `.getCustomStylesCallback` | Style tag (textContent) | CSS injection |
 

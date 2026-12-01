@@ -33,6 +33,7 @@ The keys work in two places:
 | Key | Action |
 |---|---|
 | ↓ / **Alt** + ↓ | Calendar closed: open it (WAI-ARIA combobox) and highlight the selected day — in a range the end (the start while the end is still open), else today, else the first enabled day. Focus stays in the input; the next arrow moves the highlight, **Enter** picks, **Escape** closes. Every `open-trigger` — `manual` too (a deliberate act, like `open()`; click / focus / typing don't open there), so a keyboard user is never locked out; `readonly` / `disabled` / an `open` lock don't open; an inline calendar has no closed state |
+| Pointer (calendar icon) | The input's calendar icon follows `open-trigger`: decorative with `focus` (a press on the field opens), a click opens with `typing`, hidden with `manual`. It is never a tab stop — ↓ / Alt+↓ is the keyboard path |
 
 ### Day navigation
 
@@ -40,15 +41,15 @@ The keys work in two places:
 |---|---|
 | ↑ / ↓ | Move up / down by one week (past the month edge: the same weekday in the next / previous month) |
 | ← / → | Move left / right by one day, across the week and month edges |
-| **Ctrl** + ← / → | Previous / next month (preserves day-of-month) |
+| **Ctrl** / **⌘** + ← / → | Previous / next month (preserves day-of-month) |
 | **PageUp** / **PageDown** | Previous / next month (preserves day-of-month) |
 | **Shift** + **PageUp** / **PageDown** | The same month a year back / forward |
 | **Home** | First day of current month — repeat to cycle backwards through months |
 | **End** | Last day of current month — repeat to cycle forwards through months |
-| **Ctrl** + **Home** | January 1st of current year — repeat for previous year |
-| **Ctrl** + **End** | December 31st of current year — repeat for next year |
+| **Ctrl** / **⌘** + **Home** | January 1st of current year — repeat for previous year |
+| **Ctrl** / **⌘** + **End** | December 31st of current year — repeat for next year |
 
-In a right-to-left (`dir="rtl"`) context ← / → (and **Ctrl** + ← / →) follow the
+In a right-to-left (`dir="rtl"`) context ← / → (and **Ctrl** / **⌘** + ← / →) follow the
 visual direction, per WAI-ARIA: the grid runs right-to-left, so ← moves to the
 next day / month. The nav chevrons mirror too.
 
