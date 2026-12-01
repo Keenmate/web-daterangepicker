@@ -811,7 +811,7 @@ export interface DatePickerOptions extends Omit<DateRangePickerConfig, ElementOn
    * Escape, focus left the field) — the input text was rewritten programmatically.
    * The element refreshes its ✕ from it.
    */
-  onDiscard?: () => void;
+  discardCallback?: () => void;
   /**
    * Internal: the host element and its controller, so contexts and details carry
    * them. Set by `<web-daterangepicker>`; a standalone engine falls back to its

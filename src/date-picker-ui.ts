@@ -11,7 +11,7 @@
 // phone full-screen sheet are a core `startModalSession()` alone (no popover), the day/badge
 // tooltip a delegated core `createTooltip()` (date-picker.ts createDayTooltip). Both use
 // the first-class `shouldUseFixedContainingBlock`
-// (the narrowed containing-block heuristic); the calendar adds `onDrift` (the drift
+// (the narrowed containing-block heuristic); the calendar adds `onPositionDrift` (the drift
 // diagnostic). This file keeps only the daterangepicker-branded warning copy (see
 // warnDrift). daterangepicker does not depend on `@floating-ui/dom` directly.
 import { createPopover, type DriftReport, type PopoverCloseReason } from '@keenmate/web-components-core/positioning';
@@ -24,7 +24,7 @@ import type { BeforeScrollContext, DateRangePickerScrollOptions, DateRangePicker
 
 /**
  * Surface a daterangepicker-branded, once-per-instance warning when core's drift
- * check (`onDrift`) reports the calendar didn't land where it was
+ * check (`onPositionDrift`) reports the calendar didn't land where it was
  * positioned — an ancestor establishes a fixed containing block the heuristic
  * doesn't recognize (typically `contain` / `container-type`). Core owns the drift
  * measurement + culprit identification (`detectFixedDrift`, SPEC §12.2); this keeps
@@ -593,7 +593,7 @@ export function discardStaged(picker: any, { shouldRender = true }: { shouldRend
         picker.renderCalendar();
         updateSummary(picker);
     }
-    picker.options.onDiscard?.();
+    picker.options.discardCallback?.();
     return true;
 }
 
