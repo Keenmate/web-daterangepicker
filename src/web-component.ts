@@ -695,7 +695,7 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
     cfg.onMonthChange = (detail: MonthChangeEventDetail) => this.emit('month-change', detail);
     cfg.onOpen = (detail: OpenEventDetail) => this.emit('open', detail);
     // A discarded staged change (Escape, focus left) rewrote the input text — the ✕ follows it.
-    cfg.discardCallback = () => this.#updateInputClear();
+    cfg.onDiscard = () => this.#updateInputClear();
     cfg.onClose = (detail: CloseEventDetail) => {
       // A discarded staged change restored the input text — the ✕ follows it.
       this.#updateInputClear();

@@ -593,7 +593,7 @@ export function discardStaged(picker: any, { shouldRender = true }: { shouldRend
         picker.renderCalendar();
         updateSummary(picker);
     }
-    picker.options.discardCallback?.();
+    picker.options.onDiscard?.();
     return true;
 }
 

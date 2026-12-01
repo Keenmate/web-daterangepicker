@@ -319,7 +319,7 @@ class DateRangePickerEngine {
             onMonthChange: options.onMonthChange || undefined,
             onOpen: options.onOpen || undefined,
             onClose: options.onClose || undefined,
-            discardCallback: options.discardCallback || undefined,
+            onDiscard: options.onDiscard || undefined,
             hostElement: options.hostElement || undefined,
             controller: options.controller || undefined,
             isRtl: options.isRtl,

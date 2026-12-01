@@ -141,7 +141,7 @@ test('labels: errors.required overrides the message', async ({ page }) => {
     expect((await validity(page, 'single')).message).toBe('Pick a day.');
 });
 
-test('a getValueFormatCallback error stays customError, independent of required', async ({ page, pageErrors }) => {
+test('a getValueFormatCallback error stays customError, independent of required', async ({ page }) => {
     const p = page.locator('#single');
     await p.evaluate((el: any) => {
         el.getValueFormatCallback = () => { throw new Error('boom'); };
@@ -150,7 +150,6 @@ test('a getValueFormatCallback error stays customError, independent of required'
     expect(await validity(page, 'single')).toMatchObject({ valueMissing: false, customError: true });
     await p.evaluate((el: any) => { el.getValueFormatCallback = null; el.value = ''; });
     expect(await validity(page, 'single')).toMatchObject({ valueMissing: true, customError: false });
-    pageErrors.length = 0;
 });
 
 test('reportValidity anchors on the visible input — no "anchor rejected" warning, also after a rebuild', async ({ page, consoleMessages }) => {
