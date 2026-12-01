@@ -25,7 +25,6 @@ export {
     observeEnvironment,
     observeViewport,
     classifyDevice,
-    configureBreakpoints,
     TABLET_MIN_SHORT_SIDE,
 } from '@keenmate/web-components-core';
 export type {
