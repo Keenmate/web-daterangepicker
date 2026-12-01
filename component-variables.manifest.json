@@ -109,6 +109,8 @@
 
     { "name": "drp-accent-color", "category": "accent", "usage": "Primary accent color" },
     { "name": "drp-focus-color", "category": "accent", "usage": "Keyboard-focus mark color (--base-focused-outline-color, else the contract formula on the accent: 3:1 on every surface)" },
+    { "name": "drp-focus-outline", "category": "accent", "usage": "Keyboard-focus outline of the picker's buttons (--base-focused-outline, else --drp-focus-outline-width solid --drp-focus-color)" },
+    { "name": "drp-focus-outline-width", "category": "accent", "usage": "Focus mark width (buttons, compact pill; --base-outline-width, else 2px)" },
     { "name": "drp-accent-color-hover", "category": "accent", "usage": "Accent color on hover" },
 
     { "name": "drp-text-primary", "category": "text", "usage": "Primary text color" },

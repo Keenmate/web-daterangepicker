@@ -137,6 +137,10 @@
      formula on --drp-accent-color — the accent moved just far enough for 3:1 on every default surface
      (luminance <= 0.235 light / >= 0.33 dark, linear sRGB). Every drp focus mark reads it. */
   --drp-focus-color: var(--base-focused-outline-color, light-dark(color(from color(from var(--drp-accent-color) srgb-linear calc(r * min(1, 0.235 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) calc(g * min(1, 0.235 / (0.2126 * r + 0.7152 * g + 0.0722 * b))) calc(b * min(1, 0.235 / (0.2126 * r + 0.7152 * g + 0.0722 * b)))) srgb r g b), color(from color(from color(from oklch(from var(--drp-accent-color) max(l, 0.72) c h) srgb clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)) srgb-linear calc(r + (1 - r) * clamp(0, (0.33 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)) calc(g + (1 - g) * clamp(0, (0.33 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)) calc(b + (1 - b) * clamp(0, (0.33 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / (1 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1))) srgb r g b)));
+  /* The buttons' keyboard-focus outline (the contract's --base-focused-outline, else width + --drp-focus-color) and
+     the focus mark width — read once here (C-BV-9). */
+  --drp-focus-outline: var(--base-focused-outline, var(--drp-focus-outline-width) solid var(--drp-focus-color));
+  --drp-focus-outline-width: var(--base-outline-width, 2px);
 
   /* Text Colors: text-color-1, and step 3 = it mixed 55% into the main bg (contract).
      text-color-on-accent = black or white by APCA contrast on the accent (contract formula);

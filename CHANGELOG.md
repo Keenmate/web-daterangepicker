@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in dark mode. The default blue in light mode is unchanged.
 - The day cell outline (`--drp-day-focused-outline`), the compact time pill ring (`--drp-compact-pill-focus-ring`) and
   the field's focus border (`--drp-input-border-focus` fallback) default to it. The knobs still override.
+- New `--drp-focus-outline` (the buttons' outline: `--base-focused-outline`, else
+  `--drp-focus-outline-width` solid `--drp-focus-color`) and `--drp-focus-outline-width` (`--base-outline-width`, 2px)
+  — the `--base-*` focus tokens are read once in `variables.css` (rulebook C-BV-6 / C-BV-9).
 - The field's 5% halo is now a solid ring of the focus color outside the focus border, so border + ring make one
   `--base-outline-width` (2px) line. `--drp-input-focus-shadow-color` defaults to `--base-input-shadow-color-focus` /
   `--drp-focus-color`, and `--drp-input-focus-shadow-size` to `--base-outline-width` minus the border (was 3px).

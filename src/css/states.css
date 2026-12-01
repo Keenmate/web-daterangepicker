@@ -43,7 +43,7 @@
 .drp__clock-number:focus-visible,
 .drp__clock-ampm-button:focus-visible,
 .drp__compact-ampm-button:focus-visible {
-  outline: var(--base-focused-outline, var(--base-outline-width, 2px) solid var(--drp-focus-color));
+  outline: var(--drp-focus-outline);
   outline-offset: 2px;
 }
 
