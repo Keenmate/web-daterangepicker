@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added — ↓ / Alt+↓ opens the calendar (2026-12-01)
 - ArrowDown / Alt+ArrowDown in the input opens a closed calendar (WAI-ARIA combobox; like web-multiselect) with
-  `open-trigger` `focus` and `typing` — `manual` still opens only through `open()` (web-multiselect's `manual` too).
+  every `open-trigger` — `manual` too: there only deliberate acts open it (`open()` / `toggle()` and ↓ / Alt+↓; click,
+  focus and typing don't), so a keyboard user is never locked out.
   It highlights the selected day (range: the end, or the start while the end is open; multiple: the last pick), else
   today, else the first enabled day; focus stays in the input, the next arrow moves the highlight, Enter picks.
   `readonly` / `disabled` / an `open` lock / an inline calendar: no change (open()'s gates). IME-safe.
@@ -17,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed — BREAKING: `calendar-open-trigger` is `open-trigger` (2026-12-01)
 - `calendarOpenTrigger` / `calendar-open-trigger` → `openTrigger` / `open-trigger` (values `focus` | `typing` | `manual`,
-  default `focus`, behaviour unchanged). One name for "what opens the popup" across the Keenmate components
+  default `focus`, behaviour unchanged except ↓ / Alt+↓ now opens in `manual` too — see Added). One name for "what opens the popup" across the Keenmate components
   (web-multiselect gets the same input; rulebook D-NC-27). No alias (v2 major).
 - With `focus` a `<label>` click opens the calendar like Tab does (core rc29 focuses the input); `typing` / `manual`
   opt out — the label click then only focuses the input.

@@ -74,6 +74,13 @@ test('manual trigger: input click + keypress do not open the calendar', async ({
     expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(false);
 });
 
+test('manual trigger: focusing the input does not open the calendar', async ({ page }) => {
+    const p = pickerById(page, 'manual');
+    await inputOf(p).focus();
+    await expect(inputOf(p)).toBeFocused();
+    expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(false);
+});
+
 test('manual trigger: setting picker.isOpen = true opens the calendar', async ({ page }) => {
     const p = pickerById(page, 'manual');
 
@@ -98,7 +105,7 @@ for (const id of ['typing', 'manual']) {
 }
 
 // =============================================================================
-// ArrowDown / Alt+ArrowDown opens a closed calendar (WAI-ARIA combobox) — focus + typing, not manual
+// ArrowDown / Alt+ArrowDown opens a closed calendar (WAI-ARIA combobox) — every trigger, manual too
 // =============================================================================
 
 test('focus trigger: ArrowDown re-opens the calendar closed by Escape; the input keeps focus', async ({ page }) => {
@@ -189,11 +196,13 @@ test('Escape closes the calendar opened by ArrowDown', async ({ page }) => {
 });
 
 for (const key of ['ArrowDown', 'Alt+ArrowDown']) {
-    test(`manual trigger: ${key} does NOT open the calendar (only open() does)`, async ({ page }) => {
+    test(`manual trigger: ${key} opens the calendar (a deliberate act, like open()); click did not`, async ({ page }) => {
         const p = pickerById(page, 'manual');
         await inputOf(p).click();
-        await inputOf(p).press(key);
         expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(false);
+        await inputOf(p).press(key);
+        await expect(calendarOf(p)).toBeVisible();
+        await expect(inputOf(p)).toBeFocused();
     });
 }
 

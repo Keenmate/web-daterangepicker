@@ -667,12 +667,12 @@ export function handleKeydown(picker: any, event: KeyboardEvent) {
         return;
     }
     // ArrowDown / Alt+ArrowDown with the calendar closed opens it (WAI-ARIA combobox, like
-    // web-multiselect) in `open-trigger` `focus` and `typing`; `manual` leaves opening to the
-    // app's open(). open() keeps its gates (inline, `open` lock, disabled). The same keydown
+    // web-multiselect) in every `open-trigger` — `manual` too: a deliberate key press, so a
+    // keyboard user is never locked out (click / focus / typing still don't open in `manual`).
+    // open() keeps its gates (inline, `open` lock, readonly, disabled). The same keydown
     // then reaches the document handler with the calendar open — it must not also move the
     // highlight it just placed, so it's marked (handleCalendarKeydown skips it).
     if (key === 'ArrowDown' && !ctrlKey && !metaKey && !event.shiftKey
-        && picker.options.openTrigger !== 'manual'
         && !picker.calendar.classList.contains('drp__picker--visible')) {
         picker.open();
         if (picker.calendar.classList.contains('drp__picker--visible')) {

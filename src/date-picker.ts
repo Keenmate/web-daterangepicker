@@ -1723,7 +1723,8 @@ class DateRangePickerEngine {
             });
             signal.addEventListener('abort', stopTyping, { once: true });
         }
-        // 'manual' mode: no automatic trigger, calendar only opens via .open()/.toggle() methods
+        // 'manual' mode: no automatic trigger — only deliberate acts open the calendar: .open()/.toggle()
+        // and ↓ / Alt+↓ in the input (handleInputKeydown, every trigger mode)
 
         // Input masking handlers (always attached regardless of trigger mode)
         // Core observeTextInput (IME-safe, SPEC §12.30): no masking of half-composed text;

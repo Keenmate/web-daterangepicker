@@ -32,7 +32,7 @@ The keys work in two places:
 
 | Key | Action |
 |---|---|
-| ↓ / **Alt** + ↓ | Calendar closed: open it (WAI-ARIA combobox) and highlight the selected day — in a range the end (the start while the end is still open), else today, else the first enabled day. Focus stays in the input; the next arrow moves the highlight, **Enter** picks, **Escape** closes. `open-trigger` `focus` and `typing` only — `manual` leaves opening to `open()`; `readonly` / `disabled` / an `open` lock don't open; an inline calendar has no closed state |
+| ↓ / **Alt** + ↓ | Calendar closed: open it (WAI-ARIA combobox) and highlight the selected day — in a range the end (the start while the end is still open), else today, else the first enabled day. Focus stays in the input; the next arrow moves the highlight, **Enter** picks, **Escape** closes. Every `open-trigger` — `manual` too (a deliberate act, like `open()`; click / focus / typing don't open there), so a keyboard user is never locked out; `readonly` / `disabled` / an `open` lock don't open; an inline calendar has no closed state |
 
 ### Day navigation
 
