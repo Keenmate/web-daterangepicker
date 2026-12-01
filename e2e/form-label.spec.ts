@@ -4,7 +4,7 @@ import { test, expect, Page, calendarOf, loadFixture } from './fixtures';
  * Labels reach the inner input (core SPEC §6.6 "Labels", core rc29). The host is form-associated, so a
  * `<label for>` / wrapping `<label>` targets the HOST — core forwards that click to the validity anchor
  * (the visible `.drp__input`) and names it after the host (aria-labelledby > aria-label > labels).
- * With the default `calendar-open-trigger="focus"` the label click therefore also opens the calendar —
+ * With the default `open-trigger="focus"` the label click therefore also opens the calendar —
  * the same as tabbing into the input.
  *
  * Fixture: test/form-association.html (the "labels" block)

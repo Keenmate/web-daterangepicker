@@ -85,7 +85,7 @@ All attributes can be set directly on the `<web-daterangepicker>` HTML element.
 |-----------|------|---------|-------------|
 | `selection-mode` | `'single' \| 'range' \| 'multiple'` | `'single'` | Selection behavior: `single` day, `range`, or `multiple` days/ranges. |
 | `positioning-mode` | `'inline' \| 'floating'` | `'floating'` | Where the calendar lives: `inline` (always visible, no input) or `floating` (opens from an input). How a floating picker opens — popover, centered modal or phone full-screen sheet — is `presentation`. |
-| `calendar-open-trigger` | `'focus' \| 'typing' \| 'manual'` | `'focus'` | What opens the floating calendar: `focus`, `typing`, or `manual` (only `open()`). |
+| `open-trigger` | `'focus' \| 'typing' \| 'manual'` | `'focus'` | What opens the floating calendar: `focus` (input focus, a label click, a press on the input), `typing` (typing into the input), or `manual` (only `open()` / `toggle()`). |
 | `overlay-group` | `string \| null` | — | Scope the "one overlay open at a time" coordination to a named group. Overlays (datepickers, multiselects, external popovers) sharing a group dismiss each other when one opens; different groups are independent. Unset = the default (ungrouped) group. |
 | `visible-month-count` | `number` | — | Number of month columns shown side-by-side. |
 | `month-layout` | `'horizontal' \| 'grid' \| null` | — | Multi-month arrangement: a horizontal row or a `grid` (see grid-rows/grid-columns). |
@@ -1508,7 +1508,7 @@ The web component provides convenient property accessors for JavaScript:
 | `isOpen` | `boolean` | Read/Write | Whether the calendar is currently open. Assigning opens/closes it. |
 | `selectionMode` | `'single' \| 'range' \| 'multiple'` | Read/Write | Selection behavior: `single` day, `range`, or `multiple` days/ranges. |
 | `positioningMode` | `'inline' \| 'floating'` | Read/Write | Where the calendar lives: `inline` (always visible, no input) or `floating` (opens from an input). How a floating picker opens — popover, centered modal or phone full-screen sheet — is `presentation`. |
-| `calendarOpenTrigger` | `'focus' \| 'typing' \| 'manual'` | Read/Write | What opens the floating calendar: `focus`, `typing`, or `manual` (only `open()`). |
+| `openTrigger` | `'focus' \| 'typing' \| 'manual'` | Read/Write | What opens the floating calendar: `focus` (input focus, a label click, a press on the input), `typing` (typing into the input), or `manual` (only `open()` / `toggle()`). |
 | `overlayGroup` | `string \| null` | Read/Write | Scope the "one overlay open at a time" coordination to a named group. Overlays (datepickers, multiselects, external popovers) sharing a group dismiss each other when one opens; different groups are independent. Unset = the default (ungrouped) group. |
 | `visibleMonthCount` | `number` | Read/Write | Number of month columns shown side-by-side. |
 | `monthLayout` | `'horizontal' \| 'grid' \| null` | Read/Write | Multi-month arrangement: a horizontal row or a `grid` (see grid-rows/grid-columns). |
@@ -2022,7 +2022,8 @@ model. No aliases — rename on upgrade. The full table is in
 
 ### From v1.0.0-rc06 and Earlier: Calendar Trigger Modes
 
-Starting in **v1.0.0-rc07**, the `calendar-open-trigger` attribute values have been renamed for better clarity:
+Starting in **v1.0.0-rc07**, the trigger attribute's values have been renamed for better clarity (the attribute itself is
+`open-trigger` since 2.0.0-rc07; the examples below use the current name):
 
 **Old values (deprecated):**
 - `"auto"` - Calendar opened on click/focus
@@ -2037,12 +2038,12 @@ Starting in **v1.0.0-rc07**, the `calendar-open-trigger` attribute values have b
 
 ```html
 <!-- OLD -->
-<web-daterangepicker calendar-open-trigger="auto"></web-daterangepicker>
-<web-daterangepicker calendar-open-trigger="button"></web-daterangepicker>
+<web-daterangepicker open-trigger="auto"></web-daterangepicker>
+<web-daterangepicker open-trigger="button"></web-daterangepicker>
 
 <!-- NEW -->
-<web-daterangepicker calendar-open-trigger="focus"></web-daterangepicker>
-<web-daterangepicker calendar-open-trigger="manual"></web-daterangepicker>
+<web-daterangepicker open-trigger="focus"></web-daterangepicker>
+<web-daterangepicker open-trigger="manual"></web-daterangepicker>
 ```
 
 **Changes:**

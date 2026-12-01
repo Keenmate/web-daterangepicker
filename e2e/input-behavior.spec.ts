@@ -3,7 +3,7 @@ import { test, expect, Page, Locator, pickerById, inputOf, loadFixture } from '.
 /**
  * Progressive input masking: as the user types digits, the picker auto-inserts
  * the configured separator at each segment boundary. All three pickers use
- * calendar-open-trigger="manual" so the calendar doesn't pop up during typing
+ * open-trigger="manual" so the calendar doesn't pop up during typing
  * and accidentally consume keys.
  *
  * Fixture: test/input-behavior.html

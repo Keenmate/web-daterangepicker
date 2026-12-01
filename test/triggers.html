@@ -27,14 +27,16 @@
 
     <div class="fixture">
         <div class="fixture-label">typing trigger — opens only after typing</div>
+        <label id="label-typing" for="typing">Typing date</label>
         <web-daterangepicker id="typing" selection-mode="single"
-            initial-date="2026-06-15" calendar-open-trigger="typing"></web-daterangepicker>
+            initial-date="2026-06-15" open-trigger="typing"></web-daterangepicker>
     </div>
 
     <div class="fixture">
         <div class="fixture-label">manual trigger — picker.isOpen = true to open</div>
+        <label id="label-manual" for="manual">Manual date</label>
         <web-daterangepicker id="manual" selection-mode="single"
-            initial-date="2026-06-15" calendar-open-trigger="manual"></web-daterangepicker>
+            initial-date="2026-06-15" open-trigger="manual"></web-daterangepicker>
     </div>
 
     <div id="outside" class="outside-target">outside-click target</div>

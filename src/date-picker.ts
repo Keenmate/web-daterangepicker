@@ -310,7 +310,7 @@ class DateRangePickerEngine {
             calendarPlacement: options.calendarPlacement || (options.monthLayout === 'grid' ? 'bottom' : 'bottom-start'),
             visibleMonthCount: options.visibleMonthCount || (options.selectionMode === 'range' ? 2 : 1),
             dateFormatMask: options.dateFormatMask || null,
-            calendarOpenTrigger: options.calendarOpenTrigger || 'focus',
+            openTrigger: options.openTrigger || 'focus',
             overlayGroup: options.overlayGroup || undefined,
             onChange: options.onChange || undefined,
             onAction: options.onAction || undefined,
@@ -782,7 +782,7 @@ class DateRangePickerEngine {
             'gridColumns',
             'isUnifiedNavigationEnabled',
             'unifiedNavigationAnchorIndex',
-            'calendarOpenTrigger',
+            'openTrigger',
             'isSummaryShown',
             'pickerMode',
             'isSecondsShown',
@@ -1675,7 +1675,7 @@ class DateRangePickerEngine {
         const signal = this.inputListenersAbort.signal;
 
         // Calendar trigger modes
-        const triggerMode = this.options.calendarOpenTrigger || 'focus'; // default to 'focus' for backward compatibility
+        const triggerMode = this.options.openTrigger || 'focus'; // default to 'focus' for backward compatibility
 
         if (triggerMode === 'focus') {
             // Open on focus (initial focus from tab-in or first click)

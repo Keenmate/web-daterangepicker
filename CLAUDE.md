@@ -130,7 +130,7 @@ The codebase is TypeScript, organized as a core class plus extracted operation m
 - **Layouts**: horizontal row or grid (`monthLayout: 'horizontal' | 'grid'` with `gridRows`/`gridColumns`)
 - **Unified navigation** for grid layouts: anchor-month index drives the whole grid
 - **Input masking**: progressive auto-formatting as the user types, configurable date format
-- **Trigger modes**: auto-open on focus, on typing, or manual (`calendarOpenTrigger`)
+- **Trigger modes**: auto-open on focus, on typing, or manual (`openTrigger`)
 - **Range features**: day/night count summary, drag-to-adjust dates, Apply button
 - **Collision prevention**: multi-month columns can't show duplicate months
 - **Progressive input parsing**: calendar tracks the input as the user types valid date segments

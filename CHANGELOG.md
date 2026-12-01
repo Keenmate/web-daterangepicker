@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Changed — BREAKING: `calendar-open-trigger` is `open-trigger` (2026-12-01)
+- `calendarOpenTrigger` / `calendar-open-trigger` → `openTrigger` / `open-trigger` (values `focus` | `typing` | `manual`,
+  default `focus`, behaviour unchanged). One name for "what opens the popup" across the Keenmate components
+  (web-multiselect gets the same input; rulebook D-NC-27). No alias (v2 major).
+- With `focus` a `<label>` click opens the calendar like Tab does (core rc29 focuses the input); `typing` / `manual`
+  opt out — the label click then only focuses the input.
+
 ### Fixed — a `<label>` reaches the input (core 1.0.0-rc29) (2026-11-30)
-- A `<label for>` / wrapping `<label>` click focuses the picker's input (with the default `calendar-open-trigger="focus"`
+- A `<label for>` / wrapping `<label>` click focuses the picker's input (with the default `open-trigger="focus"`
   it also opens the calendar, like tabbing in), and the input is named by the label / the host's `aria-label` /
   `aria-labelledby` (screen readers read "Check-in date", was the placeholder "YYYY-MM-DD"). A disabled picker ignores
   the label click. Done by core (SPEC §6.6 "Labels") over the validity anchor; e2e `form-label.spec.ts`.

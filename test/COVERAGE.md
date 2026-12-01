@@ -62,9 +62,9 @@ see [Unit layer](#unit-layer) at the end. Unit tests never render the element.
 
 | Feature                                                       | Status | Spec | Fixture |
 | ------------------------------------------------------------- | :----: | ---- | ------- |
-| `calendar-open-trigger="focus"` — opens on input focus        | ✓      | `triggers.spec.ts`           | `triggers.html`           |
-| `calendar-open-trigger="typing"` — opens when user types      | ✓      | `triggers.spec.ts`           | `triggers.html`           |
-| `calendar-open-trigger="manual"` — only opens via open()      | ✓      | `triggers.spec.ts`           | `triggers.html`           |
+| `open-trigger="focus"` — opens on input focus        | ✓      | `triggers.spec.ts`           | `triggers.html`           |
+| `open-trigger="typing"` — opens when user types      | ✓      | `triggers.spec.ts`           | `triggers.html`           |
+| `open-trigger="manual"` — only opens via open()      | ✓      | `triggers.spec.ts`           | `triggers.html`           |
 | Click outside closes (floating)                               | ✓      | `triggers.spec.ts`           | `triggers.html`           |
 | Escape closes                                                 | ✓      | `keyboard-navigation.spec.ts`| `keyboard-navigation.html`|
 | Re-click input after scroll-close reopens (#3 regression)     | ✓      | `triggers.spec.ts`           | `triggers.html`           |

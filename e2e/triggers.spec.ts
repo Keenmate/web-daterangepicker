@@ -1,7 +1,7 @@
 import { test, expect, Page, Locator, pickerById, calendarOf, inputOf, loadFixture, expectUnchanged } from './fixtures';
 
 /**
- * `calendar-open-trigger` modes and outside-click / re-open behavior.
+ * `open-trigger` modes and outside-click / re-open behavior.
  *
  * Fixture: test/triggers.html — three pickers (focus default, typing, manual)
  * and an "outside" div for outside-click tests.
@@ -82,6 +82,24 @@ test('manual trigger: setting picker.isOpen = true opens the calendar', async ({
 
     await p.evaluate((el: any) => { el.isOpen = false; });
     await expect(calendarOf(p)).toBeHidden();
+});
+
+// =============================================================================
+// label click (core rc29 focuses the input): only `focus` opens — see form-label.spec.ts
+// =============================================================================
+
+for (const id of ['typing', 'manual']) {
+    test(`${id} trigger: a <label> click focuses the input but does not open the calendar`, async ({ page }) => {
+        const p = pickerById(page, id);
+        await page.locator(`#label-${id}`).click();
+        await expect(inputOf(p)).toBeFocused();
+        expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(false);
+    });
+}
+
+test('openTrigger property reads the attribute value', async ({ page }) => {
+    expect(await pickerById(page, 'typing').evaluate((el: any) => el.openTrigger)).toBe('typing');
+    expect(await pickerById(page, 'focus').evaluate((el: any) => el.openTrigger)).toBe('focus');
 });
 
 // =============================================================================

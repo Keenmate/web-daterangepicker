@@ -22,7 +22,7 @@
 
 <div class="card">
 <h2>BU02 · Calendar Trigger Modes</h2>
-<p>The <code>calendar-open-trigger</code> attribute controls when the calendar opens. Three modes are available: <code>focus</code> (opens on focus), <code>typing</code> (opens when typing starts), and <code>manual</code> (opens only via button).</p>
+<p>The <code>open-trigger</code> attribute controls when the calendar opens. Three modes are available: <code>focus</code> (opens on focus), <code>typing</code> (opens when typing starts), and <code>manual</code> (opens only via button).</p>
 <div class="grid">
   <div class="form-group">
     <label>Focus Mode (default)</label>
@@ -32,7 +32,7 @@
         id="picker-focus"
         selection-mode="single"
         date-format-mask="YYYY-MM-DD"
-        calendar-open-trigger="focus"
+        open-trigger="focus"
         placeholder="Click to focus">
       </web-daterangepicker>
       <button
@@ -54,7 +54,7 @@
         id="picker-typing"
         selection-mode="single"
         date-format-mask="YYYY-MM-DD"
-        calendar-open-trigger="typing"
+        open-trigger="typing"
         placeholder="Start typing...">
       </web-daterangepicker>
       <button
@@ -76,7 +76,7 @@
         id="picker-manual"
         selection-mode="single"
         date-format-mask="YYYY-MM-DD"
-        calendar-open-trigger="manual"
+        open-trigger="manual"
         placeholder="Use button to open">
       </web-daterangepicker>
       <button

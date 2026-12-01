@@ -41,7 +41,7 @@ properties use camelCase (`selectionMode`).
 | `selection-mode` | `'single' \| 'range'` | `'single'` | Single date or date-range selection |
 | `date-format-mask` | `string` | unset = the locale format | The SHOWN date format (`YYYY-MM-DD`, `DD.MM.YYYY`, `MM/DD/YYYY`, `DD. MM. YYYY`, …) — also how typed / `value` text is parsed. Unset: the page-wide `window.components.locale.dateFormat` when set, else derived from `Intl` for the effective `locale` (see [Shown date format](#shown-date-format)). Set `YYYY-MM-DD` to keep ISO |
 | `visible-month-count` | `number` | `1` (single), `2` (range) | Number of months to display |
-| `calendar-open-trigger` | `'focus' \| 'typing' \| 'manual'` | `'focus'` | How the calendar opens (focus = on input focus, typing = when user types, manual = programmatic only) |
+| `open-trigger` | `'focus' \| 'typing' \| 'manual'` | `'focus'` | How the calendar opens (focus = on input focus, typing = when user types, manual = programmatic only) |
 | `value` | `string` | — | Initial / default value (like a native input's `defaultValue`): parsed into the selection on build and restored by `form.reset()`. The `value` **property** sets the current value without writing the attribute. |
 | `placeholder` | `string` | — | Input placeholder |
 | `disabled` | `boolean` | `false` | Disable the picker like a native input (property `isDisabled`): no interaction — the calendar doesn't open, an inline calendar is inert and greyed — not focusable, the value is not submitted; calls from code keep working. An ancestor `<fieldset disabled>` disables it too |

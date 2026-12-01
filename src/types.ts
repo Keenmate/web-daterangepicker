@@ -363,11 +363,14 @@ export interface DateRangePickerConfig {
   /**
    * When the calendar opens. Default: `focus`.
    *
-   * - `focus` — when the input receives focus
-   * - `typing` — once the user starts typing a date
-   * - `manual` — only via the API (`open()`), never automatically
+   * - `focus` — when the input receives focus (Tab, a `<label>` click) or is pressed / clicked
+   *   (also re-opens a closed calendar while the input keeps focus)
+   * - `typing` — once the user types into the input (focus and clicks don't open it)
+   * - `manual` — only via the API (`open()` / `toggle()` / `isOpen = true`), never automatically
+   *
+   * The same name as web-multiselect's `openTrigger` (one name for "what opens the popup").
    */
-  calendarOpenTrigger?: 'focus' | 'typing' | 'manual';
+  openTrigger?: 'focus' | 'typing' | 'manual';
   /**
    * Scope the "one overlay open at a time" coordination to a named group. Overlays
    * (datepickers, multiselects, external popovers) sharing a group dismiss each other
