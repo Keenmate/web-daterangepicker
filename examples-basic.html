@@ -89,12 +89,24 @@
     </div>
     <small>🔘 Calendar only opens via button click or .open()/.toggle()</small>
   </div>
+
+  <div class="form-group">
+    <label for="picker-arrow-down">Keyboard open (typing mode, a range)</label>
+    <web-daterangepicker
+      id="picker-arrow-down"
+      selection-mode="range"
+      open-trigger="typing"
+      value="2026-06-10 - 2026-06-24">
+    </web-daterangepicker>
+    <small>Press ↓ to open (Alt+↓ too): the range end is highlighted, the arrows move it, Enter picks, Escape closes — focus stays in the input</small>
+  </div>
 </div>
 <p class="note info">
   <strong>💡 Trigger Modes:</strong><br>
   • <code>focus</code> - Opens on input focus (default behavior)<br>
   • <code>typing</code> - Opens when user starts typing in the input<br>
   • <code>manual</code> - Only opens via button click or programmatic calls (.open()/.toggle())<br>
+  • ↓ / Alt+↓ in the input opens the calendar in <code>focus</code> and <code>typing</code> mode<br>
   <em>Note: Add <code>data-calendar-button</code> to buttons to prevent calendar from closing when clicked.</em>
 </p>
 </div>

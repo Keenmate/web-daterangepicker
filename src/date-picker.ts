@@ -121,6 +121,8 @@ class DateRangePickerEngine {
     private isFirstRender: boolean = true;
     private calendarContentHeight?: number; // Store calendar height for rolling selector
     private calendarContentWidth?: number; // Store calendar width for rolling selector
+    /** The input keydown (ArrowDown) that opened the calendar — the document handler skips it. */
+    keyOpenEvent: KeyboardEvent | null = null;
     isCalendarActive: boolean = false; // Track if this calendar is the keyboard-active one
     // The open FLOATING calendar as a core popover (date-picker-ui.ts createCalendarPopover):
     // anchoring, the cross-component overlay tree ("one overlay open at a time" per
@@ -2161,6 +2163,7 @@ class DateRangePickerEngine {
             // Only respond if calendar is visible AND active (has focus)
             if (!this.calendar.classList.contains('drp__picker--visible')) return;
             if (!this.isCalendarActive) return;
+            if (e === this.keyOpenEvent) return; // the ArrowDown that just opened the calendar (handleKeydown)
             if (isImeEnter(e)) return; // the IME confirming a candidate in the typed input
             if (this.handleActionShortcut(e)) return; // an action button's `shortcut` beats the built-in keys
 

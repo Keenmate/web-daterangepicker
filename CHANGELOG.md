@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Added — ↓ / Alt+↓ opens the calendar (2026-12-01)
+- ArrowDown / Alt+ArrowDown in the input opens a closed calendar (WAI-ARIA combobox; like web-multiselect) with
+  `open-trigger` `focus` and `typing` — `manual` still opens only through `open()` (web-multiselect's `manual` too).
+  It highlights the selected day (range: the end, or the start while the end is open; multiple: the last pick), else
+  today, else the first enabled day; focus stays in the input, the next arrow moves the highlight, Enter picks.
+  `readonly` / `disabled` / an `open` lock / an inline calendar: no change (open()'s gates). IME-safe.
+  Was: ↓ moved the caret only, a closed calendar stayed closed.
+
 ### Changed — BREAKING: `calendar-open-trigger` is `open-trigger` (2026-12-01)
 - `calendarOpenTrigger` / `calendar-open-trigger` → `openTrigger` / `open-trigger` (values `focus` | `typing` | `manual`,
   default `focus`, behaviour unchanged). One name for "what opens the popup" across the Keenmate components

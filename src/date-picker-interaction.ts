@@ -7,6 +7,7 @@
 
 import { validateRangeAsync, commitInputValue, setValidatedRangeSelection, formatRangeInput, callBeforeSelectCallback, clearByUser } from './date-picker-selection';
 import { hideMessage } from './date-picker-ui';
+import { highlightOnKeyOpen } from './date-picker-navigation';
 import { dragLogger, interactionLogger } from './logger';
 import log from './logger';
 import { createPointerDrag, isImeEnter, readPasteText, type PointerDrag } from '@keenmate/web-components-core';
@@ -663,6 +664,22 @@ export function handleKeydown(picker: any, event: KeyboardEvent) {
     if (key === 'Escape' && !picker.calendar.classList.contains('drp__picker--visible') && picker.discardStaged()) {
         event.preventDefault();
         event.stopPropagation();
+        return;
+    }
+    // ArrowDown / Alt+ArrowDown with the calendar closed opens it (WAI-ARIA combobox, like
+    // web-multiselect) in `open-trigger` `focus` and `typing`; `manual` leaves opening to the
+    // app's open(). open() keeps its gates (inline, `open` lock, disabled). The same keydown
+    // then reaches the document handler with the calendar open — it must not also move the
+    // highlight it just placed, so it's marked (handleCalendarKeydown skips it).
+    if (key === 'ArrowDown' && !ctrlKey && !metaKey && !event.shiftKey
+        && picker.options.openTrigger !== 'manual'
+        && !picker.calendar.classList.contains('drp__picker--visible')) {
+        picker.open();
+        if (picker.calendar.classList.contains('drp__picker--visible')) {
+            event.preventDefault();
+            picker.keyOpenEvent = event;
+            highlightOnKeyOpen(picker); // the selected day (else today / first enabled); focus stays in the input
+        }
         return;
     }
     // Any character the mask writes (`.` / ` ` for `DD. MM. YYYY`) may be typed.

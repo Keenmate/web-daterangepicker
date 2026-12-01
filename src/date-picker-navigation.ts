@@ -678,3 +678,54 @@ export async function setUnifiedYear(picker: any, year: number) {
     picker.isUnifiedRollingSelectorOpen = false;
     picker.renderCalendar();
 }
+
+/**
+ * Highlight a day when the keyboard (ArrowDown / Alt+ArrowDown in the input) opened the
+ * calendar — DOM focus stays in the input; the next arrow moves the highlight, Enter picks.
+ * Candidates in order: the selection (range: the end, or the start while the end is still
+ * open; multiple: the last picked date / range end; single: the date), then today, then the first enabled
+ * day of the first shown month. A candidate outside the shown months is skipped.
+ */
+export function highlightOnKeyOpen(picker: any): void {
+    if (picker.options.pickerMode === 'time') return; // no day grid
+    const columnDays = (col: number): HTMLElement[] => Array.from(picker.calendar.querySelectorAll(
+        `.drp__days[data-month-index="${col}"] .drp__day:not(.drp__day--other-month)`));
+    const place = (col: number, index: number, days: HTMLElement[]) => {
+        picker.calendar.querySelectorAll('.drp__day--focused').forEach((d: Element) => d.classList.remove('drp__day--focused'));
+        picker.activeMonthIndex = col;
+        picker.focusedDayIndex = index;
+        days[index].classList.add('drp__day--focused');
+        revealDay(picker, days[index]);
+    };
+    const tryDate = (target: Date | null | undefined): boolean => {
+        if (!target) return false;
+        for (let col = 0; col < picker._monthDates.length; col++) {
+            const shown = picker._monthDates[col];
+            if (shown.getFullYear() !== target.getFullYear() || shown.getMonth() !== target.getMonth()) continue;
+            const days = columnDays(col);
+            const index = days.findIndex(d => d.dataset.date && picker.isSameDay(dataDate(d.dataset.date), target));
+            if (index === -1) return false;
+            place(col, index, days);
+            return true;
+        }
+        return false;
+    };
+    const mode = picker.options.selectionMode;
+    const selected: Date | null =
+        mode === 'range' ? (picker._selectedEndDate ?? picker._selectedStartDate)
+        : mode === 'multiple' ? (picker._selectedDates?.[picker._selectedDates.length - 1]
+            ?? picker._selectedRanges?.[picker._selectedRanges.length - 1]?.end ?? null)
+        : picker._selectedDate;
+    if (tryDate(selected) || tryDate(new Date())) return;
+    for (let col = 0; col < picker._monthDates.length; col++) {
+        const days = columnDays(col);
+        const index = days.findIndex(d => !d.classList.contains('drp__day--disabled'));
+        if (index !== -1) { place(col, index, days); return; }
+    }
+}
+
+/** `data-date="YYYY-MM-DD"` → a local Date. */
+function dataDate(value: string): Date {
+    const [year, month, day] = value.split('-').map(Number);
+    return new Date(year, month - 1, day);
+}

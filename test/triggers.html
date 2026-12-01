@@ -39,6 +39,24 @@
             initial-date="2026-06-15" open-trigger="manual"></web-daterangepicker>
     </div>
 
+    <div class="fixture">
+        <div class="fixture-label">typing trigger + readonly — Down does not open (readonly locks `open`)</div>
+        <web-daterangepicker id="typing-readonly" selection-mode="single"
+            initial-date="2026-06-15" open-trigger="typing" readonly></web-daterangepicker>
+    </div>
+
+    <div class="fixture">
+        <div class="fixture-label">typing trigger + a value — Down highlights the selected day</div>
+        <web-daterangepicker id="typing-value" selection-mode="single"
+            value="2026-06-15" open-trigger="typing"></web-daterangepicker>
+    </div>
+
+    <div class="fixture">
+        <div class="fixture-label">typing trigger + a range — Down highlights the range end</div>
+        <web-daterangepicker id="typing-range" selection-mode="range"
+            value="2026-06-10 - 2026-06-24" initial-date="2026-06-15" open-trigger="typing"></web-daterangepicker>
+    </div>
+
     <div id="outside" class="outside-target">outside-click target</div>
 
     <script type="module">

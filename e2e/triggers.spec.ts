@@ -97,6 +97,106 @@ for (const id of ['typing', 'manual']) {
     });
 }
 
+// =============================================================================
+// ArrowDown / Alt+ArrowDown opens a closed calendar (WAI-ARIA combobox) — focus + typing, not manual
+// =============================================================================
+
+test('focus trigger: ArrowDown re-opens the calendar closed by Escape; the input keeps focus', async ({ page }) => {
+    const p = pickerById(page, 'focus');
+    await inputOf(p).click();
+    await expect(calendarOf(p)).toBeVisible();
+    await inputOf(p).press('Escape');
+    await expect(calendarOf(p)).toBeHidden();
+
+    await inputOf(p).press('ArrowDown');
+    await expect(calendarOf(p)).toBeVisible();
+    await expect(inputOf(p)).toBeFocused();
+});
+
+for (const key of ['ArrowDown', 'Alt+ArrowDown']) {
+    test(`typing trigger: ${key} opens the closed calendar`, async ({ page }) => {
+        const p = pickerById(page, 'typing');
+        await inputOf(p).click();
+        await expect(calendarOf(p)).toBeHidden();
+
+        await inputOf(p).press(key);
+        await expect(calendarOf(p)).toBeVisible();
+        await expect(inputOf(p)).toBeFocused();
+    });
+}
+
+test('typing trigger: with the calendar open, ArrowDown keeps navigating (does not close it)', async ({ page }) => {
+    const p = pickerById(page, 'typing');
+    await inputOf(p).click();
+    await inputOf(p).press('ArrowDown');
+    await expect(calendarOf(p)).toBeVisible();
+    await inputOf(p).press('ArrowDown');
+    await expect(calendarOf(p)).toBeVisible();
+    await expect(calendarOf(p).locator('.drp__day--focused')).toHaveCount(1);
+});
+
+test('readonly (typing trigger): ArrowDown does NOT open the calendar (readonly locks `open`)', async ({ page }) => {
+    const p = pickerById(page, 'typing-readonly');
+    await inputOf(p).click();
+    await inputOf(p).press('ArrowDown');
+    expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(false);
+});
+
+const focusedDate = (p: Locator) => calendarOf(p).locator('.drp__day--focused').getAttribute('data-date');
+
+test('ArrowDown open highlights the selected day; the next arrows move it, Enter picks; focus stays in the input', async ({ page }) => {
+    const p = pickerById(page, 'typing-value');
+    await inputOf(p).click();
+    await inputOf(p).press('ArrowDown');
+    await expect(calendarOf(p)).toBeVisible();
+    await expect(calendarOf(p).locator('.drp__day--focused')).toHaveCount(1);
+    expect(await focusedDate(p)).toBe('2026-06-15');
+    await expect(inputOf(p)).toBeFocused();
+
+    await inputOf(p).press('ArrowDown');
+    expect(await focusedDate(p)).toBe('2026-06-22');
+    await inputOf(p).press('ArrowRight');
+    expect(await focusedDate(p)).toBe('2026-06-23');
+    await inputOf(p).press('Enter');
+    await expect(inputOf(p)).toHaveValue(/23/);
+});
+
+test('ArrowDown open in a range highlights the range end', async ({ page }) => {
+    const p = pickerById(page, 'typing-range');
+    await inputOf(p).click();
+    await inputOf(p).press('ArrowDown');
+    await expect(calendarOf(p)).toBeVisible();
+    expect(await focusedDate(p)).toBe('2026-06-24');
+});
+
+test('ArrowDown open with nothing selected highlights today, else the first enabled day of the shown month', async ({ page }) => {
+    const p = pickerById(page, 'typing'); // initial-date 2026-06-15, no value
+    await inputOf(p).click();
+    await inputOf(p).press('ArrowDown');
+    await expect(calendarOf(p)).toBeVisible();
+    const now = new Date();
+    const isJune2026 = now.getFullYear() === 2026 && now.getMonth() === 5;
+    expect(await focusedDate(p)).toBe(isJune2026 ? `2026-06-${String(now.getDate()).padStart(2, '0')}` : '2026-06-01');
+});
+
+test('Escape closes the calendar opened by ArrowDown', async ({ page }) => {
+    const p = pickerById(page, 'typing-value');
+    await inputOf(p).click();
+    await inputOf(p).press('ArrowDown');
+    await expect(calendarOf(p)).toBeVisible();
+    await inputOf(p).press('Escape');
+    await expect(calendarOf(p)).toBeHidden();
+});
+
+for (const key of ['ArrowDown', 'Alt+ArrowDown']) {
+    test(`manual trigger: ${key} does NOT open the calendar (only open() does)`, async ({ page }) => {
+        const p = pickerById(page, 'manual');
+        await inputOf(p).click();
+        await inputOf(p).press(key);
+        expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(false);
+    });
+}
+
 test('openTrigger property reads the attribute value', async ({ page }) => {
     expect(await pickerById(page, 'typing').evaluate((el: any) => el.openTrigger)).toBe('typing');
     expect(await pickerById(page, 'focus').evaluate((el: any) => el.openTrigger)).toBe('focus');

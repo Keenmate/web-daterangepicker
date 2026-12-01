@@ -28,6 +28,12 @@ The keys work in two places:
   (core `createRovingFocus`) and the keys move REAL focus between the day
   cells. Tab leaves the grid in one step; coming back lands on the same day.
 
+### Opening from the input
+
+| Key | Action |
+|---|---|
+| ↓ / **Alt** + ↓ | Calendar closed: open it (WAI-ARIA combobox) and highlight the selected day — in a range the end (the start while the end is still open), else today, else the first enabled day. Focus stays in the input; the next arrow moves the highlight, **Enter** picks, **Escape** closes. `open-trigger` `focus` and `typing` only — `manual` leaves opening to `open()`; `readonly` / `disabled` / an `open` lock don't open; an inline calendar has no closed state |
+
 ### Day navigation
 
 | Key | Action |
@@ -69,7 +75,9 @@ limitation in `CHANGELOG.md` v1.14.0.
 
 The picker tries to keep focus in a sensible place across its lifecycle.
 
-**On calendar open (floating mode)** — focus stays on the input.
+**On calendar open (floating mode)** — focus stays on the input. Opened
+with ↓ / Alt+↓, the selected day (else today, else the first enabled day)
+is highlighted right away.
 Arrow keys press into the calendar; pressing Escape closes it without
 losing the input focus. (The WAI-ARIA date-picker dialog pattern moves
 focus into the grid on open instead; the picker keeps the input focused
