@@ -224,3 +224,62 @@ test('clicking outside the calendar closes it (floating mode)', async ({ page })
     await page.locator('#outside').click();
     await expect(calendarOf(p)).toBeHidden();
 });
+
+// =============================================================================
+// The input's calendar icon follows open-trigger (like web-multiselect's chevron)
+// =============================================================================
+
+const calIcon = (p: Locator) => p.locator('.drp__input-calendar');
+const iconState = (p: Locator) => calIcon(p).evaluate((e: Element) => {
+    const cs = getComputedStyle(e);
+    return { display: cs.display, pointerEvents: cs.pointerEvents, tabIndex: (e as HTMLElement).tabIndex,
+        focusables: e.querySelectorAll('button, a, input, [tabindex]').length };
+});
+
+test('calendar icon, focus trigger: shown, decorative (pointer-events none); a click on it opens via the field', async ({ page }) => {
+    const p = pickerById(page, 'focus');
+    const s = await iconState(p);
+    expect(s.display).not.toBe('none');
+    expect(s.pointerEvents).toBe('none');
+    await calIcon(p).click({ force: true });
+    await expect(calendarOf(p)).toBeVisible();
+});
+
+test('calendar icon, typing trigger: clickable, a click on it opens the calendar (a press on the input does not); no tab stop', async ({ page }) => {
+    const p = pickerById(page, 'typing');
+    const s = await iconState(p);
+    expect(s.display).not.toBe('none');
+    expect(s.pointerEvents).toBe('auto');
+    expect(s.tabIndex).toBe(-1);
+    expect(s.focusables).toBe(0);
+    await inputOf(p).click();
+    expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(false);
+    await calIcon(p).click();
+    await expect(calendarOf(p)).toBeVisible();
+    await expect(inputOf(p)).toBeFocused();
+    // Tab from the input leaves the picker — the icon adds no stop.
+    await page.keyboard.press('Escape');
+    await expect(calendarOf(p)).toBeHidden();
+    await inputOf(p).focus();
+    await page.keyboard.press('Tab');
+    expect(await calIcon(p).evaluate((e: Element) => e.getRootNode() instanceof ShadowRoot
+        && (e.getRootNode() as ShadowRoot).activeElement === e)).toBe(false);
+});
+
+test('calendar icon, typing trigger + readonly: a click on the icon does not open (open() gates kept)', async ({ page }) => {
+    const p = pickerById(page, 'typing-readonly');
+    await calIcon(p).click();
+    expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(false);
+});
+
+test('calendar icon, manual trigger: hidden; switching open-trigger at runtime shows / hides it', async ({ page }) => {
+    const p = pickerById(page, 'manual');
+    await expect(calIcon(p)).toBeHidden();
+    await p.evaluate((el: any) => { el.openTrigger = 'typing'; return el.whenSettled(); });
+    await expect(calIcon(p)).toBeVisible();
+    expect((await iconState(p)).pointerEvents).toBe('auto');
+    await p.evaluate((el: any) => { el.openTrigger = 'focus'; return el.whenSettled(); });
+    expect((await iconState(p)).pointerEvents).toBe('none');
+    await p.evaluate((el: any) => { el.openTrigger = 'manual'; return el.whenSettled(); });
+    await expect(calIcon(p)).toBeHidden();
+});

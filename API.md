@@ -85,7 +85,7 @@ All attributes can be set directly on the `<web-daterangepicker>` HTML element.
 |-----------|------|---------|-------------|
 | `selection-mode` | `'single' \| 'range' \| 'multiple'` | `'single'` | Selection behavior: `single` day, `range`, or `multiple` days/ranges. |
 | `positioning-mode` | `'inline' \| 'floating'` | `'floating'` | Where the calendar lives: `inline` (always visible, no input) or `floating` (opens from an input). How a floating picker opens — popover, centered modal or phone full-screen sheet — is `presentation`. |
-| `open-trigger` | `'focus' \| 'typing' \| 'manual'` | `'focus'` | What opens the floating calendar: `focus` (input focus, a label click, a press on the input), `typing` (typing into the input), or `manual` (only `open()` / `toggle()`). |
+| `open-trigger` | `'focus' \| 'typing' \| 'manual'` | `'focus'` | What opens the floating calendar: `focus` (input focus, a label click, a press on the input or its calendar icon), `typing` (typing into the input, or a click on the calendar icon), or `manual` (only `open()` / `toggle()` and ↓ / Alt+↓; the calendar icon is hidden). ↓ / Alt+↓ opens in every mode. |
 | `overlay-group` | `string \| null` | — | Scope the "one overlay open at a time" coordination to a named group. Overlays (datepickers, multiselects, external popovers) sharing a group dismiss each other when one opens; different groups are independent. Unset = the default (ungrouped) group. |
 | `visible-month-count` | `number` | — | Number of month columns shown side-by-side. |
 | `month-layout` | `'horizontal' \| 'grid' \| null` | — | Multi-month arrangement: a horizontal row or a `grid` (see grid-rows/grid-columns). |
@@ -217,7 +217,7 @@ The `disabled-dates-handling` attribute controls behavior when selecting ranges 
 <web-daterangepicker
   selection-mode="single"
   positioning-mode="inline"
-  visible-months-count="6"
+  visible-month-count="6"
   month-layout="grid"
   grid-rows="2"
   grid-columns="3">
@@ -478,7 +478,7 @@ The booking.com flow — every pick is written right away, but the calendar stay
 dates can be adjusted:
 
 ```html
-<web-daterangepicker selection-mode="range" visible-months-count="2"
+<web-daterangepicker selection-mode="range" visible-month-count="2"
   commit-mode="selection" close-on-select="false"></web-daterangepicker>
 ```
 
@@ -1508,7 +1508,7 @@ The web component provides convenient property accessors for JavaScript:
 | `isOpen` | `boolean` | Read/Write | Whether the calendar is currently open. Assigning opens/closes it. |
 | `selectionMode` | `'single' \| 'range' \| 'multiple'` | Read/Write | Selection behavior: `single` day, `range`, or `multiple` days/ranges. |
 | `positioningMode` | `'inline' \| 'floating'` | Read/Write | Where the calendar lives: `inline` (always visible, no input) or `floating` (opens from an input). How a floating picker opens — popover, centered modal or phone full-screen sheet — is `presentation`. |
-| `openTrigger` | `'focus' \| 'typing' \| 'manual'` | Read/Write | What opens the floating calendar: `focus` (input focus, a label click, a press on the input), `typing` (typing into the input), or `manual` (only `open()` / `toggle()`). |
+| `openTrigger` | `'focus' \| 'typing' \| 'manual'` | Read/Write | What opens the floating calendar: `focus` (input focus, a label click, a press on the input or its calendar icon), `typing` (typing into the input, or a click on the calendar icon), or `manual` (only `open()` / `toggle()` and ↓ / Alt+↓; the calendar icon is hidden). ↓ / Alt+↓ opens in every mode. |
 | `overlayGroup` | `string \| null` | Read/Write | Scope the "one overlay open at a time" coordination to a named group. Overlays (datepickers, multiselects, external popovers) sharing a group dismiss each other when one opens; different groups are independent. Unset = the default (ungrouped) group. |
 | `visibleMonthCount` | `number` | Read/Write | Number of month columns shown side-by-side. |
 | `monthLayout` | `'horizontal' \| 'grid' \| null` | Read/Write | Multi-month arrangement: a horizontal row or a `grid` (see grid-rows/grid-columns). |
@@ -1795,7 +1795,7 @@ Keys are flat `<elementType>.<name>` (`buttons.*`, `labels.*`, `ariaLabels.*`, �
   locale="es"
   date-format-mask="YYYY-MM-DD"
   placeholder-format-mask="dd/mm/aaaa"
-  visible-months-count="2">
+  visible-month-count="2">
 </web-daterangepicker>
 
 <script>
@@ -1957,10 +1957,10 @@ The field is a flex row (web-multiselect's layout). `.drp__input-wrapper` is the
 and the calendar icon are its flex children, in this order:
 
 ```html
-<div class="drp__input-wrapper drp__input-wrapper--lg">   <!-- the box: border, bg, radius, height, padding, focus ring -->
-  <input type="text" class="drp__input drp__input--lg" />  <!-- borderless, transparent, flex: 1 1 auto; min-width: 0 -->
+<div class="drp__input-wrapper">   <!-- the box: border, bg, radius, height, padding, focus ring -->
+  <input type="text" class="drp__input" />  <!-- borderless, transparent, flex: 1 1 auto; min-width: 0 -->
   <button class="drp__input-clear">…</button>              <!-- the ✕ (named icon `clearSelection`), only with a value -->
-  <span class="drp__input-calendar">…</span>              <!-- the calendar icon (named icon `calendar`), decorative -->
+  <span class="drp__input-calendar">…</span>              <!-- the calendar icon (named icon `calendar`); follows `open-trigger`: decorative (focus), opens on click (typing, `--opens`), hidden (manual); never a tab stop -->
 </div>
 ```
 

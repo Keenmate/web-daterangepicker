@@ -94,7 +94,7 @@ const INPUTS: readonly InputDef[] = [
   // ── Structural (→ reinit): a change here rebuilds the picker ──────────────
   { configKey: 'selectionMode',                attribute: 'selection-mode',                converter: toEnum(SELECTION_MODES, { default: 'single' }), on: 'reinit', description: 'Selection behavior: `single` day, `range`, or `multiple` days/ranges.' },
   { configKey: 'positioningMode',              attribute: 'positioning-mode',              converter: toEnum(POSITIONING_MODES, { default: 'floating' }), on: 'reinit', description: 'Where the calendar lives: `inline` (always visible, no input) or `floating` (opens from an input). How a floating picker opens — popover, centered modal or phone full-screen sheet — is `presentation`.' },
-  { configKey: 'openTrigger',                  attribute: 'open-trigger',                  converter: toEnum(TRIGGERS, { default: 'focus' }), on: 'reinit', description: 'What opens the floating calendar: `focus` (input focus, a label click, a press on the input), `typing` (typing into the input), or `manual` (only deliberate acts: `open()` / `toggle()` and ↓ / Alt+↓ in the input — click, focus and typing do not open). ↓ / Alt+↓ opens in every mode.' },
+  { configKey: 'openTrigger',                  attribute: 'open-trigger',                  converter: toEnum(TRIGGERS, { default: 'focus' }), on: 'reinit', description: 'What opens the floating calendar (the same values as web-multiselect): `focus` (input focus, a label click, a press on the input or its calendar icon), `typing` (typing into the input, or a click on the calendar icon — an explicit gesture; a press on the input does not), or `manual` (only deliberate acts: `open()` / `toggle()` and ↓ / Alt+↓ in the input — click, focus and typing do not open; the calendar icon is hidden). ↓ / Alt+↓ opens in every mode. The icon is never a tab stop.' },
   { configKey: 'overlayGroup',                 attribute: 'overlay-group',                 converter: toText({ isNullable: true }), on: 'reinit', description: 'Scope the "one overlay open at a time" coordination to a named group. Overlays (datepickers, multiselects, external popovers) sharing a group dismiss each other when one opens; different groups are independent. Unset = the default (ungrouped) group.' },
   { configKey: 'visibleMonthCount',            attribute: 'visible-month-count',           converter: toInt({ min: 1 }), on: 'reinit', description: 'Number of month columns shown side-by-side.' },
   { configKey: 'monthLayout',                  attribute: 'month-layout',                  converter: toEnum(MONTH_LAYOUTS), on: 'reinit', description: 'Multi-month arrangement: a horizontal row or a `grid` (see grid-rows/grid-columns).' },
@@ -298,6 +298,8 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
   // Positioned wrapper around the visible input + its inline ✕ clear button.
   #inputWrapper?: HTMLDivElement;
   #inputClearButton?: HTMLButtonElement;
+  // The calendar icon at the field's inline end; follows `open-trigger` (#reconcileCalendarIcon).
+  #inputCalendarIcon?: HTMLSpanElement;
   // Full-value tooltip over the field while its text is clipped (ellipsis).
   #valueTooltip?: TooltipHandle;
   #customStyles: CustomStylesHandle | null = null;
@@ -468,6 +470,19 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
   }
 
   /**
+   * The input's calendar icon follows `open-trigger` (like web-multiselect's chevron): `focus` —
+   * decorative; `typing` — clickable (`drp__input-calendar--opens`, opens the calendar); `manual` —
+   * hidden (only `open()` / `toggle()` / ↓ open there). Never a tab stop.
+   */
+  #reconcileCalendarIcon(): void {
+    const icon = this.#inputCalendarIcon;
+    if (!icon) return;
+    const trigger = this.config.openTrigger as string;
+    icon.style.display = trigger === 'manual' ? 'none' : '';
+    icon.classList.toggle('drp__input-calendar--opens', trigger === 'typing');
+  }
+
+  /**
    * Build the engine. `isRebuild`: a structural rebuild whose caller restores the
    * selection snapshot — the `value` default is applied on the first build only.
    */
@@ -488,8 +503,10 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
       this.#inputElement = undefined;
       this.#inputWrapper = undefined;
       this.#inputClearButton = undefined;
+      this.#inputCalendarIcon = undefined;
     }
     this.#ensureInput();
+    this.#reconcileCalendarIcon();
     // A reused input keeps its old hint — re-derive it for the (possibly new) modes.
     this.#writePlaceholder();
 
@@ -567,8 +584,11 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
       // Toggle the clear's visibility as the user types (mask handler dispatches
       // 'input' too), and keep the form value fresh on manual edits.
       observeTextInput(input, () => this.#updateInputClear());
-      // The calendar icon at the inline end, after the ✕ (named icon `calendar`; decorative —
-      // pointer-events: none, so a click lands on the field and opens the calendar).
+      // The calendar icon at the inline end, after the ✕ (named icon `calendar`). It follows
+      // `open-trigger` (#reconcileCalendarIcon): `focus` — decorative (pointer-events: none, a
+      // click lands on the field and opens the calendar); `typing` — a click on it opens the
+      // calendar (an explicit gesture; still no tab stop — ↓ / Alt+↓ is the keyboard path);
+      // `manual` — hidden (nothing on the control opens there).
       const calendarIcon = document.createElement('span');
       calendarIcon.className = 'drp__input-calendar';
       calendarIcon.innerHTML = drpIconSlot('calendar', this);
@@ -582,7 +602,16 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
         input.focus();
       });
       wrapper.addEventListener('click', (e) => {
-        if (!isOnInputOrClear(e)) input.click();
+        if (isOnInputOrClear(e)) return;
+        if (this.config.openTrigger === 'typing' && calendarIcon.contains(e.target as Node)) {
+          // `typing`: the icon is the explicit open gesture (a press on the field is not).
+          // open() keeps its gates (readonly / disabled / lock); the pointer flag arms the
+          // modal / sheet ghost-click guard like the input's own pointer triggers.
+          if (this.#picker) this.#picker.openViaPointer = true;
+          this.#picker?.open();
+          return;
+        }
+        input.click();
       });
       wrapper.appendChild(input);
       wrapper.appendChild(clear);
@@ -590,6 +619,7 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
       this.#shadow.appendChild(wrapper);
       this.#inputWrapper = wrapper;
       this.#inputClearButton = clear;
+      this.#inputCalendarIcon = calendarIcon;
       this.#valueTooltip = this.#createValueTooltip(wrapper, input);
     }
 

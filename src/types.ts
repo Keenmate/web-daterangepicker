@@ -365,8 +365,10 @@ export interface DateRangePickerConfig {
    *
    * - `focus` — when the input receives focus (Tab, a `<label>` click) or is pressed / clicked
    *   (also re-opens a closed calendar while the input keeps focus)
-   * - `typing` — once the user types into the input (focus and clicks don't open it)
-   * - `manual` — only via the API (`open()` / `toggle()` / `isOpen = true`), never automatically
+   * - `typing` — once the user types into the input, or on a click on the input's calendar icon
+   *   (an explicit gesture; focus and a press on the input don't open it)
+   * - `manual` — only deliberate acts (`open()` / `toggle()` / `isOpen = true`, ↓ / Alt+↓ in the
+   *   input); the calendar icon is hidden
    *
    * The same name as web-multiselect's `openTrigger` (one name for "what opens the popup").
    */

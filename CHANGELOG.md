@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   New in the same core: `window.components.os = 'windows' | 'macos' | … | 'auto'` sets the OS that shortcut labels
   and `Mod` follow.
 
+### Changed — the input's calendar icon follows `open-trigger` (2026-12-01)
+- Like web-multiselect's chevron: `focus` — unchanged (decorative, a press opens); `typing` — a click on the icon
+  opens the calendar (an explicit gesture; a press on the input still doesn't), class `drp__input-calendar--opens`;
+  `manual` — the icon is hidden (nothing on the control opens there). The icon never becomes a tab stop (↓ / Alt+↓ is
+  the keyboard path). Was: the icon showed in every mode and opened only with `focus`.
+
 ### Internal — core `^1.0.0-rc29` (2026-12-01)
 - `@keenmate/web-components-core` → `^1.0.0-rc29`, the release with the label support used by the "labels" fix below. No other change.
 

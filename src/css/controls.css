@@ -146,9 +146,11 @@
 /* ==============================================================================
    INPUT CALENDAR ICON (the `calendar` named icon, after the ✕)
    ==============================================================================
-   The last flex item of the field (an <input> can't hold a ::after). Decorative:
-   pointer-events: none, so a click lands on the field and opens the calendar. Sized
-   by --drp-input-icon-size (em of the field font). */
+   The last flex item of the field (an <input> can't hold a ::after). It follows
+   `open-trigger`: `focus` — decorative (pointer-events: none, a click lands on the
+   field and opens the calendar); `typing` — `--opens`, a click on it opens the
+   calendar (never a tab stop); `manual` — hidden (inline display: none). Sized by
+   --drp-input-icon-size (em of the field font). */
 .drp__input-calendar {
   flex: 0 0 auto;
   display: flex;
@@ -156,6 +158,11 @@
   color: var(--drp-input-color);
   opacity: var(--drp-input-icon-opacity);
   pointer-events: none;
+}
+
+.drp__input-calendar--opens {
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .drp__input-calendar > .drp__icon-slot {
