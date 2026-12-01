@@ -185,7 +185,7 @@ in `src/css/dark-mode.css` that set `color-scheme` and re-declare the
 affected `--drp-*` variables inside `:host(...)` selectors. The page signal
 is detected once per page by `@keenmate/web-components-core` and mirrored
 onto the host as `data-context-theme` (no `:host-context()`, so it works in
-Firefox and Safari); `setThemeMode('light' | 'dark' | 'auto')` from the core
+Firefox and Safari); `window.components.theme = 'light' | 'dark' | 'auto'` (core's page setting)
 forces every Keenmate component at once. The
 auto-script for C-BV-9 flags this pattern; see
 [VALIDATION-NOTES.md → C-BV-9](../VALIDATION-NOTES.md) for the

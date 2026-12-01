@@ -13,7 +13,7 @@
    (1.0.0-rc13+): `data-theme`, `data-bs-theme`, `.dark` / `.light` on <html>,
    then <body>; or the element named by the `theme-source` attribute
    (`closest` = nearest ancestor with a signal); or forced for every component
-   with `setThemeMode()`. BlissElement mirrors it onto the host as
+   with `window.components.theme`. BlissElement mirrors it onto the host as
    `data-context-theme`. This replaces `:host-context()`, which Firefox doesn't
    support and Safari only partly.
 
