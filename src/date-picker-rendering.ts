@@ -812,9 +812,11 @@ export function renderTimePicker(picker: any) {
     const scrollFocusIntoView = (container: Element | null) => {
         if (!container) return;
         requestAnimationFrame(() => {
+            const c = container as HTMLElement;
+            // Closed picker: nothing to centre (see isTimeListShown) — the open render does it.
+            if (!isTimeListShown(picker, c)) return;
             const focused = container.querySelector('[data-time-focus="true"]') as HTMLElement | null;
             if (!focused) return;
-            const c = container as HTMLElement;
             const containerRect = c.getBoundingClientRect();
             const itemRect = focused.getBoundingClientRect();
             const itemTopInContainer = itemRect.top - containerRect.top + c.scrollTop;
@@ -1118,6 +1120,16 @@ export function renderClockPicker(picker: any) {
 }
 
 /**
+ * Whether a time roll / wheel column can be centred now: the picker is shown and the column is
+ * still in the DOM. A render while the picker is closed (an option change, e.g. assigning
+ * `beforeScrollCallback`) leaves the column under `display: none`; centring it there scrolls
+ * nothing yet still runs `beforeScrollCallback` with a phantom `'select'`.
+ */
+function isTimeListShown(picker: any, list: HTMLElement): boolean {
+    return list.isConnected && picker.calendar.classList.contains('drp__picker--visible');
+}
+
+/**
  * Wheel-style time picker (timeDisplay: 'wheel').
  *
  * iOS UIPickerView aesthetic: snap-scrolling columns with a center selection band
@@ -1182,6 +1194,10 @@ export function renderWheelPicker(picker: any) {
         // Center the focus item. Skip if already centered (same logic as the
         // rolls), unless forceScroll is true (open / first render).
         requestAnimationFrame(() => {
+            // A closed picker (a render from an option change) has no layout to centre in: a
+            // centring there would be reported to `beforeScrollCallback` as a phantom 'select'
+            // scroll. Opening re-renders with the force flag and centres then (source 'open').
+            if (!isTimeListShown(picker, col)) return;
             const focused = col.querySelector('[data-wheel-focus="true"]') as HTMLElement | null;
             if (!focused) return;
             const itemH = focused.offsetHeight || 36;

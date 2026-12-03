@@ -1,4 +1,4 @@
-import { test, expect, Page, dayByDate, loadFixture, getRecordedEvents } from './fixtures';
+import { test, expect, Page, dayByDate, loadFixture, getRecordedEvents, expectConsoleErrors } from './fixtures';
 
 /**
  * `required` (core SPEC §6.6): while there is no complete value — nothing the form would
@@ -141,7 +141,7 @@ test('labels: errors.required overrides the message', async ({ page }) => {
     expect((await validity(page, 'single')).message).toBe('Pick a day.');
 });
 
-test('a getValueFormatCallback error stays customError, independent of required', async ({ page }) => {
+test('a getValueFormatCallback error stays customError, independent of required', async ({ page, consoleErrors }) => {
     const p = page.locator('#single');
     await p.evaluate((el: any) => {
         el.getValueFormatCallback = () => { throw new Error('boom'); };
@@ -150,6 +150,8 @@ test('a getValueFormatCallback error stays customError, independent of required'
     expect(await validity(page, 'single')).toMatchObject({ valueMissing: false, customError: true });
     await p.evaluate((el: any) => { el.getValueFormatCallback = null; el.value = ''; });
     expect(await validity(page, 'single')).toMatchObject({ valueMissing: true, customError: false });
+    // The callback throws on purpose: the component logs it.
+    await expectConsoleErrors(consoleErrors, [/getValueFormatCallback threw/]);
 });
 
 test('reportValidity anchors on the visible input — no "anchor rejected" warning, also after a rebuild', async ({ page, consoleMessages }) => {

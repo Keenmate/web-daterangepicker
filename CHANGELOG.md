@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Internal — core `^1.0.0` (npm) and devkit `^1.0.0-rc21` (2026-12-03)
+- `@keenmate/web-components-core` → `^1.0.0`, the first stable core, tested through a local link during the final audit.
+  devkit `^1.0.0-rc21` (with vitest 5, vite `^7.3.8`, `@playwright/test` `^1.65.0`, `engines.node`): e2e tests that provoke an error now name it (`expectConsoleErrors` / `expectPageErrors`)
+  instead of tolerating it; `kmwc sync` refreshed the generated Makefile and the CLAUDE.md devkit block.
+
+### Fixed — no phantom `'select'` scroll from a closed time picker (2026-12-03)
+- A render while the picker was closed (an option change, e.g. assigning `beforeScrollCallback`) still centred the
+  hidden wheel columns / time rolls and ran `beforeScrollCallback` with `source: 'select'` although nothing was
+  selected and nothing could scroll (`display: none`). The centring now runs only while the picker is shown; opening
+  centres every column as before and reports it as `source: 'open'`.
+
 ### Changed — BREAKING: `configureBreakpoints` is no longer re-exported (2026-12-01)
 
 - Core 1.0.0 replaced `configureBreakpoints(map)` with the page setting `window.components.breakpoints = map`

@@ -1,6 +1,6 @@
 import {
     test, expect, Page, Locator, dayByDate, loadFixture,
-    attachEventRecorder, getRecordedEvents, getRecordedCalls, expectUnchanged, waitForFixtureReady,
+    attachEventRecorder, getRecordedEvents, getRecordedCalls, expectUnchanged, waitForFixtureReady, expectConsoleErrors,
 } from './fixtures';
 
 /**
@@ -432,7 +432,7 @@ async function preventSubmit(page: Page, formId: string) {
     await page.evaluate((id) => document.getElementById(id)!.addEventListener('submit', (e) => e.preventDefault()), formId);
 }
 
-test("a throwing getValueFormatCallback submits '', turns the host invalid and emits value-format-error", async ({ page }) => {
+test("a throwing getValueFormatCallback submits '', turns the host invalid and emits value-format-error", async ({ page, consoleErrors }) => {
     const p = page.locator('#picker-err');
     const state = await armThrowingCallback(p);
     expect(state.value).toBe('');
@@ -459,9 +459,11 @@ test("a throwing getValueFormatCallback submits '', turns the host invalid and e
     });
     expect(recovered).toEqual({ value: 'OK:2026-06-15', valid: true, checked: true });
     expect(await formValue(page, 'fe', 'when')).toBe('OK:2026-06-15');
+    // The callback throws on purpose: the component logs it.
+    await expectConsoleErrors(consoleErrors, [/getValueFormatCallback threw/]);
 });
 
-test('an errors.valueFormat label override is the validation message', async ({ page }) => {
+test('an errors.valueFormat label override is the validation message', async ({ page, consoleErrors }) => {
     const p = page.locator('#picker-err');
     const message = await p.evaluate(async (el: any) => {
         el.labels = { 'errors.valueFormat': 'Datum nelze odeslat.' };
@@ -474,9 +476,11 @@ test('an errors.valueFormat label override is the validation message', async ({ 
         return [first, el.validationMessage];
     });
     expect(message).toEqual(['Datum nelze odeslat.', 'Neplatné datum.']);
+    // The callback throws on purpose: the component logs it.
+    await expectConsoleErrors(consoleErrors, [/getValueFormatCallback threw/]);
 });
 
-test("<form novalidate> submits '' while the callback throws", async ({ page }) => {
+test("<form novalidate> submits '' while the callback throws", async ({ page, consoleErrors }) => {
     const p = page.locator('#picker-err-nv');
     await armThrowingCallback(p);
     await preventSubmit(page, 'fen');
@@ -484,4 +488,6 @@ test("<form novalidate> submits '' while the callback throws", async ({ page }) 
     await attachEventRecorder(page.locator('#fen'), ['submit'], { mapDetail: (_d: any, e: Event) => new FormData(e.target as HTMLFormElement).get('when') });
     await page.evaluate(() => (document.getElementById('fen') as HTMLFormElement).requestSubmit());
     await expect.poll(async () => (await getRecordedEvents(page, 'submit')).map((event) => event.detail)).toEqual(['']);
+    // The callback throws on purpose: the component logs it.
+    await expectConsoleErrors(consoleErrors, [/getValueFormatCallback threw/]);
 });
