@@ -82,11 +82,6 @@ class DateRangePickerEngine {
     // its focus value on every open even if scrollTop is preserved.
     forceWheelScroll: boolean = false;
 
-    // Set true while a wheel column is being programmatically scrolled (renderer
-    // or click router calling scrollTo). The scroll listener checks this so an
-    // animated scroll-to-center doesn't keep re-committing on every interim frame.
-    wheelScrollLock: boolean = false;
-
     // State for deferred commit when Apply button is required
     private committedDate: Date | null = null; // Last committed single date
     private committedStartDate: Date | null = null; // Last committed range start

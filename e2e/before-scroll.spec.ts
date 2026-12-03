@@ -146,14 +146,21 @@ test('opening a wheel time picker centres each column through the callback (sour
 
 test('clicking a wheel row centres it through the callback (source select, the --drp-scroll-behavior token)', async ({ page }) => {
     const p = pickerById(page, 'wheel');
-    await open(page, 'wheel');
+    // The recorder first: assigning the callback is an option change, which re-renders an open wheel
+    // and re-centres it — a click during that lands on whichever row the centring moved under it.
     await attachCallRecorder(p, CALLBACK, {
         mapArgs: (ctx: any) => [{ source: ctx.source, field: ctx.timeField, value: ctx.timeValue, behavior: ctx.options.behavior, column: ctx.container?.dataset?.wheelList ?? null }],
     });
     await callMethod(p, 'whenSettled');
+    await open(page, 'wheel');
+    // Opening centres the current hour (10 at the pinned clock): click only once it has.
+    await expect.poll(async () => Math.abs(await getWheelRowOffset(p.locator('[data-wheel-list="hours"]'), '10'))).toBeLessThan(2);
     await p.locator('[data-wheel-list="hours"] [data-wheel-value="12"]').click();
     await expect.poll(() => getScrollContexts(page)).toContainEqual(
         { source: 'select', field: 'hours', value: 12, behavior: 'smooth', column: 'hours' });
+    // The tapped row commits once the column settles, and stays centred through that commit's re-render
+    // (opening must not commit the untouched minutes column, whose re-render would re-centre hours on 10).
+    await expect.poll(() => p.evaluate((el: any) => el.selectedTime?.hour ?? null)).toBe(12);
     await expect.poll(async () => Math.abs(await getWheelRowOffset(p.locator('[data-wheel-list="hours"]'), '12'))).toBeLessThan(2);
 });
 

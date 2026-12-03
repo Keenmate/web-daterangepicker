@@ -1161,18 +1161,34 @@ export function renderWheelPicker(picker: any) {
     const forceScroll = !!picker.forceWheelScroll;
     picker.forceWheelScroll = false;
 
-    // Wire scroll listeners exactly once per column. Each commit attempts are
-    // debounced via requestAnimationFrame so we only act on the final settled
-    // position rather than every interim scrollTop.
+    // Wire each column exactly once. Every `scroll` (user spin, a tap's smooth scroll)
+    // re-arms the settle debounce; it commits only once the column has stopped, so
+    // interim positions of a smooth scroll never commit.
+    // `_wheelUserActive` (a press / wheel / touch on the column, or a row tap) holds
+    // off re-render centring of that column until its own commit has run: a commit in
+    // ANOTHER column re-renders every column, and centring this one on its focus value
+    // then would yank the user's scroll back before it commits.
     const wireColumn = (col: HTMLElement, listKey: string) => {
-        if ((col as any)._wheelWired) return;
-        (col as any)._wheelWired = true;
+        const wheel = col as any;
+        if (wheel._wheelWired) return;
+        wheel._wheelWired = true;
         // Commit once the column has settled: 120 ms with no further scroll (core debounce).
-        const settle = createDebounce(() => picker.commitWheelScroll(col, listKey), 120);
+        const settle = createDebounce(() => {
+            wheel._wheelUserActive = false;
+            picker.commitWheelScroll(col, listKey);
+        }, 120);
+        wheel._wheelSettle = settle;
         col.addEventListener('scroll', () => {
-            if (picker.wheelScrollLock) return;
+            // The picker's own instant centring (renderColumn) is not a pick: skip its one event.
+            const ignoreTop = wheel._wheelIgnoreTop;
+            wheel._wheelIgnoreTop = undefined;
+            if (ignoreTop !== undefined && Math.abs(col.scrollTop - ignoreTop) < 1) return;
             settle.schedule();
         }, { passive: true });
+        const markActive = () => { wheel._wheelUserActive = true; };
+        col.addEventListener('pointerdown', markActive, { passive: true });
+        col.addEventListener('touchstart', markActive, { passive: true });
+        col.addEventListener('wheel', markActive, { passive: true });
     };
 
     const renderColumn = (
@@ -1204,15 +1220,18 @@ export function renderWheelPicker(picker: any) {
             const target = focused.offsetTop - (col.clientHeight - itemH) / 2;
             const desired = Math.max(0, target);
             const skip = !forceScroll && Math.abs(col.scrollTop - desired) < 2;
+            const wheel = col as any;
+            if (forceScroll) wheel._wheelUserActive = false; // open: a fresh start
             if (skip) return;
-            picker.wheelScrollLock = true;
+            // The user is moving this column (see wireColumn): its settle commit re-renders it.
+            if (wheel._wheelUserActive) return;
             // Centre it the way the rolls do: `beforeScrollCallback`, then core
-            // `scrollIntoContainer` (this column is the container), `instant`.
+            // `scrollIntoContainer` (this column is the container), `instant` — so its
+            // one `scroll` event lands on the new scrollTop, which the listener skips.
+            const before = col.scrollTop;
             scrollOnOwn(picker, focused, wheelScrollFields(listKey, focusValue, forceScroll ? 'open' : 'select'),
                 { block: 'center', inline: 'nearest', behavior: 'instant' }, col);
-            // Release the lock on the next frame — `behavior: 'instant'` is synchronous
-            // but the scroll event may still fire after layout settles.
-            window.setTimeout(() => { picker.wheelScrollLock = false; }, 50);
+            if (col.scrollTop !== before) wheel._wheelIgnoreTop = col.scrollTop;
         });
     };
 

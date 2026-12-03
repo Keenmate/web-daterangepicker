@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Fixed — a tapped wheel row stays centred and commits (2026-12-03)
+- `time-display="wheel"`: a commit in one column re-renders every column, and an uncommitted column is re-centred on
+  its wall-clock default. When another column's settle commit (e.g. minutes right after opening) landed while a
+  tapped row was still scrolling in / settling, the tapped column jumped back to its default before committing —
+  tap hour 12 two rows away, the wheel ended on (and committed) 10. A column the user is moving (press / touch /
+  wheel / row tap) is now left alone by re-render centring until its own settle commit has run.
+- A tap no longer commits on a fixed 220 ms timer (which could fire mid smooth scroll and commit an in-between row):
+  it commits through the column's settle debounce, once the scroll has actually stopped. The picker-wide
+  `wheelScrollLock` is gone; only the picker's own instant centring event is skipped, per column.
+
 ### Internal — core `^1.0.0` (npm) and devkit `^1.0.0-rc21` (2026-12-03)
 - `@keenmate/web-components-core` → `^1.0.0`, the first stable core, tested through a local link during the final audit.
   devkit `^1.0.0-rc21` (with vitest 5, vite `^7.3.8`, `@playwright/test` `^1.65.0`, `engines.node`): e2e tests that provoke an error now name it (`expectConsoleErrors` / `expectPageErrors`)

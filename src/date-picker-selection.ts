@@ -697,15 +697,11 @@ export function setClockStep(picker: any, step: 'hours' | 'minutes') {
 }
 
 /**
- * Wheel picker — center the clicked row in its column. The wheel column listens
- * to its own `scroll` event and commits when the centroid settles, so this
- * function doesn't need to call selectHour/selectMinute directly: it just
- * scrolls, and the existing scroll handler does the rest.
- *
- * `wheelScrollLock` is held across the animation frame so the scroll listener
- * (which would otherwise commit on every intermediate scroll position during a
- * smooth scroll) ignores the programmatic scroll. The lock is released as soon
- * as the user touches the wheel again.
+ * Wheel picker — center the clicked row in its column. The column's settle
+ * debounce (wired in renderWheelPicker) commits once the scroll has stopped —
+ * 120 ms without a `scroll` event, however long the smooth scroll runs — so this
+ * function only scrolls. It marks the column user-active, so a re-render from a
+ * commit in another column doesn't re-centre this one before its own commit.
  */
 export function scrollWheelItemToCenter(picker: any, el: HTMLElement) {
     const col = el.closest('.drp__wheel-column') as HTMLElement | null;
@@ -713,26 +709,24 @@ export function scrollWheelItemToCenter(picker: any, el: HTMLElement) {
     const item = el.closest('[data-wheel-value]') as HTMLElement | null;
     if (!item) return;
     const listKey = col.dataset.wheelList;
-    picker.wheelScrollLock = true;
+    const wheel = col as any;
+    wheel._wheelUserActive = true;
     // The rolls' path: `beforeScrollCallback`, then core `scrollIntoContainer` (this
     // column is the container); behaviour from `--drp-scroll-behavior` (smooth by
     // default, auto under reduced motion / motion="none").
     scrollOnOwn(picker, item, wheelScrollFields(listKey ?? '', item.dataset.wheelValue ?? '', 'select'),
         { block: 'center', inline: 'nearest', behavior: readScrollBehavior(col, '--drp-scroll-behavior') }, col);
-    // After the scroll settles, run a single commit so the click → commit path
-    // works even if the smooth-scroll dampens before crossing a snap point.
-    window.setTimeout(() => {
-        picker.wheelScrollLock = false;
-        if (listKey) commitWheelScroll(picker, col, listKey);
-    }, 220);
+    // Arm the settle commit even if nothing scrolls (row already centred, or
+    // `beforeScrollCallback` returned false): it then commits whatever is centred.
+    if (wheel._wheelSettle) wheel._wheelSettle.schedule();
+    else if (listKey) commitWheelScroll(picker, col, listKey);
 }
 
 /**
- * Wheel picker — called from the column's scroll listener (and from the click
- * handler above) once a scroll has settled. Reads the row currently centered
- * in the column and commits its value via the same select* helpers the rolls
- * use. No-op if the centered value already matches the committed selection,
- * so cross-render scrollTo() doesn't loop.
+ * Wheel picker — called from the column's settle debounce once a scroll has
+ * stopped. Reads the row currently centered in the column and commits its value
+ * via the same select* helpers the rolls use. No-op if the centered value
+ * already matches the committed selection, so cross-render centring doesn't loop.
  */
 export function commitWheelScroll(picker: any, col: HTMLElement, listKey: string) {
     const items = Array.from(col.querySelectorAll('[data-wheel-value]')) as HTMLElement[];
