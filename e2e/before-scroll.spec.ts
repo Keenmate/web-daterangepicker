@@ -141,8 +141,7 @@ test('opening a wheel time picker centres each column through the callback (sour
     expect(scrolls).toContainEqual({ target: 'time', source: 'open', field: 'hours', value: 10, block: 'center', behavior: 'instant', column: 'hours' });
     expect(scrolls).toContainEqual({ target: 'time', source: 'open', field: 'minutes', value: 0, block: 'center', behavior: 'instant', column: 'minutes' });
     // The value sits in the centre band: its row is centred in the column.
-    const offset = await getWheelRowOffset(p.locator('[data-wheel-list="hours"]'), '10');
-    expect(Math.abs(offset)).toBeLessThan(2);
+    await expect.poll(async () => Math.abs(await getWheelRowOffset(p.locator('[data-wheel-list="hours"]'), '10'))).toBeLessThan(2);
 });
 
 test('clicking a wheel row centres it through the callback (source select, the --drp-scroll-behavior token)', async ({ page }) => {
