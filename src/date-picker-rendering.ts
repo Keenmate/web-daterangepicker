@@ -6,7 +6,7 @@
  */
 
 import { hasEnabledDaysInMonth } from './date-picker-navigation';
-import { createDebounce, escapeHtml, renderSlot } from '@keenmate/web-components-core';
+import { createDebounce, deepActiveElement, escapeHtml, renderSlot } from '@keenmate/web-components-core';
 import { getWeekdayNames } from '@keenmate/web-components-core/locale';
 import { scrollOnOwn, wheelScrollFields } from './date-picker-ui';
 import { hasEnabledDaysInYear } from './date-picker-validation';
@@ -51,9 +51,54 @@ export function parseMonthRange(range: string | undefined): { min: number, max: 
     return { min: parseInt(minStr, 10), max: parseInt(maxStr, 10) };
 }
 
+/** Focusable, for the fallback of {@link keepCalendarFocus}. */
+const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Remember the focused control of the calendar (not a day cell — `refreshDayGrids` owns those)
+ * before a re-render; the returned function puts focus on its replacement when the re-render
+ * removed it (the footer buttons, a clock number). Without it the focus drops to the page: a
+ * keyboard user loses their place, and in commit-mode apply / manual the leave check reads the
+ * drop as leaving the field and discards the staged change. The replacement is the element with
+ * the same tag + `data-*` attributes, else the selected (else the first) focusable control of
+ * the nearest surviving container (a clock face switching from hours to minutes).
+ * `target`: the element focus is ON ITS WAY to, for a re-render run from a `blur` handler (a
+ * compact pill committing on Tab re-renders the footer the Tab is moving to).
+ */
+export function keepCalendarFocus(picker: any, target?: EventTarget | null): (() => void) | null {
+    const calendar = picker.calendar as HTMLElement | undefined;
+    const isIncoming = target !== undefined;
+    const active = isIncoming ? target : deepActiveElement();
+    if (!calendar || !(active instanceof HTMLElement) || active === calendar || !calendar.contains(active)
+        || active.classList.contains('drp__day')) return null;
+    const dataAttrs = Array.from(active.attributes).filter(a => a.name.startsWith('data-'));
+    const selector = dataAttrs.length
+        ? active.tagName.toLowerCase() + dataAttrs.map(a => `[${a.name}="${a.value.replace(/["\\]/g, '\\$&')}"]`).join('')
+        : null;
+    const ancestors: HTMLElement[] = [];
+    for (let el = active.parentElement; el && el !== calendar; el = el.parentElement) ancestors.push(el);
+    ancestors.push(calendar);
+    return () => {
+        if (active.isConnected) return;
+        const now = deepActiveElement();
+        if (!isIncoming && now && now !== calendar && calendar.contains(now)) return; // the render placed it itself
+        let replacement = selector ? calendar.querySelector<HTMLElement>(selector) : null;
+        if (!replacement) {
+            const container = ancestors.find(a => a.isConnected && calendar.contains(a));
+            const candidates = Array.from(container?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])
+                .filter(el => !el.classList.contains('drp__day'));
+            replacement = candidates.find(el => el.getAttribute('aria-selected') === 'true' || /--selected\b/.test(el.className))
+                ?? candidates[0] ?? null;
+        }
+        replacement?.focus({ preventScroll: true });
+    };
+}
+
 export function renderCalendar(picker: any) {
     // innerHTML re-renders drop a focused day cell — put real focus back afterwards (roving grid).
     const hadDayFocus = !!picker.isDayGridFocused?.();
+    // ...and any other focused control of the calendar (footer button, clock number).
+    const restoreFocus = keepCalendarFocus(picker);
     renderingLogger.debug(`[DatePicker 18] renderCalendar called, rollingSelectorOpenByColumn:`, picker.rollingSelectorOpenByColumn, `activeCol: ${picker.activeMonthIndex}`);
     renderingLogger.debug('[DatePicker 18] monthDates array:', picker._monthDates.map((d: Date, i: number) => `Col${i}: ${d.getFullYear()}-${d.getMonth()+1}`).join(', '));
 
@@ -114,6 +159,8 @@ export function renderCalendar(picker: any) {
     if (picker.actionsContainer) {
         picker.renderButtons(picker.actionsContainer);
     }
+
+    restoreFocus?.();
 }
 
 export function renderNormalView(picker: any, monthIndex: number) {

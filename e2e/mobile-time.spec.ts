@@ -88,3 +88,24 @@ test('closing the sheet with ✕ (no Apply) discards the staged time', async ({ 
     await expect(calendarOf(p)).not.toHaveClass(/drp__picker--visible/);
     await expect(inputOf(p)).toHaveValue('');
 });
+
+test('keyboard: Enter on the sheet\'s initial focus (Now) keeps focus on the re-rendered button and the staged time', async ({ page }) => {
+    // The commit's re-render replaces the footer: without putting focus on the new button, it
+    // dropped to the page and the apply-mode leave check discarded the pick (no press inside
+    // the sheet to say otherwise — a keyboard never presses). See apply-focus.spec.ts.
+    const p = await openSheet(page, 'time');
+    const focusedAction = () => page.evaluate(() => {
+        let a = document.activeElement;
+        while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+        return a?.getAttribute('data-action') ?? null;
+    });
+    await expect.poll(focusedAction).toBe('now');
+    await page.keyboard.press('Enter');
+    await expect.poll(() => p.evaluate((el: any) => el.selectedTime?.hour)).toBe(10);
+    await expect.poll(focusedAction).toBe('now');
+    await expect(calendarOf(p)).toHaveClass(/drp__picker--visible/);
+    await p.locator('.drp__button--apply').focus();
+    await page.keyboard.press('Enter');
+    await expect(calendarOf(p)).not.toHaveClass(/drp__picker--visible/);
+    await expect(inputOf(p)).toHaveValue('10:00');
+});

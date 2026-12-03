@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Fixed — keyboard picks in apply mode keep the focus and the staged value (2026-12-03)
+- `commit-mode="apply"` / `"manual"` (the default of the time / datetime pickers): a pick re-renders the calendar,
+  and a re-render that replaced the FOCUSED control dropped the focus to the page — Enter / Space on the footer
+  Now / Clear buttons (the phone sheet's initial focus is Now), Enter on a clock number. A keyboard user lost their
+  place, and the "focus left the field" check discarded the staged value (a mouse / finger was saved by its press
+  inside the field). The focus now moves to the replacement (the same control by its `data-*` attributes; a clock
+  switching hours → minutes focuses the selected minute).
+- `time-display="compact"`: Tab out of the last pill (its commit rebuilt the footer the Tab was moving to), and
+  Enter / Escape in a pill or completing the last pill (all three blurred to the page) lost the staged time the same
+  way. Enter / Escape / completion now end the edit with the focus kept on the pill; Enter / Space / a digit on it
+  edits it again.
+- Truly leaving (Tab out of the field, a press outside) still discards the staged change.
+
 ### Fixed — a tapped wheel row stays centred and commits (2026-12-03)
 - `time-display="wheel"`: a commit in one column re-renders every column, and an uncommitted column is re-centred on
   its wall-clock default. When another column's settle commit (e.g. minutes right after opening) landed while a

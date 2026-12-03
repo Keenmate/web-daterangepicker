@@ -1747,6 +1747,22 @@ class DateRangePickerEngine {
                 }
             }
         });
+        // A pill whose edit ended with Enter / Escape keeps the focus (startCompactEdit):
+        // Enter / Space / a digit edits it again (a digit then replaces the value).
+        this.calendar.addEventListener('keydown', (e) => {
+            const target = e.target as HTMLElement;
+            if (!target?.matches?.('[data-compact-field]') || target.isContentEditable || isImeEnter(e)) return;
+            const isDigit = /^\d$/.test(e.key);
+            if (e.key !== 'Enter' && e.key !== ' ' && !isDigit) return;
+            if (!isDigit) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            // Re-enter like a Tab does (the focusin above): WebKit gives no caret to a pill
+            // that turns editable while it already has the focus.
+            target.blur();
+            target.focus({ preventScroll: true });
+        });
 
         // Delegate all click events
         this.calendar.addEventListener('click', async (e) => {

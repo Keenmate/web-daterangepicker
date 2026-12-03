@@ -7,6 +7,7 @@
 import { showLoader, hideLoader, showMessage, hideMessage, scrollOnOwn, wheelScrollFields } from './date-picker-ui';
 import { isImeEnter, observeTextInput, readScrollBehavior, runBeforeCallback } from '@keenmate/web-components-core';
 import type { BeforeSelectContext, DateRange } from './types';
+import { keepCalendarFocus } from './date-picker-rendering';
 import { validationLogger, selectionLogger } from './logger';
 import log from './logger';
 
@@ -848,12 +849,26 @@ export function startCompactEdit(picker: any, el: HTMLElement) {
             // promotes into edit mode + select-all).
             next.focus();
         } else {
-            // Last input pill — just commit. blur triggers the commit handler.
-            el.blur();
+            // Last input pill — just commit, the focus stays on the pill (finishInPlace).
+            finishInPlace();
         }
     };
 
-    const commit = () => {
+    // Enter / Escape / the last pill completed end the edit WITHOUT moving the focus: a blur()
+    // would drop it to the page, and commit-mode apply would read that as leaving the field and
+    // discard the staged time. Enter / Space / a digit on the focused pill edits it again
+    // (the calendar's keydown listener).
+    const finishInPlace = () => commitValue();
+
+    // A Tab out of the pill moves focus to the next control while the commit re-renders the
+    // calendar (the footer buttons are rebuilt): put focus on that control's replacement, or it
+    // drops to the page and commit-mode apply discards the staged time (keepCalendarFocus).
+    const commit = (e: FocusEvent) => {
+        const restoreFocus = keepCalendarFocus(picker, e.relatedTarget);
+        commitValue();
+        restoreFocus?.();
+    };
+    const commitValue = () => {
         if (aborted) { teardown(); picker.renderCalendar(); return; }
         teardown();
         const raw = el.textContent || '';
@@ -893,15 +908,14 @@ export function startCompactEdit(picker: any, el: HTMLElement) {
         if (isImeEnter(e)) return; // the IME confirming a candidate, not "commit the pill"
         if (e.key === 'Enter') {
             e.preventDefault();
-            el.blur();
+            finishInPlace();
         } else if (e.key === 'Escape') {
             e.preventDefault();
-            // Revert text, mark aborted, then blur — the blur handler sees the
-            // flag and bypasses the commit path. Renderer can repaint normally
-            // once contentEditable is back to false.
+            // Revert text, mark aborted, then finish — the flag bypasses the commit
+            // path. Renderer can repaint normally once contentEditable is back to false.
             el.textContent = originalText;
             aborted = true;
-            el.blur();
+            finishInPlace();
         } else if (e.key === 'Tab') {
             // Let the browser handle Tab focus movement naturally; blur fires
             // and the commit path runs. The focusin listener on the calendar
