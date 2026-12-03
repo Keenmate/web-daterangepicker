@@ -58,7 +58,16 @@ test('datetime: day + time in the sheet and Apply commits both', async ({ page }
 
 test('wheel: a row tapped in the sheet commits on Apply', async ({ page }) => {
     const p = await openSheet(page, 'wheel');
-    await p.locator('[data-wheel-list="hours"] [data-wheel-value="11"]').click();
+    const hours = p.locator('[data-wheel-list="hours"]');
+    // Opening centres the focus row a frame later; a settling wheel commits the row at its centre,
+    // so tap only once it has settled. And tap like a finger: Playwright's click() would scroll the
+    // row into view first, and the wheel would commit whichever row that scroll left centred.
+    await expect.poll(() => hours.evaluate((col) => {
+        const row = col.querySelector('[data-wheel-focus="true"]')!;
+        const c = col.getBoundingClientRect(), r = row.getBoundingClientRect();
+        return Math.abs((r.top + r.height / 2) - (c.top + c.height / 2));
+    })).toBeLessThan(2);
+    await hours.locator('[data-wheel-value="11"]').evaluate((row: HTMLElement) => row.click());
     await expect.poll(() => p.evaluate((el: any) => el.selectedTime?.hour)).toBe(11);
     await apply(p);
     await expect(inputOf(p)).toHaveValue(/^11:/);

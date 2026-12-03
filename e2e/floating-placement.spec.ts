@@ -98,7 +98,8 @@ test('close-on-scroll ignores the scroll that opening causes (focus scrolls the 
         window.scrollTo(0, 0);
     });
     await p.locator('input').evaluate((input: HTMLInputElement) => input.focus());
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    // WebKit scrolls the input into view a frame after the focus: wait for it.
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     expect(await expectUnchanged(() => calendarOf(p).isVisible())).toBe(true);
 
     // A real scroll afterwards still closes it.
