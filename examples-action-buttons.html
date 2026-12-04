@@ -501,17 +501,17 @@ picker.actionButtons = [
 // Inject custom styles into Shadow DOM
 picker.getCustomStylesCallback = () => `
 .apply-ready {
-  background: #10b981 !important;
-  color: white !important;
+  background: var(--drp-message-success-color) !important;
+  color: var(--drp-message-success-bg) !important;
   font-weight: 600 !important;
 }
 .apply-waiting {
-  background: #d1d5db !important;
-  color: #6b7280 !important;
+  background: var(--drp-primary-bg) !important;
+  color: var(--drp-text-secondary) !important;
 }
 .danger {
-  background: #ef4444 !important;
-  color: white !important;
+  background: var(--drp-message-danger-color) !important;
+  color: var(--drp-message-danger-bg) !important;
 }
 `;</code></pre></div>
 </div>
@@ -736,8 +736,8 @@ picker.getCustomStylesCallback = () => `
 .icon-today::before { content: '\\f783'; } /* calendar-day */
 .icon-clear::before { content: '\\f057'; } /* circle-xmark */
 .icon-apply::before { content: '\\f058'; } /* circle-check */
-.success-icon { background: #10b981 !important; color: white !important; }
-.danger-icon { background: #ef4444 !important; color: white !important; }
+.success-icon { background: var(--drp-message-success-color) !important; color: var(--drp-message-success-bg) !important; }
+.danger-icon { background: var(--drp-message-danger-color) !important; color: var(--drp-message-danger-bg) !important; }
 `;</code></pre></div>
 </div>
 
@@ -996,7 +996,7 @@ el.actionButtons = classifyDevice(env) === 'mobile' ? mobileActions : desktopAct
       selection-mode="range"
       positioning-mode="inline"
       visible-month-count="1"></web-daterangepicker>
-    <small id="adaptive-readout" style="font-family: monospace;">detecting…</small>
+    <small id="adaptive-readout" class="mono">detecting…</small>
   </div>
 
   <div class="note info">
@@ -1347,17 +1347,17 @@ if (id === 'keep') e.detail.controller.hideMessage();
   // Inject custom styles into Shadow DOM
   cssPicker.getCustomStylesCallback = () => `
     .apply-ready {
-      background: #10b981 !important;
-      color: white !important;
+      background: var(--drp-message-success-color) !important;
+      color: var(--drp-message-success-bg) !important;
       font-weight: 600 !important;
     }
     .apply-waiting {
-      background: #d1d5db !important;
-      color: #6b7280 !important;
+      background: var(--drp-primary-bg) !important;
+      color: var(--drp-text-secondary) !important;
     }
     .danger {
-      background: #ef4444 !important;
-      color: white !important;
+      background: var(--drp-message-danger-color) !important;
+      color: var(--drp-message-danger-bg) !important;
     }
   `;
 
@@ -1449,17 +1449,17 @@ if (id === 'keep') e.detail.controller.hideMessage();
   // Inject styles for priority picker
   priorityPicker.getCustomStylesCallback = () => `
     .apply-ready {
-      background: #10b981 !important;
-      color: white !important;
+      background: var(--drp-message-success-color) !important;
+      color: var(--drp-message-success-bg) !important;
       font-weight: 600 !important;
     }
     .apply-waiting {
-      background: #d1d5db !important;
-      color: #6b7280 !important;
+      background: var(--drp-primary-bg) !important;
+      color: var(--drp-text-secondary) !important;
     }
     .danger {
-      background: #ef4444 !important;
-      color: white !important;
+      background: var(--drp-message-danger-color) !important;
+      color: var(--drp-message-danger-bg) !important;
     }
   `;
 
@@ -1524,8 +1524,8 @@ if (id === 'keep') e.detail.controller.hideMessage();
 
   advancedPicker.getCustomStylesCallback = () => `
     .rolling-period {
-      background: #8b5cf6 !important;
-      color: white !important;
+      background: light-dark(#7c3aed, #c4b5fd) !important;
+      color: light-dark(#ffffff, #2e1065) !important;
     }
   `;
 
@@ -1553,12 +1553,12 @@ if (id === 'keep') e.detail.controller.hideMessage();
     .icon-clear::before { content: '\\f057'; }
     .icon-apply::before { content: '\\f058'; }
     .success-icon {
-      background: #10b981 !important;
-      color: white !important;
+      background: var(--drp-message-success-color) !important;
+      color: var(--drp-message-success-bg) !important;
     }
     .danger-icon {
-      background: #ef4444 !important;
-      color: white !important;
+      background: var(--drp-message-danger-color) !important;
+      color: var(--drp-message-danger-bg) !important;
     }
   `;
 
@@ -1597,7 +1597,7 @@ if (id === 'keep') e.detail.controller.hideMessage();
     if (id === 'keep') e.detail.controller.hideMessage();
   });
   actionEventPicker.getCustomStylesCallback = () => `
-    .drp__button--toggled { background: #2563eb !important; color: white !important; }
-    .drp__button--danger { color: #dc2626 !important; border-color: #dc2626 !important; }
+    .drp__button--toggled { background: var(--drp-message-info-color) !important; color: var(--drp-message-info-bg) !important; }
+    .drp__button--danger { color: var(--drp-message-danger-color) !important; border-color: var(--drp-message-danger-color) !important; }
   `;
 </script>

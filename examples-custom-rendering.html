@@ -151,7 +151,7 @@ picker.getCustomStylesCallback = () => `
     right: 2px;
     width: 6px;
     height: 6px;
-    background: #3b82f6;
+    background: var(--drp-accent-color);
     border-radius: 50%;
   }
 `;
@@ -193,13 +193,13 @@ picker.renderDayContentCallback = (data) => {
 
 // Inject custom CSS into Shadow DOM for weekday styling
 picker.getCustomStylesCallback = () => `
-  .weekday-sun { background: linear-gradient(135deg, #e9d5ff 0%, #d8b4fe 100%); }
-  .weekday-mon { background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); }
-  .weekday-tue { background: linear-gradient(135deg, #bfdbfe 0%, #93c5fd 100%); }
-  .weekday-wed { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); }
-  .weekday-thu { background: linear-gradient(135deg, #fed7aa 0%, #fdba74 100%); }
-  .weekday-fri { background: linear-gradient(135deg, #fca5a5 0%, #f87171 100%); }
-  .weekday-sat { background: linear-gradient(135deg, #fbcfe8 0%, #f9a8d4 100%); }
+  .weekday-sun { background: linear-gradient(135deg, light-dark(#e9d5ff, #3b0764) 0%, light-dark(#d8b4fe, #581c87) 100%); }
+  .weekday-mon { background: linear-gradient(135deg, light-dark(#dbeafe, #172554) 0%, light-dark(#bfdbfe, #1e3a8a) 100%); }
+  .weekday-tue { background: linear-gradient(135deg, light-dark(#bfdbfe, #1e3a8a) 0%, light-dark(#93c5fd, #1e40af) 100%); }
+  .weekday-wed { background: linear-gradient(135deg, light-dark(#fef3c7, #451a03) 0%, light-dark(#fde68a, #78350f) 100%); }
+  .weekday-thu { background: linear-gradient(135deg, light-dark(#fed7aa, #431407) 0%, light-dark(#fdba74, #7c2d12) 100%); }
+  .weekday-fri { background: linear-gradient(135deg, light-dark(#fca5a5, #7f1d1d) 0%, light-dark(#f87171, #991b1b) 100%); }
+  .weekday-sat { background: linear-gradient(135deg, light-dark(#fbcfe8, #500724) 0%, light-dark(#f9a8d4, #831843) 100%); }
 
   .weekday-sun, .weekday-mon, .weekday-tue, .weekday-wed,
   .weekday-thu, .weekday-fri, .weekday-sat {
@@ -406,8 +406,8 @@ picker.addEventListener('change', (event) =&gt; {
       .price-tag {
         font-size: 10px;
         font-weight: 600;
-        color: #059669;
-        background: #d1fae5;
+        color: var(--drp-message-success-color);
+        background: var(--drp-message-success-border);
         padding: 1px 4px;
         border-radius: 3px;
       }
@@ -445,7 +445,7 @@ picker.addEventListener('change', (event) =&gt; {
         right: 2px;
         width: 6px;
         height: 6px;
-        background: #3b82f6;
+        background: var(--drp-accent-color);
         border-radius: 50%;
       }
     `;
@@ -472,13 +472,13 @@ picker.addEventListener('change', (event) =&gt; {
   if (callbackWeekends) {
     // Inject custom CSS into Shadow DOM for weekday styling
     callbackWeekends.getCustomStylesCallback = () => `
-      .weekday-sun { background: linear-gradient(135deg, #e9d5ff 0%, #d8b4fe 100%); }
-      .weekday-mon { background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); }
-      .weekday-tue { background: linear-gradient(135deg, #bfdbfe 0%, #93c5fd 100%); }
-      .weekday-wed { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); }
-      .weekday-thu { background: linear-gradient(135deg, #fed7aa 0%, #fdba74 100%); }
-      .weekday-fri { background: linear-gradient(135deg, #fca5a5 0%, #f87171 100%); }
-      .weekday-sat { background: linear-gradient(135deg, #fbcfe8 0%, #f9a8d4 100%); }
+      .weekday-sun { background: linear-gradient(135deg, light-dark(#e9d5ff, #3b0764) 0%, light-dark(#d8b4fe, #581c87) 100%); }
+      .weekday-mon { background: linear-gradient(135deg, light-dark(#dbeafe, #172554) 0%, light-dark(#bfdbfe, #1e3a8a) 100%); }
+      .weekday-tue { background: linear-gradient(135deg, light-dark(#bfdbfe, #1e3a8a) 0%, light-dark(#93c5fd, #1e40af) 100%); }
+      .weekday-wed { background: linear-gradient(135deg, light-dark(#fef3c7, #451a03) 0%, light-dark(#fde68a, #78350f) 100%); }
+      .weekday-thu { background: linear-gradient(135deg, light-dark(#fed7aa, #431407) 0%, light-dark(#fdba74, #7c2d12) 100%); }
+      .weekday-fri { background: linear-gradient(135deg, light-dark(#fca5a5, #7f1d1d) 0%, light-dark(#f87171, #991b1b) 100%); }
+      .weekday-sat { background: linear-gradient(135deg, light-dark(#fbcfe8, #500724) 0%, light-dark(#f9a8d4, #831843) 100%); }
 
       .weekday-sun, .weekday-mon, .weekday-tue, .weekday-wed,
       .weekday-thu, .weekday-fri, .weekday-sat {

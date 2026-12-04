@@ -149,8 +149,8 @@ picker.specialDates = [
 
 // Method 2: Dynamic Calculation with Custom Styles
 picker.getCustomStylesCallback = () => {
-  return `.price-high { background: #fee2e2; color: #991b1b; }
-          .price-low { background: #d1fae5; color: #065f46; }`;
+  return `.price-high { background: var(--drp-message-danger-border); color: var(--drp-message-danger-color); }
+          .price-low { background: var(--drp-message-success-border); color: var(--drp-message-success-color); }`;
 };
 picker.getDateMetadataCallback = ({ date }) => {
   const price = (date.getDay() === 0 || date.getDay() === 6) ? 220 : 150;
@@ -582,16 +582,16 @@ picker.specialDates = [
 // 1. Ship the CSS for your class names — injected into the picker's shadow DOM.
 picker.getCustomStylesCallback = () => `
   .drp__day.salsa {
-    background: color-mix(in srgb, #fb7185 18%, transparent);
-    border-color: #fb7185;
+    background: color-mix(in srgb, light-dark(#e11d48, #fb7185) 18%, transparent);
+    border-color: light-dark(#e11d48, #fb7185);
   }
   .drp__day.rumba {
-    background: color-mix(in srgb, #f59e0b 18%, transparent);
-    border-color: #f59e0b;
+    background: color-mix(in srgb, light-dark(#d97706, #fbbf24) 18%, transparent);
+    border-color: light-dark(#d97706, #fbbf24);
   }
   .drp__day.pilates {
-    background: color-mix(in srgb, #6366f1 18%, transparent);
-    border-color: #6366f1;
+    background: color-mix(in srgb, light-dark(#4f46e5, #818cf8) 18%, transparent);
+    border-color: light-dark(#4f46e5, #818cf8);
   }
 `;
 
@@ -695,16 +695,16 @@ if (holidaysDemo) {
   holidaysDemo.getCustomStylesCallback = () => {
     return `
       .drp__badge-cell.holiday {
-        background-color: rgba(239, 68, 68, 0.3) !important;
-        color: #991b1b !important;
-        border: 1px solid #f87171 !important;
+        background-color: var(--drp-message-danger-border) !important;
+        color: var(--drp-message-danger-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
         font-weight: 600;
       }
 
       .drp__badge-cell.event {
-        background-color: rgba(59, 130, 246, 0.3) !important;
-        color: #1e40af !important;
-        border: 1px solid #60a5fa !important;
+        background-color: var(--drp-message-info-border) !important;
+        color: var(--drp-message-info-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-info-color) 40%, transparent) !important;
         font-weight: 600;
       }
     `;
@@ -730,9 +730,9 @@ if (cottageDemo) {
   cottageDemo.getCustomStylesCallback = () => {
     return `
       .drp__badge-cell.booked {
-        background-color: rgba(107, 114, 128, 0.3) !important;
-        color: #374151 !important;
-        border: 1px solid #9ca3af !important;
+        background-color: var(--drp-primary-bg) !important;
+        color: var(--drp-text-primary) !important;
+        border: 1px solid var(--drp-border-color) !important;
         font-weight: 600;
       }
     `;
@@ -793,23 +793,23 @@ if (methodDynamic) {
   methodDynamic.getCustomStylesCallback = () => {
     return `
       .price-high {
-        background-color: #fee2e2 !important;
-        color: #991b1b !important;
-        border: 1px solid #f87171 !important;
+        background-color: var(--drp-message-danger-border) !important;
+        color: var(--drp-message-danger-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
         font-weight: 600;
       }
 
       .price-medium {
-        background-color: #fef3c7 !important;
-        color: #92400e !important;
-        border: 1px solid #fbbf24 !important;
+        background-color: var(--drp-message-warning-border) !important;
+        color: var(--drp-message-warning-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-warning-color) 40%, transparent) !important;
         font-weight: 600;
       }
 
       .price-low {
-        background-color: #d1fae5 !important;
-        color: #065f46 !important;
-        border: 1px solid #34d399 !important;
+        background-color: var(--drp-message-success-border) !important;
+        color: var(--drp-message-success-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-success-color) 40%, transparent) !important;
         font-weight: 600;
       }
     `;
@@ -843,16 +843,16 @@ if (methodMapping) {
   methodMapping.getCustomStylesCallback = () => {
     return `
       .drp__badge-cell.holiday {
-        background-color: rgba(239, 68, 68, 0.3) !important;
-        color: #991b1b !important;
-        border: 1px solid #f87171 !important;
+        background-color: var(--drp-message-danger-border) !important;
+        color: var(--drp-message-danger-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
         font-weight: 600;
       }
 
       .drp__badge-cell.event {
-        background-color: rgba(59, 130, 246, 0.3) !important;
-        color: #1e40af !important;
-        border: 1px solid #60a5fa !important;
+        background-color: var(--drp-message-info-border) !important;
+        color: var(--drp-message-info-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-info-color) 40%, transparent) !important;
         font-weight: 600;
       }
     `;
@@ -884,16 +884,16 @@ if (methodTooltips) {
   methodTooltips.getCustomStylesCallback = () => {
     return `
       .drp__badge-cell.holiday {
-        background-color: rgba(239, 68, 68, 0.3) !important;
-        color: #991b1b !important;
-        border: 1px solid #f87171 !important;
+        background-color: var(--drp-message-danger-border) !important;
+        color: var(--drp-message-danger-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
         font-weight: 600;
       }
 
       .drp__badge-cell.event {
-        background-color: rgba(59, 130, 246, 0.3) !important;
-        color: #1e40af !important;
-        border: 1px solid #60a5fa !important;
+        background-color: var(--drp-message-info-border) !important;
+        color: var(--drp-message-info-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-info-color) 40%, transparent) !important;
         font-weight: 600;
       }
     `;
@@ -933,15 +933,15 @@ if (methodAsync) {
   // Same tier styling as Method 2 so sold-out vs available reads clearly.
   methodAsync.getCustomStylesCallback = () => `
     .price-high {
-      background-color: #fee2e2 !important;
-      color: #991b1b !important;
-      border: 1px solid #f87171 !important;
+      background-color: var(--drp-message-danger-border) !important;
+      color: var(--drp-message-danger-color) !important;
+      border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
       font-weight: 600;
     }
     .price-low {
-      background-color: #d1fae5 !important;
-      color: #065f46 !important;
-      border: 1px solid #34d399 !important;
+      background-color: var(--drp-message-success-border) !important;
+      color: var(--drp-message-success-color) !important;
+      border: 1px solid color-mix(in srgb, var(--drp-message-success-color) 40%, transparent) !important;
       font-weight: 600;
     }
   `;
@@ -998,16 +998,16 @@ if (memberMappingExample) {
   memberMappingExample.getCustomStylesCallback = () => {
     return `
       .drp__badge-cell.holiday {
-        background-color: rgba(239, 68, 68, 0.3) !important;
-        color: #991b1b !important;
-        border: 1px solid #f87171 !important;
+        background-color: var(--drp-message-danger-border) !important;
+        color: var(--drp-message-danger-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
         font-weight: 600;
       }
 
       .drp__badge-cell.event {
-        background-color: rgba(59, 130, 246, 0.3) !important;
-        color: #1e40af !important;
-        border: 1px solid #60a5fa !important;
+        background-color: var(--drp-message-info-border) !important;
+        color: var(--drp-message-info-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-info-color) 40%, transparent) !important;
         font-weight: 600;
       }
     `;
@@ -1045,23 +1045,23 @@ if (dynamicPricing) {
   dynamicPricing.getCustomStylesCallback = () => {
     return `
       .drp__badge-cell.price-high {
-        background-color: #fee2e2 !important;
-        color: #991b1b !important;
-        border: 1px solid #f87171 !important;
+        background-color: var(--drp-message-danger-border) !important;
+        color: var(--drp-message-danger-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
         font-weight: 600;
       }
 
       .drp__badge-cell.price-medium {
-        background-color: #fef3c7 !important;
-        color: #92400e !important;
-        border: 1px solid #fbbf24 !important;
+        background-color: var(--drp-message-warning-border) !important;
+        color: var(--drp-message-warning-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-warning-color) 40%, transparent) !important;
         font-weight: 600;
       }
 
       .drp__badge-cell.price-low {
-        background-color: #d1fae5 !important;
-        color: #065f46 !important;
-        border: 1px solid #34d399 !important;
+        background-color: var(--drp-message-success-border) !important;
+        color: var(--drp-message-success-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-success-color) 40%, transparent) !important;
         font-weight: 600;
       }
     `;
@@ -1099,22 +1099,22 @@ if (dynamicAvailability) {
   dynamicAvailability.getCustomStylesCallback = () => {
     return `
       .drp__badge-cell.low-availability {
-        background-color: rgba(239, 68, 68, 0.3) !important;
-        color: #991b1b !important;
-        border: 1px solid #f87171 !important;
+        background-color: var(--drp-message-danger-border) !important;
+        color: var(--drp-message-danger-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
         font-weight: 600;
       }
 
       .drp__badge-cell.medium-availability {
-        background-color: rgba(251, 191, 36, 0.3) !important;
-        color: #92400e !important;
-        border: 1px solid #fbbf24 !important;
+        background-color: var(--drp-message-warning-border) !important;
+        color: var(--drp-message-warning-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-warning-color) 40%, transparent) !important;
         font-weight: 600;
       }
 
       .drp__day-wrapper.low-availability-day {
-        background-color: rgba(254, 226, 226, 0.5) !important;
-        border-color: #fca5a5 !important;
+        background-color: var(--drp-message-danger-bg) !important;
+        border-color: var(--drp-message-danger-border) !important;
       }
     `;
   };
@@ -1262,23 +1262,23 @@ if (combinedExample) {
   combinedExample.getCustomStylesCallback = () => {
     return `
       .drp__badge-cell.holiday {
-        background-color: rgba(239, 68, 68, 0.3) !important;
-        color: #991b1b !important;
-        border: 1px solid #f87171 !important;
+        background-color: var(--drp-message-danger-border) !important;
+        color: var(--drp-message-danger-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
         font-weight: 600;
       }
 
       .drp__badge-cell.price-high {
-        background-color: #fee2e2 !important;
-        color: #991b1b !important;
-        border: 1px solid #f87171 !important;
+        background-color: var(--drp-message-danger-border) !important;
+        color: var(--drp-message-danger-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
         font-weight: 600;
       }
 
       .drp__badge-cell.price-medium {
-        background-color: #fef3c7 !important;
-        color: #92400e !important;
-        border: 1px solid #fbbf24 !important;
+        background-color: var(--drp-message-warning-border) !important;
+        color: var(--drp-message-warning-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-warning-color) 40%, transparent) !important;
         font-weight: 600;
       }
     `;
@@ -1378,16 +1378,16 @@ const customClassifierDemo = document.getElementById('custom-classifier-demo');
 if (customClassifierDemo) {
   customClassifierDemo.getCustomStylesCallback = () => `
     .drp__day.salsa {
-      background: color-mix(in srgb, #fb7185 18%, transparent);
-      border-color: #fb7185;
+      background: color-mix(in srgb, light-dark(#e11d48, #fb7185) 18%, transparent);
+      border-color: light-dark(#e11d48, #fb7185);
     }
     .drp__day.rumba {
-      background: color-mix(in srgb, #f59e0b 18%, transparent);
-      border-color: #f59e0b;
+      background: color-mix(in srgb, light-dark(#d97706, #fbbf24) 18%, transparent);
+      border-color: light-dark(#d97706, #fbbf24);
     }
     .drp__day.pilates {
-      background: color-mix(in srgb, #6366f1 18%, transparent);
-      border-color: #6366f1;
+      background: color-mix(in srgb, light-dark(#4f46e5, #818cf8) 18%, transparent);
+      border-color: light-dark(#4f46e5, #818cf8);
     }
   `;
   customClassifierDemo.specialDates = [

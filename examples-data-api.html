@@ -1491,7 +1491,7 @@ Object.assign(picker, {
 
   getCustomStylesCallback: (ctx) => {
     // CSS string injected into the picker (replaceable style slot)
-    return `.drp__day--today { background: #f0f0f0; }`;
+    return `.drp__day--today { background: var(--drp-primary-bg); }`;
   },
 
   getBadgeTooltipCallback: ({ dateString }) => {
@@ -2185,9 +2185,9 @@ web-daterangepicker:state(required) { … }</code></pre></div>
     // Inject the price-tier styles into the shadow DOM and stamp a $-rate
     // badge onto every day cell (reused verbatim from the badges demo).
     picker9.getCustomStylesCallback = () => `
-      .price-high   { background-color: #fee2e2 !important; color: #991b1b !important; border: 1px solid #f87171 !important; font-weight: 600; }
-      .price-medium { background-color: #fef3c7 !important; color: #92400e !important; border: 1px solid #fbbf24 !important; font-weight: 600; }
-      .price-low    { background-color: #d1fae5 !important; color: #065f46 !important; border: 1px solid #34d399 !important; font-weight: 600; }
+      .price-high   { background-color: var(--drp-message-danger-border) !important; color: var(--drp-message-danger-color) !important; border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important; font-weight: 600; }
+      .price-medium { background-color: var(--drp-message-warning-border) !important; color: var(--drp-message-warning-color) !important; border: 1px solid color-mix(in srgb, var(--drp-message-warning-color) 40%, transparent) !important; font-weight: 600; }
+      .price-low    { background-color: var(--drp-message-success-border) !important; color: var(--drp-message-success-color) !important; border: 1px solid color-mix(in srgb, var(--drp-message-success-color) 40%, transparent) !important; font-weight: 600; }
     `;
     picker9.getDateMetadataCallback = ({ date }) => {
       const price = nightlyRate(date);

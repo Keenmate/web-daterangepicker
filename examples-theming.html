@@ -1723,30 +1723,30 @@ window.components['web-daterangepicker'].customStyles = `
   // light AND dark theme backgrounds without per-theme overrides.
   const richDemoStyles = () => `
     .drp__badge-cell.event {
-      background-color: color-mix(in srgb, #3b82f6 28%, transparent) !important;
-      color: var(--drp-text-primary, currentColor) !important;
+      background-color: var(--drp-message-info-border) !important;
+      color: var(--drp-message-info-color) !important;
       font-weight: 600;
     }
     .drp__badge-cell.holiday {
-      background-color: color-mix(in srgb, #ef4444 28%, transparent) !important;
-      color: var(--drp-text-primary, currentColor) !important;
+      background-color: var(--drp-message-danger-border) !important;
+      color: var(--drp-message-danger-color) !important;
       font-weight: 600;
     }
     .drp__badge-cell.price-high {
-      background-color: color-mix(in srgb, #ef4444 22%, transparent) !important;
-      color: var(--drp-text-primary, currentColor) !important;
+      background-color: var(--drp-message-danger-border) !important;
+      color: var(--drp-message-danger-color) !important;
       font-size: 0.65rem;
       font-weight: 600;
     }
     .drp__badge-cell.price-mid {
-      background-color: color-mix(in srgb, #f59e0b 26%, transparent) !important;
-      color: var(--drp-text-primary, currentColor) !important;
+      background-color: var(--drp-message-warning-border) !important;
+      color: var(--drp-message-warning-color) !important;
       font-size: 0.65rem;
       font-weight: 600;
     }
     .drp__badge-cell.price-low {
-      background-color: color-mix(in srgb, #10b981 22%, transparent) !important;
-      color: var(--drp-text-primary, currentColor) !important;
+      background-color: var(--drp-message-success-border) !important;
+      color: var(--drp-message-success-color) !important;
       font-size: 0.65rem;
       font-weight: 600;
     }
@@ -1836,10 +1836,10 @@ window.components['web-daterangepicker'].customStyles = `
 
   // Custom styles for badge classes (injected into shadow DOM)
   const customStyles = () => `
-    .drp-badge--info { background-color: #3b82f6; color: white; }
-    .drp-badge--warning { background-color: #f59e0b; color: white; }
-    .drp-badge--success { background-color: #22c55e; color: white; }
-    .drp-badge--danger { background-color: #ef4444; color: white; }
+    .drp-badge--info { background-color: var(--drp-message-info-color); color: var(--drp-message-info-bg); }
+    .drp-badge--warning { background-color: var(--drp-message-warning-color); color: var(--drp-message-warning-bg); }
+    .drp-badge--success { background-color: var(--drp-message-success-color); color: var(--drp-message-success-bg); }
+    .drp-badge--danger { background-color: var(--drp-message-danger-color); color: var(--drp-message-danger-bg); }
   `;
 
   // Wait for custom elements to be defined
