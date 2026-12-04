@@ -849,8 +849,8 @@ export function startCompactEdit(picker: any, el: HTMLElement) {
             // promotes into edit mode + select-all).
             next.focus();
         } else {
-            // Last input pill — just commit, the focus stays on the pill (finishInPlace).
-            finishInPlace();
+            // Last input pill — just commit, the focus stays on the pill (completeInPlace).
+            completeInPlace();
         }
     };
 
@@ -858,7 +858,7 @@ export function startCompactEdit(picker: any, el: HTMLElement) {
     // would drop it to the page, and commit-mode apply would read that as leaving the field and
     // discard the staged time. Enter / Space / a digit on the focused pill edits it again
     // (the calendar's keydown listener).
-    const finishInPlace = () => commitValue();
+    const completeInPlace = () => commitValue();
 
     // A Tab out of the pill moves focus to the next control while the commit re-renders the
     // calendar (the footer buttons are rebuilt): put focus on that control's replacement, or it
@@ -908,14 +908,14 @@ export function startCompactEdit(picker: any, el: HTMLElement) {
         if (isImeEnter(e)) return; // the IME confirming a candidate, not "commit the pill"
         if (e.key === 'Enter') {
             e.preventDefault();
-            finishInPlace();
+            completeInPlace();
         } else if (e.key === 'Escape') {
             e.preventDefault();
             // Revert text, mark aborted, then finish — the flag bypasses the commit
             // path. Renderer can repaint normally once contentEditable is back to false.
             el.textContent = originalText;
             aborted = true;
-            finishInPlace();
+            completeInPlace();
         } else if (e.key === 'Tab') {
             // Let the browser handle Tab focus movement naturally; blur fires
             // and the commit path runs. The focusin listener on the calendar
