@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Changed — example pages follow the devkit's building blocks (2026-12-07)
+- Each demo is a `<kmwc-demo>` (its markup and script shown under it), what the reader presses sits above the
+  picker and what to watch below it; buttons, switches, logs and read-outs are `data-kmwc-*` wiring instead of page
+  scripts, `onclick` globals and `innerHTML` templates. Dates shared by the pages are `examples-data/dates.js`.
+- Basic: BU02's toggles are `data-kmwc-call`; BU05–BU07 set their dates in their own scripts; BU08's value is a read-out.
+- Logging is one live section (LG01): a control panel sets the type level and each `DRP:*` category's, instance
+  buttons, a picker and the registry panel below; the page no longer turns debug on for every page on load
+  (levels persist in localStorage). LG03–LG06 are demos.
+- Time picker: each chapter's output box is a value read-out (the 23-listener page script is gone); TP09 / TP15 /
+  TP21 are cards; TP07 says what happens — it falls back to `selection-mode="single"`, not to a date range.
+- Responsive: each "Preview as full-screen" switch sets `presentation` as markup on its pickers; RS03's open buttons
+  sit above the pickers; RS12's rule scripts are shown.
+- Custom rendering: every callback is its demo's script (the snippets used other dates than the running code). CR01's
+  slots were dated 2025 while the pickers were limited to the current month, so they never showed — the script moves
+  them next to today; CR05's cloudy days are weekend days now; CR06's booking summary is a read-out.
+- Localization: LO02–LO07 are demos, LO06 shows its running code, LO07's console text is the real warning.
+- Events: every sub-demo of EV03–EV07 is a demo with its callback shown and a Clear log footer; EV01 logs through
+  `data-kmwc-event-log`; the 650-line page script is gone.
+- Badges & tooltips: every demo shows its script (the snippets used 2025 dates); BT07's tooltip-width selects are a
+  control panel with Reset; the shared badge CSS is `examples-data/badge-styles.js`.
+- Action buttons: each `actionButtons` setup is its demo's script; AB02's open buttons and AB06's presets sit above the
+  picker (AB06's read-out never updated from the buttons — assigning `selectedRanges` fires no `change`); AB17 logs
+  every `action` event.
+- Theming: each themed demo attaches `examples-data/rich-demo.js` in its own script (a page script did it behind the
+  markup and forced `commit-mode="apply"`, which the range pickers now state); TH14's typography and TH20's scale are
+  control panels; TH25's swatches are `data-kmwc-call` above the picker.
+- Data & API: DA02–DA08, DA21, DA22, DA27 run and show the code their snippets copied; DA09–DA12's script started with a
+  stray `<script>` tag; DA14–DA20 drive the picker with `data-kmwc-call` buttons above it and value read-outs below
+  (DA14's snippet claimed there was no `open` / `close` event); `alert()` and the four page scripts are gone.
+
 ### Internal — devkit `^1.0.0-rc23` and Vite 8 (2026-12-07)
 - devkit `^1.0.0-rc23` (the example pages use its building blocks: demo wiring, control panels, call log, code tabs),
   `vite` `^8.4.1` (Rolldown + Lightning CSS); the library build keeps its exports, UMD wrapper and `dist/style.css`.
