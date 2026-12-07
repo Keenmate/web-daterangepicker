@@ -4,313 +4,244 @@
 <link rel="stylesheet" href="examples-local.css">
 
 <div class="card">
-<h2>BU01 · Basic Examples</h2>
-<div class="grid">
-  <div class="form-group">
-    <label>Single Date Picker</label>
-    <web-daterangepicker selection-mode="single" placeholder="YYYY-MM-DD"></web-daterangepicker>
-    <small>Click to open calendar or type date directly</small>
-  </div>
-
-  <div class="form-group">
-    <label>Date Range Picker</label>
-    <web-daterangepicker selection-mode="range" placeholder="Start Date - End Date"></web-daterangepicker>
-    <small>Select start and end dates with day/night count</small>
-  </div>
-</div>
-</div>
-
-<div class="card">
-<h2>BU02 · Calendar Trigger Modes</h2>
-<p>The <code>open-trigger</code> attribute controls when the calendar opens. Three modes are available: <code>focus</code> (opens on focus), <code>typing</code> (opens when typing starts), and <code>manual</code> (opens only via a button or ↓ / Alt+↓ in the input).</p>
-<div class="grid">
-  <div class="form-group">
-    <label>Focus Mode (default)</label>
-    <div class="field-row">
-      <web-daterangepicker
-        class="field-grow"
-        id="picker-focus"
-        selection-mode="single"
-        date-format-mask="YYYY-MM-DD"
-        open-trigger="focus"
-        placeholder="Click to focus">
-      </web-daterangepicker>
-      <button
-        class="btn-outline"
-        data-calendar-button
-        onclick="document.getElementById('picker-focus').toggle()"
-        title="Toggle calendar">
-        📅
-      </button>
-    </div>
-    <small>📌 Calendar opens when input receives focus (tab or click)</small>
-  </div>
-
-  <div class="form-group">
-    <label>Typing Mode</label>
-    <div class="field-row">
-      <web-daterangepicker
-        class="field-grow"
-        id="picker-typing"
-        selection-mode="single"
-        date-format-mask="YYYY-MM-DD"
-        open-trigger="typing"
-        placeholder="Start typing...">
-      </web-daterangepicker>
-      <button
-        class="btn-outline"
-        data-calendar-button
-        onclick="document.getElementById('picker-typing').toggle()"
-        title="Toggle calendar">
-        📅
-      </button>
-    </div>
-    <small>⌨️ Calendar opens when you start typing (e.g., "2025")</small>
-  </div>
-
-  <div class="form-group">
-    <label>Manual Mode</label>
-    <div class="field-row">
-      <web-daterangepicker
-        class="field-grow"
-        id="picker-manual"
-        selection-mode="single"
-        date-format-mask="YYYY-MM-DD"
-        open-trigger="manual"
-        placeholder="Use button to open">
-      </web-daterangepicker>
-      <button
-        class="btn-outline"
-        data-calendar-button
-        onclick="document.getElementById('picker-manual').toggle()"
-        title="Toggle calendar">
-        📅
-      </button>
-    </div>
-    <small>🔘 Calendar only opens via button click or .open()/.toggle()</small>
-  </div>
-
-  <div class="form-group">
-    <label for="picker-arrow-down">Keyboard open (typing mode, a range)</label>
-    <web-daterangepicker
-      id="picker-arrow-down"
-      selection-mode="range"
-      open-trigger="typing"
-      value="2026-06-10 - 2026-06-24">
-    </web-daterangepicker>
-    <small>Press ↓ to open (Alt+↓ too): the range end is highlighted, the arrows move it, Enter picks, Escape closes — focus stays in the input</small>
-  </div>
-</div>
-<p class="note info">
-  <strong>💡 Trigger Modes:</strong><br>
-  • <code>focus</code> - Opens on input focus (default behavior)<br>
-  • <code>typing</code> - Opens when user starts typing in the input<br>
-  • <code>manual</code> - Only opens via button click, programmatic calls (.open()/.toggle()) or ↓ / Alt+↓ in the input<br>
-  • ↓ / Alt+↓ in the input opens the calendar in <code>focus</code> and <code>typing</code> mode<br>
-  <em>Note: Add <code>data-calendar-button</code> to buttons to prevent calendar from closing when clicked.</em>
-</p>
+    <h2>BU01 · Basic Examples</h2>
+    <p>A single date and a range: click into the field to open the calendar, or type the date directly. The range shows its day / night count.</p>
+    <kmwc-demo>
+        <div class="grid">
+            <div class="form-group">
+                <label for="bu01-single">Single Date Picker</label>
+                <web-daterangepicker id="bu01-single" selection-mode="single" placeholder="YYYY-MM-DD"></web-daterangepicker>
+                <small>Click to open calendar or type date directly</small>
+            </div>
+            <div class="form-group">
+                <label for="bu01-range">Date Range Picker</label>
+                <web-daterangepicker id="bu01-range" selection-mode="range" placeholder="Start Date - End Date"></web-daterangepicker>
+                <small>Select start and end dates with day/night count</small>
+            </div>
+        </div>
+    </kmwc-demo>
 </div>
 
 <div class="card">
-<h2>BU03 · Different Date Formats</h2>
-<div class="grid">
-  <div class="form-group">
-    <label>ISO Format (YYYY-MM-DD)</label>
-    <web-daterangepicker date-format-mask="YYYY-MM-DD" placeholder="YYYY-MM-DD"></web-daterangepicker>
-    <small>Try typing: 20250115 → auto-formats to 2025-01-15</small>
-  </div>
-
-  <div class="form-group">
-    <label>European Format (DD.MM.YYYY)</label>
-    <web-daterangepicker date-format-mask="DD.MM.YYYY" placeholder="DD.MM.YYYY"></web-daterangepicker>
-    <small>Try typing: 15012025 → auto-formats to 15.01.2025</small>
-  </div>
-
-  <div class="form-group">
-    <label>US Format (MM/DD/YYYY)</label>
-    <web-daterangepicker date-format-mask="MM/DD/YYYY" placeholder="MM/DD/YYYY"></web-daterangepicker>
-    <small>Try typing: 01152025 → auto-formats to 01/15/2025</small>
-  </div>
-</div>
-</div>
-
-<div class="card">
-<h2>BU04 · Multi-Month Display</h2>
-<div class="grid">
-  <div class="form-group">
-    <label>Range with 3 Months</label>
-    <web-daterangepicker selection-mode="range" visible-month-count="3" placeholder="Select range"></web-daterangepicker>
-    <small>Great for selecting dates far apart</small>
-  </div>
-
-  <div class="form-group">
-    <label>Single Date with 2 Months</label>
-    <web-daterangepicker selection-mode="single" visible-month-count="2" placeholder="YYYY-MM-DD"></web-daterangepicker>
-    <small>Each month has independent navigation</small>
-  </div>
-</div>
-</div>
-
-<div class="card">
-<h2>BU05 · Pre-filled Values</h2>
-<div class="grid">
-  <div class="form-group">
-    <label>Single Date with Value</label>
-    <web-daterangepicker id="prefilled-single" placeholder="YYYY-MM-DD"></web-daterangepicker>
-  </div>
-
-  <div class="form-group">
-    <label>Date Range with Value</label>
-    <web-daterangepicker id="prefilled-range" selection-mode="range" placeholder="Start - End"></web-daterangepicker>
-  </div>
-</div>
+    <h2>BU02 · Calendar Trigger Modes</h2>
+    <p>The <code>open-trigger</code> attribute controls when the calendar opens. Three modes are available: <code>focus</code> (opens on focus), <code>typing</code> (opens when typing starts), and <code>manual</code> (opens only via a button or ↓ / Alt+↓ in the input). The 📅 buttons call <code>toggle()</code>.</p>
+    <kmwc-demo>
+        <div class="grid">
+            <div class="form-group">
+                <label for="picker-focus">Focus Mode (default)</label>
+                <div class="field-row">
+                    <web-daterangepicker class="field-grow" id="picker-focus" selection-mode="single"
+                        date-format-mask="YYYY-MM-DD" open-trigger="focus" placeholder="Click to focus"></web-daterangepicker>
+                    <button type="button" class="btn-outline" data-calendar-button title="Toggle calendar"
+                        data-kmwc-call="picker-focus: toggle()">📅</button>
+                </div>
+                <small>📌 Calendar opens when input receives focus (tab or click)</small>
+            </div>
+            <div class="form-group">
+                <label for="picker-typing">Typing Mode</label>
+                <div class="field-row">
+                    <web-daterangepicker class="field-grow" id="picker-typing" selection-mode="single"
+                        date-format-mask="YYYY-MM-DD" open-trigger="typing" placeholder="Start typing..."></web-daterangepicker>
+                    <button type="button" class="btn-outline" data-calendar-button title="Toggle calendar"
+                        data-kmwc-call="picker-typing: toggle()">📅</button>
+                </div>
+                <small>⌨️ Calendar opens when you start typing (e.g., "2025")</small>
+            </div>
+            <div class="form-group">
+                <label for="picker-manual">Manual Mode</label>
+                <div class="field-row">
+                    <web-daterangepicker class="field-grow" id="picker-manual" selection-mode="single"
+                        date-format-mask="YYYY-MM-DD" open-trigger="manual" placeholder="Use button to open"></web-daterangepicker>
+                    <button type="button" class="btn-outline" data-calendar-button title="Toggle calendar"
+                        data-kmwc-call="picker-manual: toggle()">📅</button>
+                </div>
+                <small>🔘 Calendar only opens via button click or .open()/.toggle()</small>
+            </div>
+            <div class="form-group">
+                <label for="picker-arrow-down">Keyboard open (typing mode, a range)</label>
+                <web-daterangepicker id="picker-arrow-down" selection-mode="range" open-trigger="typing"
+                    value="2026-06-10 - 2026-06-24"></web-daterangepicker>
+                <small>Press ↓ to open (Alt+↓ too): the range end is highlighted, the arrows move it, Enter picks, Escape closes — focus stays in the input</small>
+            </div>
+        </div>
+    </kmwc-demo>
+    <p class="note info">
+        <strong>💡 Trigger Modes:</strong><br>
+        • <code>focus</code> - Opens on input focus (default behavior)<br>
+        • <code>typing</code> - Opens when user starts typing in the input<br>
+        • <code>manual</code> - Only opens via button click, programmatic calls (.open()/.toggle()) or ↓ / Alt+↓ in the input<br>
+        • ↓ / Alt+↓ in the input opens the calendar in <code>focus</code> and <code>typing</code> mode<br>
+        <em>Note: Add <code>data-calendar-button</code> to buttons to prevent calendar from closing when clicked.</em>
+    </p>
 </div>
 
 <div class="card">
-<h2>BU06 · Disabled / Readonly States</h2>
-<div class="grid">
-  <div class="form-group">
-    <label>Disabled Picker</label>
-    <web-daterangepicker id="prefilled-disabled" disabled placeholder="YYYY-MM-DD"></web-daterangepicker>
-    <small>No interaction, not focusable, not submitted with a form</small>
-  </div>
-
-  <div class="form-group">
-    <label>Readonly Picker</label>
-    <web-daterangepicker id="prefilled-readonly" readonly placeholder="YYYY-MM-DD"></web-daterangepicker>
-    <small>The value can't change; still focusable and copyable, submitted with a form</small>
-  </div>
-</div>
-</div>
-
-<div class="card">
-<h2>BU07 · Date Restrictions</h2>
-<div class="grid">
-  <div class="form-group">
-    <label>Disable Weekends</label>
-    <web-daterangepicker disabled-weekdays="0,6" placeholder="YYYY-MM-DD"></web-daterangepicker>
-    <small>Sunday (0) and Saturday (6) are disabled</small>
-  </div>
-
-  <div class="form-group">
-    <label>Date Range Limits</label>
-    <web-daterangepicker id="range-limits-demo" placeholder="YYYY-MM-DD"></web-daterangepicker>
-    <small>Only the current month is selectable</small>
-  </div>
-
-  <div class="form-group">
-    <label>Disable Specific Dates</label>
-    <web-daterangepicker id="disabled-dates-demo" placeholder="YYYY-MM-DD"></web-daterangepicker>
-    <small>Christmas, New Year, and Thanksgiving disabled</small>
-  </div>
-</div>
+    <h2>BU03 · Different Date Formats</h2>
+    <p><code>date-format-mask</code> sets the shown format; typing only the digits fills in the separators.</p>
+    <kmwc-demo>
+        <div class="grid">
+            <div class="form-group">
+                <label for="bu03-iso">ISO Format (YYYY-MM-DD)</label>
+                <web-daterangepicker id="bu03-iso" date-format-mask="YYYY-MM-DD" placeholder="YYYY-MM-DD"></web-daterangepicker>
+                <small>Try typing: 20250115 → auto-formats to 2025-01-15</small>
+            </div>
+            <div class="form-group">
+                <label for="bu03-european">European Format (DD.MM.YYYY)</label>
+                <web-daterangepicker id="bu03-european" date-format-mask="DD.MM.YYYY" placeholder="DD.MM.YYYY"></web-daterangepicker>
+                <small>Try typing: 15012025 → auto-formats to 15.01.2025</small>
+            </div>
+            <div class="form-group">
+                <label for="bu03-us">US Format (MM/DD/YYYY)</label>
+                <web-daterangepicker id="bu03-us" date-format-mask="MM/DD/YYYY" placeholder="MM/DD/YYYY"></web-daterangepicker>
+                <small>Try typing: 01152025 → auto-formats to 01/15/2025</small>
+            </div>
+        </div>
+    </kmwc-demo>
 </div>
 
 <div class="card">
-<h2>BU08 · Inline Calendar Display</h2>
-<p>Display the calendar as a static block element (not a popup).</p>
-<div class="grid">
-  <div class="form-group">
-    <label>Inline Single Date Calendar</label>
-    <web-daterangepicker
-      id="inline-single"
-      selection-mode="single"
-      positioning-mode="inline"></web-daterangepicker>
-    <small>No input field - calendar always visible</small>
-    <div id="inline-single-output" class="output"></div>
-  </div>
-
-  <div class="form-group">
-    <label>Inline 2×3 Grid with Unified Navigation</label>
-    <web-daterangepicker
-      id="inline-unified-grid"
-      selection-mode="range"
-      positioning-mode="inline"
-      visible-month-count="6"
-      month-layout="grid"
-      grid-rows="2"
-      grid-columns="3"
-      enable-unified-navigation>
-    </web-daterangepicker>
-    <small>One navigation header controls all 6 months. Click the date range to open month/year selector.</small>
-    <div id="inline-unified-grid-output" class="output"></div>
-  </div>
-</div>
+    <h2>BU04 · Multi-Month Display</h2>
+    <p><code>visible-month-count</code> shows several months side by side.</p>
+    <kmwc-demo>
+        <div class="grid">
+            <div class="form-group">
+                <label for="bu04-range">Range with 3 Months</label>
+                <web-daterangepicker id="bu04-range" selection-mode="range" visible-month-count="3" placeholder="Select range"></web-daterangepicker>
+                <small>Great for selecting dates far apart</small>
+            </div>
+            <div class="form-group">
+                <label for="bu04-single">Single Date with 2 Months</label>
+                <web-daterangepicker id="bu04-single" selection-mode="single" visible-month-count="2" placeholder="YYYY-MM-DD"></web-daterangepicker>
+                <small>Each month has independent navigation</small>
+            </div>
+        </div>
+    </kmwc-demo>
 </div>
 
-<script>
-// Date helpers — keep example data anchored to today so the demos never go stale.
-const _today = new Date(); _today.setHours(0, 0, 0, 0);
-const dayOffset = (days) => {
-  const d = new Date(_today); d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-const monthFirstISO = () => {
-  const d = new Date(_today.getFullYear(), _today.getMonth(), 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-};
-const monthLastISO = () => {
-  const d = new Date(_today.getFullYear(), _today.getMonth() + 1, 0);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-// Wait for web components to be defined
-customElements.whenDefined('web-daterangepicker').then(() => {
-  // Apply dynamic dates to the demos that previously had hardcoded values
-  const setIfPresent = (id, attrs) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  };
-  setIfPresent('prefilled-single',   { value: dayOffset(0) });
-  setIfPresent('prefilled-range',    { value: `${dayOffset(0)}/${dayOffset(14)}` });
-  setIfPresent('prefilled-disabled', { value: dayOffset(0) });
-  setIfPresent('prefilled-readonly', { value: dayOffset(0) });
-  setIfPresent('range-limits-demo',  { 'min-date': monthFirstISO(), 'max-date': monthLastISO() });
-  // Add event listeners to demo the events
-  document.querySelectorAll('web-daterangepicker').forEach(picker => {
-    picker.addEventListener('change', (e) => {
-      console.log('Date selected:', e.detail);
-    });
-  });
+<div class="card">
+    <h2>BU05 · Pre-filled Values</h2>
+    <p>The <code>value</code> attribute pre-fills the picker — a date, or a range as two dates with any separator. The script sets it relative to today.</p>
+    <kmwc-demo>
+        <div class="grid">
+            <div class="form-group">
+                <label for="prefilled-single">Single Date with Value</label>
+                <web-daterangepicker id="prefilled-single" placeholder="YYYY-MM-DD"></web-daterangepicker>
+            </div>
+            <div class="form-group">
+                <label for="prefilled-range">Date Range with Value</label>
+                <web-daterangepicker id="prefilled-range" selection-mode="range" placeholder="Start - End"></web-daterangepicker>
+            </div>
+        </div>
+        <script type="module" data-kmwc-show>
+            import { getIsoDateFromToday } from './examples-data/dates.js';
 
-  // Setup disabled dates demo — anchor to today so disabled dates are visible
-  const disabledDatesDemo = document.getElementById('disabled-dates-demo');
-  if (disabledDatesDemo) {
-    disabledDatesDemo.disabledDates = [
-      dayOffset(-3),
-      dayOffset(2),
-      dayOffset(7),
-      dayOffset(14)
-    ];
-  }
+            document.getElementById('prefilled-single').setAttribute('value', getIsoDateFromToday(0));
+            document.getElementById('prefilled-range').setAttribute('value', `${getIsoDateFromToday(0)}/${getIsoDateFromToday(14)}`);
+        </script>
+    </kmwc-demo>
+</div>
 
-  // Setup inline calendar examples
-  const inlineSingle = document.getElementById('inline-single');
-  if (inlineSingle) {
-    inlineSingle.addEventListener('change', (e) => {
-      const output = document.getElementById('inline-single-output');
-      if (output && e.detail.date) {
-        output.innerHTML = `<strong>Selected:</strong> ${e.detail.date.toLocaleDateString()}`;
-      }
-    });
-  }
+<div class="card">
+    <h2>BU06 · Disabled / Readonly States</h2>
+    <p><code>disabled</code> takes the picker out of the page and the form; <code>readonly</code> keeps it focusable and submitted, but its value can't change.</p>
+    <kmwc-demo>
+        <div class="grid">
+            <div class="form-group">
+                <label for="prefilled-disabled">Disabled Picker</label>
+                <web-daterangepicker id="prefilled-disabled" disabled placeholder="YYYY-MM-DD"></web-daterangepicker>
+                <small>No interaction, not focusable, not submitted with a form</small>
+            </div>
+            <div class="form-group">
+                <label for="prefilled-readonly">Readonly Picker</label>
+                <web-daterangepicker id="prefilled-readonly" readonly placeholder="YYYY-MM-DD"></web-daterangepicker>
+                <small>The value can't change; still focusable and copyable, submitted with a form</small>
+            </div>
+        </div>
+        <script type="module" data-kmwc-show>
+            import { getIsoDateFromToday } from './examples-data/dates.js';
 
-  const inlineUnifiedGrid = document.getElementById('inline-unified-grid');
-  if (inlineUnifiedGrid) {
-    inlineUnifiedGrid.addEventListener('change', (e) => {
-      const output = document.getElementById('inline-unified-grid-output');
-      if (output && e.detail.dateRange) {
-        const nights = Math.floor(
-          (e.detail.dateRange.end - e.detail.dateRange.start) / (1000*60*60*24)
-        );
-        output.innerHTML = `
-          <strong>Check-in:</strong> ${e.detail.dateRange.start.toLocaleDateString()}<br>
-          <strong>Check-out:</strong> ${e.detail.dateRange.end.toLocaleDateString()}<br>
-          <strong>Nights:</strong> ${nights}
-        `;
-      }
-    });
-  }
+            document.getElementById('prefilled-disabled').setAttribute('value', getIsoDateFromToday(0));
+            document.getElementById('prefilled-readonly').setAttribute('value', getIsoDateFromToday(0));
+        </script>
+    </kmwc-demo>
+</div>
 
-});
-</script>
+<div class="card">
+    <h2>BU07 · Date Restrictions</h2>
+    <p>Weekdays off (<code>disabled-weekdays</code>), a window (<code>min-date</code> / <code>max-date</code>) and single dates off (the <code>disabledDates</code> property).</p>
+    <kmwc-demo>
+        <div class="grid">
+            <div class="form-group">
+                <label for="bu07-weekends">Disable Weekends</label>
+                <web-daterangepicker id="bu07-weekends" disabled-weekdays="0,6" placeholder="YYYY-MM-DD"></web-daterangepicker>
+                <small>Sunday (0) and Saturday (6) are disabled</small>
+            </div>
+            <div class="form-group">
+                <label for="range-limits-demo">Date Range Limits</label>
+                <web-daterangepicker id="range-limits-demo" placeholder="YYYY-MM-DD"></web-daterangepicker>
+                <small>Only the current month is selectable</small>
+            </div>
+            <div class="form-group">
+                <label for="disabled-dates-demo">Disable Specific Dates</label>
+                <web-daterangepicker id="disabled-dates-demo" placeholder="YYYY-MM-DD"></web-daterangepicker>
+                <small>Four dates around today are disabled</small>
+            </div>
+        </div>
+        <script type="module" data-kmwc-show>
+            import { getIsoDateFromToday, getMonthEndIsoDate, getMonthStartIsoDate } from './examples-data/dates.js';
+
+            const limited = document.getElementById('range-limits-demo');
+            limited.setAttribute('min-date', getMonthStartIsoDate());
+            limited.setAttribute('max-date', getMonthEndIsoDate());
+
+            document.getElementById('disabled-dates-demo').disabledDates = [
+                getIsoDateFromToday(-3),
+                getIsoDateFromToday(2),
+                getIsoDateFromToday(7),
+                getIsoDateFromToday(14),
+            ];
+        </script>
+    </kmwc-demo>
+</div>
+
+<div class="card">
+    <h2>BU08 · Inline Calendar Display</h2>
+    <p>Display the calendar as a static block element (not a popup): <code>positioning-mode="inline"</code>. Pick a date or a range — what it holds shows below.</p>
+    <kmwc-demo>
+        <div class="grid">
+            <div class="form-group">
+                <label for="inline-single">Inline Single Date Calendar</label>
+                <web-daterangepicker id="inline-single" selection-mode="single" positioning-mode="inline"></web-daterangepicker>
+                <small>No input field - calendar always visible</small>
+                <div class="output">
+                    <div class="output-label">value:</div>
+                    <pre id="inline-single-output" data-kmwc-value-readout="inline-single"></pre>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="inline-unified-grid">Inline 2×3 Grid with Unified Navigation</label>
+                <web-daterangepicker id="inline-unified-grid" selection-mode="range" positioning-mode="inline"
+                    visible-month-count="6" month-layout="grid" grid-rows="2" grid-columns="3"
+                    enable-unified-navigation></web-daterangepicker>
+                <small>One navigation header controls all 6 months. Click the date range to open month/year selector.</small>
+                <div class="output">
+                    <div class="output-label">Stay:</div>
+                    <pre id="inline-unified-grid-output">(pick check-in and check-out)</pre>
+                </div>
+            </div>
+        </div>
+        <script type="module" data-kmwc-show>
+            const output = document.getElementById('inline-unified-grid-output');
+            document.getElementById('inline-unified-grid').addEventListener('change', (event) => {
+                const range = event.detail.dateRange;
+                if (!range) return;
+                const nights = Math.round((range.end - range.start) / (1000 * 60 * 60 * 24));
+                output.textContent = [
+                    `Check-in:  ${range.start.toLocaleDateString()}`,
+                    `Check-out: ${range.end.toLocaleDateString()}`,
+                    `Nights:    ${nights}`,
+                ].join('\n');
+            });
+        </script>
+    </kmwc-demo>
+</div>
