@@ -146,7 +146,7 @@ Reflect what's currently on screen; change what's shown via navigation, not by a
 | `toggle()` | Toggle calendar visibility |
 | `clearSelection()` | Clear the current selection |
 | `commit()` | Commit the staged selection (what Apply does; the app's call in `commit-mode="manual"`) |
-| `showMessage(html, { variant?, autoHideMs? })` | Display a message in the calendar (`variant`: `info` \| `success` \| `warning` \| `danger`; omit for raw HTML) |
+| `showMessage(content, { variant?, autoHideMs?, actions?, isDismissible? })` | Display a message in the calendar — a string is plain text, an `HTMLElement` rich content (`variant`: `info` (default) \| `success` \| `warning` \| `danger`; `actions`: buttons; `isDismissible: false`: no ✕) |
 | `hideMessage()` | Hide the currently displayed message |
 | `showSummary(html: string)` | Write custom HTML into the summary block; pins it (survives hover preview) until the next selection change |
 | `hideSummary()` | Drop the summary override and re-derive from selection |
@@ -166,7 +166,7 @@ context and event detail carries as `controller`: the read-only selection state 
 `selectedDates`, `selectedRanges`, `selectedStartDate`, `selectedEndDate`, `selectedTime`, `selectedDatetime`,
 `isOpen`, `selectToday()`, `selectNow()`, `clearSelection()`, `commit()`, `open()` / `close()` / `toggle()`,
 `setPresentation()`, `prevMonth()` / `nextMonth()`, `lock()` / `unlock()`,
-`showMessage(content, { variant, autoHideMs })`, `hideMessage()`, `showSummary()` / `hideSummary()`,
+`showMessage(content, { variant, autoHideMs, actions, isDismissible })`, `hideMessage()`, `showSummary()` / `hideSummary()`,
 `showLoader()` / `hideLoader()`, `reloadMonthData()`.
 
 Locking state: `lockedAspects` (`LockAspect[]` getter); `isReadonly` / the `readonly` attribute is the declarative full lock.
@@ -829,44 +829,42 @@ state the built-in left.
 ```js
 const picker = document.querySelector('web-daterangepicker');
 
-// Simple message: raw HTML, or a typed message that auto-hides
-picker.showMessage('<p>Please select a check-in date</p>');
+// A string is plain TEXT (markup is shown literally); no variant = info
+picker.showMessage('Please select a check-in date');
 picker.showMessage('Saved', { variant: 'success', autoHideMs: 2000 });
 
 // Same via the controller facade — e.g. from a callback
 picker.controller.showMessage('Saved', { variant: 'success', autoHideMs: 2000 });
 
-// Message with custom action buttons — data-id identifies the action,
-// every other data-* attribute arrives in detail.dataset (camelCase)
-picker.showMessage(`
-  <p>These dates are unavailable. Try:</p>
-  <button data-action="custom" data-id="suggest" data-start-date="2026-01-14" data-end-date="2026-01-17">
-    Jan 14 – Jan 17
-  </button>
-  <button data-action="custom" data-id="dismiss">Got it</button>
-`);
-
-picker.addEventListener('action', (e) => {
-  const { id, source, dataset, controller } = e.detail;
-  if (source !== 'message') return;
-  if (id === 'suggest') {
-    picker.selectedRanges = [{
-      start: new Date(dataset.startDate),
-      end: new Date(dataset.endDate)
-    }];
-  }
-  controller.hideMessage();
+// Buttons: `actions` (action items, like action-buttons). A click runs beforeActionCallback →
+// the item's onClick → the built-in (if `action` names one) → the `action` event
+// (source: 'message'), then the message hides.
+picker.showMessage('These dates are unavailable. Try:', {
+  variant: 'warning',
+  actions: [
+    { id: 'suggest', text: 'Jan 14 – Jan 17',
+      onClick: () => { picker.selectedRanges = [{ start: new Date(2026, 0, 14), end: new Date(2026, 0, 17) }]; } },
+    { id: 'dismiss', text: 'Got it' },
+  ],
 });
+
+// Rich content: pass an HTMLElement (build it with DOM APIs — or sanitize what you put in innerHTML)
+const content = document.createElement('span');
+content.append('Only ', Object.assign(document.createElement('strong'), { textContent: '3' }), ' rooms left');
+picker.showMessage(content, { variant: 'info' });
+
+// No ✕ — it leaves through hideMessage(), autoHideMs or an action
+picker.showMessage('Saving…', { isDismissible: false });
 
 // Hide programmatically
 picker.hideMessage();
 ```
 
-**Action-trigger attributes:**
+**Action triggers:**
 
-- `data-action="custom" data-id="…"` — fires the `action` event with `action: 'custom'`, `id` from `data-id`, `source: 'message'` (or `'summary'` / `'calendar'`), `triggerElement`, and the remaining `data-*` attributes in `detail.dataset`.
-- `data-action="today" | "now" | "clear" | "apply"` — runs that built-in, then fires the `action` event.
-- The message's own ✕ close button is internal and fires nothing; to dismiss from your own button, handle its `action` event and call `hideMessage()`.
+- `actions: [{ id, text, icon?, tooltip?, isDanger?, onClick? }]` — fires the `action` event with `action: 'custom'` (or the built-in an item's `action` names), `id`, `item`, `source: 'message'`; the message hides afterwards.
+- Inside element content, `data-action="custom" data-id="…"` on an element does the same, with its remaining `data-*` attributes in `detail.dataset`; `data-action="today" | "now" | "clear" | "apply"` runs that built-in first.
+- The message's own ✕ close button (core; label `ariaLabels.close`, icon `closeMessage`) fires nothing.
 
 ### Icons
 

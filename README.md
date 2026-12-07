@@ -269,7 +269,6 @@ over rendering but requires sanitizing untrusted data:
 
 | Callback / Method | Output used in | Risk |
 |---|---|---|
-| `showMessage(html)` | Message area (innerHTML) | HTML injection |
 | `renderDayCallback` | Day cells (innerHTML) | HTML injection |
 | `renderDayContentCallback` | Day cells (innerHTML) | HTML injection |
 | `getDateMetadataCallback` (`badgeText`, `dayTooltip`) | Badges / tooltips (innerHTML) | HTML injection |

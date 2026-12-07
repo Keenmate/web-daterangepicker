@@ -153,7 +153,7 @@ for styling (the native `:required` does not match a custom element).
 - Month changes and selection changes are not announced. Messages
   (`showMessage()`, also one a `beforeSelectCallback` shows through
   `ctx.controller`) are — through core's page-wide live region
-  (`announce()`; assertive for the `danger` variant, polite otherwise).
+  (`announce()`; assertive for the `danger` / `warning` variants, polite otherwise; the text only).
 - Action buttons (Today / Clear / Apply / Now) have only their visible
   text; no `aria-label` or `aria-describedby` for context.
 

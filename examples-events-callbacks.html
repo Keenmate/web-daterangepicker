@@ -277,7 +277,7 @@ picker.beforeSelectCallback = async ({ date, controller }) => {
         Check Availability (Custom Message)
       </label>
       <web-daterangepicker id="range-async" selection-mode="range" visible-month-count="2"></web-daterangepicker>
-      <small>Select more than 5 nights to see custom HTML error with alternatives. Uses <code>ctx.controller.showMessage(html)</code> for full control; its buttons fire the <code>action</code> event.</small>
+      <small>Select more than 5 nights to see custom HTML error with alternatives. Uses <code>ctx.controller.showMessage(text, { variant, actions })</code>: each alternative is an action button — its <code>onClick</code> applies the range, the <code>action</code> event fires with <code>source: 'message'</code> and the message hides.</small>
       <div id="log-range-async" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
     </div>
   </div>
@@ -334,45 +334,30 @@ picker.beforeSelectCallback = (ctx) => {
   }
 };
 
-// Custom HTML message with full control
-// A button with data-action="custom" data-id="…" fires the 'action' event;
-// its other data-* attributes arrive in detail.dataset
+// A message with action buttons: each alternative is an action item — its onClick
+// applies the range; the 'action' event fires too (source: 'message'), then the message hides.
+// A string is plain text; rich content would be an HTMLElement.
 picker.beforeSelectCallback = async (ctx) => {
   const response = await fetch('/api/check', { method: 'POST', body: JSON.stringify(ctx.range) });
   const data = await response.json();
 
   if (!data.available) {
-    // Show fully custom HTML message (no type = raw HTML)
-    ctx.controller.showMessage(`
-      &lt;div style="background: light-dark(#fef2f2, #3b1219); ..."&gt;
-        &lt;div style="color: light-dark(#991b1b, #fca5a5);"&gt;Dates not available&lt;/div&gt;
-        &lt;div style="margin-top: 8px;"&gt;
-          ${data.alternatives.map(alt => `
-            &lt;button data-action="custom"
-                    data-id="use-alternative"
-                    data-start-date="${alt.start}"
-                    data-end-date="${alt.end}"
-                    style="background: light-dark(#dcfce7, #14532d); ..."&gt;
-              ${alt.start} - ${alt.end}
-            &lt;/button&gt;
-          `).join('')}
-        &lt;/div&gt;
-      &lt;/div&gt;
-    `);
+    ctx.controller.showMessage('Dates not available. Alternatives:', {
+      variant: 'danger',
+      actions: data.alternatives.map((alt) => ({
+        id: 'use-alternative',
+        text: `${alt.start} - ${alt.end}`,
+        onClick: () => { picker.selectedRanges = [{ start: new Date(alt.start), end: new Date(alt.end) }]; },
+      })),
+    });
     ctx.markRangeInvalid();
     return false;
   }
 };
 
-// Handle the action event to apply the chosen alternative
+// The action event (a notification after the fact)
 picker.addEventListener('action', (e) => {
-  if (e.detail.id !== 'use-alternative') return;
-  const { startDate, endDate } = e.detail.dataset; // data-start-date → startDate
-  picker.selectedRanges = [{
-    start: new Date(startDate),
-    end: new Date(endDate)
-  }];
-  e.detail.controller.hideMessage();
+  if (e.detail.source === 'message') console.log(e.detail.id, e.detail.item.text);
 });</code></pre></div>
 </div>
 
@@ -849,62 +834,32 @@ picker.getMonthDataCallback = async ({ year, month }) => {
 
       const formatDate = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-      // Show custom HTML message with available alternatives
-      // No type = raw HTML. A data-action="custom" data-id="…" button fires the 'action' event.
-      controller.showMessage(`
-        <div style="background: light-dark(#fef2f2, #3b1219); border: 1px solid light-dark(#fecaca, #7f1d1d); border-radius: 6px; padding: 12px;">
-          <div style="color: light-dark(#991b1b, #fca5a5); font-weight: 600; margin-bottom: 8px;">
-            ⚠️ Selected dates not available
-          </div>
-          <div style="color: light-dark(#7f1d1d, #fecaca); font-size: 0.875rem; margin-bottom: 10px;">
-            Maximum 5 nights per booking. You requested ${nights} nights.
-          </div>
-          <div style="color: light-dark(#374151, #d1d5db); font-size: 0.875rem; font-weight: 500; margin-bottom: 6px;">
-            Available alternatives:
-          </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button data-action="custom" data-id="use-alternative"
-                    data-start-date="${toLocalISO(alt1Start)}"
-                    data-end-date="${toLocalISO(alt1End)}"
-                    data-nights="3"
-                    style="background: light-dark(#dcfce7, #14532d); border: 1px solid light-dark(#86efac, #166534); color: light-dark(#166534, #bbf7d0); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">
-              ${formatDate(alt1Start)} - ${formatDate(alt1End)} (3 nights)
-            </button>
-            <button data-action="custom" data-id="use-alternative"
-                    data-start-date="${toLocalISO(alt2Start)}"
-                    data-end-date="${toLocalISO(alt2End)}"
-                    data-nights="4"
-                    style="background: light-dark(#dcfce7, #14532d); border: 1px solid light-dark(#86efac, #166534); color: light-dark(#166534, #bbf7d0); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">
-              ${formatDate(alt2Start)} - ${formatDate(alt2End)} (4 nights)
-            </button>
-          </div>
-        </div>
-      `);
+      // A text message with one action button per alternative: onClick applies the range,
+      // then the 'action' event fires (source: 'message') and the message hides.
+      const useRange = (start, end) => () => {
+        rangeAsync.selectedRanges = [{ start, end }];
+      };
+      controller.showMessage(`Maximum 5 nights per booking — you requested ${nights}. Available alternatives:`, {
+        variant: 'danger',
+        actions: [
+          { id: 'use-alternative', text: `${formatDate(alt1Start)} - ${formatDate(alt1End)} (3 nights)`, onClick: useRange(alt1Start, alt1End) },
+          { id: 'use-alternative', text: `${formatDate(alt2Start)} - ${formatDate(alt2End)} (4 nights)`, onClick: useRange(alt2Start, alt2End) },
+        ],
+      });
 
       markRangeInvalid();
       return false;
     }
   };
 
-  // Handle the action event (source: 'message') to apply the chosen alternative
+  // The action event (source: 'message') — a notification after the item's onClick applied the range
   rangeAsync.addEventListener('action', (e) => {
     if (e.detail.id !== 'use-alternative') return;
-    // The trigger's other data-* attributes: data-start-date → dataset.startDate
-    const { startDate, endDate, nights } = e.detail.dataset;
-
     logEvent('log-range-async', 'ACTION', {
       id: e.detail.id,
       source: e.detail.source,
-      startDate,
-      endDate,
-      nights
+      text: e.detail.item.text
     }, 'info');
-
-    rangeAsync.selectedRanges = [{
-      start: new Date(`${startDate}T00:00`),
-      end: new Date(`${endDate}T00:00`)
-    }];
-    e.detail.controller.hideMessage();
   });
 
   // =================================================================

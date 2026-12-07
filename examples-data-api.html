@@ -1197,7 +1197,7 @@ picker.actionButtons = [
 ];</code></pre></div>
 
     <div class="method-signature">
-      <div><span class="return-type">void</span> controller.showMessage(html: string, { variant?: 'info' | 'success' | 'warning' | 'danger', autoHideMs?: number })</div>
+      <div><span class="return-type">void</span> controller.showMessage(content: string | HTMLElement, { variant?: 'info' | 'success' | 'warning' | 'danger', autoHideMs?: number, actions?: ActionItem[], isDismissible?: boolean })</div>
       <div><span class="return-type">void</span> hideMessage()</div>
       <div><span class="return-type">void</span> commit()</div>
       <div><span class="return-type">void</span> close()</div>
@@ -1560,9 +1560,9 @@ Object.assign(picker, {
           <td>Commit the staged selection (what Apply does; the app's call in <code>commit-mode="manual"</code>)</td>
         </tr>
         <tr>
-          <td><code>showMessage(content, { variant?, autoHideMs? })</code></td>
+          <td><code>showMessage(content, { variant?, autoHideMs?, actions?, isDismissible? })</code></td>
           <td><code>void</code></td>
-          <td>Show an inline message; <code>variant</code> ∈ info/success/warning/danger, <code>autoHideMs</code> auto-dismisses</td>
+          <td>Show an inline message — a string is plain text, an <code>HTMLElement</code> rich content; <code>variant</code> ∈ info (default)/success/warning/danger, <code>autoHideMs</code> auto-dismisses, <code>actions</code> adds buttons (the <code>action</code> event, <code>source: 'message'</code>), <code>isDismissible: false</code> drops the ✕</td>
         </tr>
         <tr>
           <td><code>hideMessage()</code></td>
@@ -2164,7 +2164,7 @@ web-daterangepicker:state(required) { … }</code></pre></div>
     document.getElementById('btn-get-internal-state').addEventListener('click', () => {
       const controller = picker6.controller;
       controller.open();
-      controller.showMessage('Opened and messaged via <code>el.controller</code>', { variant: 'info', autoHideMs: 2500 });
+      controller.showMessage('Opened and messaged via el.controller', { variant: 'info', autoHideMs: 2500 });
       output6.innerHTML = '<div>Called <code>controller.open()</code> + <code>controller.showMessage(…, { variant: "info", autoHideMs: 2500 })</code></div>';
     });
 

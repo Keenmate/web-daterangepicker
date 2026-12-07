@@ -1010,7 +1010,7 @@ el.actionButtons = classifyDevice(env) === 'mobile' ? mobileActions : desktopAct
 <!-- 16. action event, beforeActionCallback, isDanger / isToggled, data-action in messages -->
 <div class="card">
   <h2>AB17 · The <code>action</code> Event, <code>beforeActionCallback</code> &amp; Toggle Buttons</h2>
-  <p>Every button click (built-ins too) fires the <code>action</code> event; <code>detail.action</code> is the built-in name or <code>'custom'</code>, <code>detail.id</code> names a custom button. <code>beforeActionCallback</code> can veto a click (return <code>false</code>). <code>isToggled</code> / <code>getIsToggledCallback</code> render a toggle (<code>aria-pressed</code>), <code>isDanger</code> marks a destructive button. A button inside <code>showMessage()</code> HTML with <code>data-action="custom" data-id="…"</code> fires the same event with <code>source: 'message'</code> and its other <code>data-*</code> in <code>detail.dataset</code>.</p>
+  <p>Every button click (built-ins too) fires the <code>action</code> event; <code>detail.action</code> is the built-in name or <code>'custom'</code>, <code>detail.id</code> names a custom button. <code>beforeActionCallback</code> can veto a click (return <code>false</code>). <code>isToggled</code> / <code>getIsToggledCallback</code> render a toggle (<code>aria-pressed</code>), <code>isDanger</code> marks a destructive button. A <code>showMessage()</code> button (<code>actions: [{ id, text }]</code>) fires the same event with <code>source: 'message'</code> and hides the message; in element content, an element with <code>data-action="custom" data-id="…"</code> does the same and brings its other <code>data-*</code> in <code>detail.dataset</code>.</p>
 
   <div class="form-group">
     <label>Weekends toggle, guarded Clear, message button</label>
@@ -1034,9 +1034,10 @@ picker.actionButtons = [
     element.disabledWeekdays = weekendsOff ? [0, 6] : [];
   } },
 { id: 'ask', text: 'Ask',
-  onClick: ({ controller }) => controller.showMessage(
-    'Keep this range? &lt;button data-action="custom" data-id="keep" data-answer="yes"&gt;Yes&lt;/button&gt;',
-    { type: 'info' }) },
+  onClick: ({ controller }) => controller.showMessage('Keep this range?', {
+    variant: 'info',
+    actions: [{ id: 'keep', text: 'Yes' }],
+  }) },
 { action: 'clear', isDanger: true }
 ];
 
@@ -1047,8 +1048,7 @@ if (detail.action === 'clear' &amp;&amp; !confirm('Clear the selection?')) retur
 
 picker.addEventListener('action', (e) => {
 const { action, id, source, dataset } = e.detail;
-console.log(action, id, source, dataset); // e.g. 'custom' 'keep' 'message' { answer: 'yes' }
-if (id === 'keep') e.detail.controller.hideMessage();
+console.log(action, id, source, dataset); // e.g. 'custom' 'keep' 'message' {}
 });</code></pre></div>
 </div>
 
@@ -1581,9 +1581,10 @@ if (id === 'keep') e.detail.controller.hideMessage();
     {
       id: 'ask',
       text: 'Ask',
-      onClick: ({ controller }) => controller.showMessage(
-        'Keep this range? <button data-action="custom" data-id="keep" data-answer="yes">Yes</button>',
-        { variant: 'info' })
+      onClick: ({ controller }) => controller.showMessage('Keep this range?', {
+        variant: 'info',
+        actions: [{ id: 'keep', text: 'Yes' }],
+      })
     },
     { action: 'clear', isDanger: true }
   ];
@@ -1594,7 +1595,6 @@ if (id === 'keep') e.detail.controller.hideMessage();
     const { action, id, source, dataset } = e.detail;
     actionEventLog.textContent =
       `action: ${action}  id: ${id ?? '-'}  source: ${source}  dataset: ${JSON.stringify(dataset)}`;
-    if (id === 'keep') e.detail.controller.hideMessage();
   });
   actionEventPicker.getCustomStylesCallback = () => `
     .drp__button--toggled { background: var(--drp-message-info-color) !important; color: var(--drp-message-info-bg) !important; }

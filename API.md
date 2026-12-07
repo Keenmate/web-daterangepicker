@@ -314,13 +314,13 @@ reachable from the element; `el.picker` was removed.)
 | `setPresentation(next)` | `('floating' \| 'modal' \| 'fullscreen') => void` | Swap the presentation in place (selection preserved) |
 | `prevMonth(monthIndex?)` / `nextMonth(monthIndex?)` | `(monthIndex?: number) => void` | Step a month column (default: the active one) |
 | `lock(aspects?)` / `unlock(aspects?)` | `(aspects?: LockAspect \| LockAspect[]) => void` | Scoped read-only lock |
-| `showMessage(content, opts?)` | `(content: string, opts?: { variant?: 'info' \| 'success' \| 'warning' \| 'danger'; autoHideMs?: number }) => void` | Show an (HTML) message in the calendar |
+| `showMessage(content, opts?)` | `(content: string \| HTMLElement, opts?: ShowMessageOptions) => void` | Show a message in the calendar — a string is plain text, an element rich content; `opts`: `variant` (default `info`), `autoHideMs`, `actions`, `isDismissible` |
 | `hideMessage()` | `() => void` | Hide the message |
 | `showSummary(content)` / `hideSummary()` | | Pin / drop a custom summary |
 | `showLoader(target?)` / `hideLoader(target?)` | `(target?: LoaderTarget) => void` | Spinner on `calendar` (default) / `message` / `summary` |
 
 > `controller.showMessage` and the element's own `el.showMessage` take the same
-> **options object** (`{ variant?, autoHideMs? }`).
+> **options object** (`{ variant?, autoHideMs?, actions?, isDismissible? }`).
 
 ```javascript
 const el = document.querySelector('web-daterangepicker');
@@ -601,25 +601,24 @@ picker.beforeSelectCallback = async (ctx) => {
   const data = await response.json();
 
   if (data.requiresConfirmation) {
-    ctx.controller.showMessage(`
-      <p>${data.message}</p>
-      <button data-action="custom" data-id="confirm-range"
-              data-start="${ctx.range.start.toISOString()}"
-              data-end="${ctx.range.end.toISOString()}">
-        Confirm
-      </button>
-    `, { variant: 'warning' });
+    const { start, end } = ctx.range;
+    // A string is plain text; buttons go in `actions` (their click hides the message)
+    ctx.controller.showMessage(data.message, {
+      variant: 'warning',
+      actions: [{
+        id: 'confirm-range',
+        text: 'Confirm',
+        onClick: ({ element }) => { element.selectedRanges = [{ start, end }]; },
+      }],
+    });
     return false; // don't commit yet — wait for the confirm click
   }
   // return nothing → accept
 };
 
+// The action event follows the item's onClick (source: 'message')
 picker.addEventListener('action', (e) => {
-  const { id, source, dataset, element } = e.detail;
-  if (source === 'message' && id === 'confirm-range') {
-    element.selectedRanges = [{ start: new Date(dataset.start), end: new Date(dataset.end) }];
-    element.hideMessage();
-  }
+  if (e.detail.source === 'message') console.log('confirmed', e.detail.id);
 });
 ```
 
