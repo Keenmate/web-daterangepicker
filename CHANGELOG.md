@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Internal — devkit `^1.0.0-rc23` and Vite 8 (2026-12-07)
+- devkit `^1.0.0-rc23` (the example pages use its building blocks: demo wiring, control panels, call log, code tabs),
+  `vite` `^8.4.1` (Rolldown + Lightning CSS); the library build keeps its exports, UMD wrapper and `dist/style.css`.
+  `allowScripts` is gone: Vite 8 no longer installs esbuild. `kmwc sync` added `.github/workflows/release.yml` — pushing
+  a version tag creates the GitHub Release from `release-notes/<version>.md`; `/publish` says so in its report.
+
 ### Changed — BREAKING: `showMessage()` is core `createMessage` — a string is text (2026-12-07)
 - The message strip is core's `createMessage` (inline, SPEC §12.36), the same surface web-multiselect uses.
 - **BREAKING — a string is plain TEXT** (it was `innerHTML`): markup in it shows literally. Rich content is an
