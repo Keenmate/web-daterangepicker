@@ -41,19 +41,30 @@
 }</code></pre></div>
 
   <h3>Listening to Events</h3>
-  <div class="grid">
-    <div class="form-group">
-      <label>Single Mode Event Demo</label>
-      <web-daterangepicker id="event-single"></web-daterangepicker>
-      <div id="event-log-single" class="log-panel log-panel--dark" style="--log-max-height: 300px" data-empty="Select a date to see events..."></div>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="event-log-single">Clear the single log</button>
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="event-log-range">Clear the range log</button>
+        </div>
+      </div>
     </div>
-
-    <div class="form-group">
-      <label>Range Mode Event Demo</label>
-      <web-daterangepicker id="event-range" selection-mode="range" visible-month-count="2"></web-daterangepicker>
-      <div id="event-log-range" class="log-panel log-panel--dark" style="--log-max-height: 300px" data-empty="Select a range to see events..."></div>
+    <div class="grid">
+      <div class="form-group">
+        <label for="event-single">Single Mode Event Demo</label>
+        <web-daterangepicker id="event-single"></web-daterangepicker>
+        <div id="event-log-single" class="log-panel log-panel--dark" style="--log-max-height: 300px" data-empty="Select a date to see events..."
+          data-kmwc-event-log="event-single: change, open, close"></div>
+      </div>
+      <div class="form-group">
+        <label for="event-range">Range Mode Event Demo</label>
+        <web-daterangepicker id="event-range" selection-mode="range" visible-month-count="2"></web-daterangepicker>
+        <div id="event-log-range" class="log-panel log-panel--dark" style="--log-max-height: 300px" data-empty="Select a range to see events..."
+          data-kmwc-event-log="event-range: change, open, close, month-change"></div>
+      </div>
     </div>
-  </div>
+  </kmwc-demo>
 
   <div class="code-block" data-language="js"><pre><code>// Listening to events
 const picker = document.getElementById('my-picker');
@@ -150,215 +161,307 @@ picker.addEventListener('month-change', (event) => {
 <div class="card">
   <h2>EV03 · Single Mode - beforeSelectCallback Examples</h2>
 
-  <div class="grid">
-    <!-- Example 1: Block Weekends -->
+  <p>Four <code>beforeSelectCallback</code>s on single pickers: reject (red dot), adjust (amber) and an async check (green). Each logs its decision below the picker; the explanation shows in the picker's message strip.</p>
+  <h3><span class="status-dot status-dot--err"></span> Block Weekends</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-single-weekends">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>
-        <span class="status-dot status-dot--err"></span>
-        Block Weekends
-      </label>
+      <label for="single-block-weekends">Try selecting Saturday or Sunday</label>
       <web-daterangepicker id="single-block-weekends"></web-daterangepicker>
-      <small>Try selecting Saturday or Sunday</small>
-      <div id="log-single-weekends" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
     </div>
+    <div id="log-single-weekends" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+      import { getIsoDate } from './examples-data/dates.js';
 
-    <!-- Example 2: Block Past Dates -->
+      const picker = document.getElementById('single-block-weekends');
+      const log = document.getElementById('log-single-weekends');
+      picker.beforeSelectCallback = ({ date, controller }) => {
+        const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+        const day = date.toLocaleDateString('en-US', { weekday: 'long' });
+        appendLogLine(log, { name: isWeekend ? 'BLOCKED' : 'ALLOWED', detail: { date: getIsoDate(date), day }, variant: isWeekend ? 'danger' : 'success' });
+        if (isWeekend) {
+          controller.showMessage('Weekends not allowed', { variant: 'danger' });
+          return false;   // reject, keep the previous selection
+        }
+        // nothing returned = accept
+      };
+
+    </script>
+  </kmwc-demo>
+  <h3><span class="status-dot status-dot--err"></span> Block Past Dates</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-single-past">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>
-        <span class="status-dot status-dot--err"></span>
-        Block Past Dates
-      </label>
+      <label for="single-block-past">Only future dates allowed</label>
       <web-daterangepicker id="single-block-past"></web-daterangepicker>
-      <small>Only future dates allowed</small>
-      <div id="log-single-past" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
     </div>
+    <div id="log-single-past" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+      import { getIsoDate } from './examples-data/dates.js';
 
-    <!-- Example 3: Adjust to Next Business Day -->
+      import { getToday } from './examples-data/dates.js';
+
+      const log = document.getElementById('log-single-past');
+      document.getElementById('single-block-past').beforeSelectCallback = ({ date, controller }) => {
+        const isPast = date < getToday();
+        appendLogLine(log, { name: isPast ? 'BLOCKED (past date)' : 'ALLOWED', detail: { date: getIsoDate(date) }, variant: isPast ? 'danger' : 'success' });
+        if (isPast) {
+          controller.showMessage('Past dates not allowed', { variant: 'danger' });
+          return false;
+        }
+      };
+
+    </script>
+  </kmwc-demo>
+  <h3><span class="status-dot status-dot--warn"></span> Adjust to Business Day</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-single-adjust">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>
-        <span class="status-dot status-dot--warn"></span>
-        Adjust to Business Day
-      </label>
+      <label for="single-adjust-business">Weekends auto-adjust to Monday</label>
       <web-daterangepicker id="single-adjust-business"></web-daterangepicker>
-      <small>Weekends auto-adjust to Monday</small>
-      <div id="log-single-adjust" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
     </div>
+    <div id="log-single-adjust" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+      import { getIsoDate } from './examples-data/dates.js';
 
-    <!-- Example 4: Async API Validation -->
+      const log = document.getElementById('log-single-adjust');
+      document.getElementById('single-adjust-business').beforeSelectCallback = ({ date, controller }) => {
+        const day = date.getDay();
+        if (day !== 0 && day !== 6) {
+          appendLogLine(log, { name: 'ACCEPTED', detail: { date: getIsoDate(date) }, variant: 'success' });
+          return;
+        }
+        const adjusted = new Date(date);
+        adjusted.setDate(date.getDate() + (day === 0 ? 1 : 2));   // Sunday / Saturday → Monday
+        const message = `Adjusted ${day === 0 ? 'Sunday' : 'Saturday'} to Monday`;
+        appendLogLine(log, { name: 'ADJUSTED', detail: { original: getIsoDate(date), adjusted: getIsoDate(adjusted), message }, variant: 'warning' });
+        controller.showMessage(message, { variant: 'info' });
+        return adjusted;   // accept this date instead
+      };
+
+    </script>
+  </kmwc-demo>
+  <h3><span class="status-dot status-dot--ok"></span> Async API Validation</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-single-async">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>
-        <span class="status-dot status-dot--ok"></span>
-        Async API Validation
-      </label>
+      <label for="single-async">Simulates an API call (500ms delay): days divisible by 5 are taken</label>
       <web-daterangepicker id="single-async"></web-daterangepicker>
-      <small>Simulates API call (500ms delay)</small>
-      <div id="log-single-async" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
     </div>
-  </div>
+    <div id="log-single-async" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+      import { getIsoDate } from './examples-data/dates.js';
 
-  <h3>Code Examples</h3>
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>// Block weekends
-picker.beforeSelectCallback = ({ date, controller }) => {
-  const isWeekend = date.getDay() === 0 || date.getDay() === 6;
-  if (isWeekend) {
-    controller.showMessage('Weekends not allowed', { variant: 'danger' });
-    return false; // reject, keep the previous selection
-  }
-  // returning nothing accepts
-};
+      const log = document.getElementById('log-single-async');
+      document.getElementById('single-async').beforeSelectCallback = async ({ date, controller }) => {
+        appendLogLine(log, { name: 'Validating...', detail: { date: getIsoDate(date) }, variant: 'info' });
+        await new Promise((resolve) => setTimeout(resolve, 500));   // the API call
+        const isBlocked = date.getDate() % 5 === 0;
+        appendLogLine(log, { name: isBlocked ? 'API: BLOCKED' : 'API: ALLOWED', detail: { date: getIsoDate(date) }, variant: isBlocked ? 'danger' : 'success' });
+        if (isBlocked) {
+          controller.showMessage('Date unavailable per API', { variant: 'danger' });
+          return false;
+        }
+      };
 
-// Adjust to next business day
-picker.beforeSelectCallback = ({ date, controller }) => {
-  const day = date.getDay();
-  if (day === 0 || day === 6) { // Sunday / Saturday → Monday
-    const adjusted = new Date(date);
-    adjusted.setDate(date.getDate() + (day === 0 ? 1 : 2));
-    controller.showMessage('Adjusted to Monday', { variant: 'info' });
-    return adjusted; // accept this date instead
-  }
-};
-
-// Async API validation
-picker.beforeSelectCallback = async ({ date, controller }) => {
-  const response = await fetch('/api/check-date', {
-    method: 'POST',
-    body: JSON.stringify({ date: date.toISOString() })
-  });
-  const { available } = await response.json();
-  if (!available) {
-    controller.showMessage('Date not available', { variant: 'danger' });
-    return false;
-  }
-};</code></pre></div>
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- Range Mode Examples -->
 <div class="card">
   <h2>EV04 · Range Mode - beforeSelectCallback Examples</h2>
 
-  <div class="grid">
-    <!-- Example 5: Minimum Nights -->
+  <p>The same on ranges: a minimum and a maximum stay (the maximum keeps the rejected range visible with <code>markRangeInvalid()</code>), an adjusted checkout day and an async check that offers alternatives as message actions.</p>
+  <h3><span class="status-dot status-dot--err"></span> Minimum 2 Nights</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-range-min">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>
-        <span class="status-dot status-dot--err"></span>
-        Minimum 2 Nights
-      </label>
+      <label for="range-min-nights">Requires at least 2 nights</label>
       <web-daterangepicker id="range-min-nights" selection-mode="range" visible-month-count="2"></web-daterangepicker>
-      <small>Requires at least 2 nights</small>
-      <div id="log-range-min" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
     </div>
+    <div id="log-range-min" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+      import { getIsoDate } from './examples-data/dates.js';
+      const getNights = (range) => Math.round((range.end - range.start) / (1000 * 60 * 60 * 24));
 
-    <!-- Example 6: Maximum Nights (with markRangeInvalid) -->
+      const log = document.getElementById('log-range-min');
+      document.getElementById('range-min-nights').beforeSelectCallback = ({ range, controller }) => {
+        const nights = getNights(range);
+        const isValid = nights >= 2;
+        appendLogLine(log, { name: isValid ? 'ALLOWED' : 'BLOCKED (min 2 nights)', detail: { start: getIsoDate(range.start), end: getIsoDate(range.end), nights }, variant: isValid ? 'success' : 'danger' });
+        if (!isValid) {
+          controller.showMessage('Minimum 2 nights required', { variant: 'danger' });
+          return false;
+        }
+      };
+
+    </script>
+  </kmwc-demo>
+  <h3><span class="status-dot status-dot--err"></span> Maximum 7 Nights (<code>markRangeInvalid</code>)</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-range-max">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>
-        <span class="status-dot status-dot--err"></span>
-        Maximum 7 Nights (markRangeInvalid)
-      </label>
+      <label for="range-max-nights">Cannot exceed 7 nights</label>
       <web-daterangepicker id="range-max-nights" selection-mode="range" visible-month-count="2"></web-daterangepicker>
-      <small>Cannot exceed 7 nights. Calls <code>ctx.markRangeInvalid()</code> before returning <code>false</code> to keep the invalid range visible with error styling.</small>
-      <div id="log-range-max" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
+      <small>Calls <code>ctx.markRangeInvalid()</code> before returning <code>false</code> to keep the invalid range visible with error styling.</small>
     </div>
+    <div id="log-range-max" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+      import { getIsoDate } from './examples-data/dates.js';
+      const getNights = (range) => Math.round((range.end - range.start) / (1000 * 60 * 60 * 24));
 
-    <!-- Example 7: Adjust End Date -->
+      const log = document.getElementById('log-range-max');
+      document.getElementById('range-max-nights').beforeSelectCallback = ({ range, controller, markRangeInvalid }) => {
+        const nights = getNights(range);
+        const isValid = nights <= 7;
+        appendLogLine(log, { name: isValid ? 'ALLOWED' : 'BLOCKED (max 7 nights)', detail: { start: getIsoDate(range.start), end: getIsoDate(range.end), nights }, variant: isValid ? 'success' : 'danger' });
+        if (!isValid) {
+          markRangeInvalid();   // keep the rejected range visible with error styling
+          controller.showMessage('Maximum 7 nights allowed', { variant: 'danger' });
+          return false;
+        }
+      };
+
+    </script>
+  </kmwc-demo>
+  <h3><span class="status-dot status-dot--warn"></span> Auto-Adjust to Checkout Day</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-range-adjust">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>
-        <span class="status-dot status-dot--warn"></span>
-        Auto-Adjust to Checkout Day
-      </label>
+      <label for="range-adjust-checkout">End date must be Sunday (checkout day)</label>
       <web-daterangepicker id="range-adjust-checkout" selection-mode="range" visible-month-count="2"></web-daterangepicker>
-      <small>End date must be Sunday (checkout day)</small>
-      <div id="log-range-adjust" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
     </div>
+    <div id="log-range-adjust" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+      import { getIsoDate } from './examples-data/dates.js';
 
-    <!-- Example 8: Async Availability with Custom Message -->
+      const log = document.getElementById('log-range-adjust');
+      document.getElementById('range-adjust-checkout').beforeSelectCallback = ({ range, controller }) => {
+        const endDay = range.end.getDay();
+        if (endDay === 0) {
+          appendLogLine(log, { name: 'ACCEPTED (already Sunday)', detail: { start: getIsoDate(range.start), end: getIsoDate(range.end) }, variant: 'success' });
+          return;
+        }
+        const adjusted = new Date(range.end);
+        adjusted.setDate(range.end.getDate() + (7 - endDay));
+        appendLogLine(log, { name: 'ADJUSTED to Sunday', detail: { start: getIsoDate(range.start), originalEnd: getIsoDate(range.end), adjustedEnd: getIsoDate(adjusted) }, variant: 'warning' });
+        controller.showMessage('Adjusted to Sunday checkout', { variant: 'info' });
+        return { start: range.start, end: adjusted };   // accept this range instead
+      };
+
+    </script>
+  </kmwc-demo>
+  <h3><span class="status-dot status-dot--ok"></span> Check Availability (Custom Message)</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-range-async">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>
-        <span class="status-dot status-dot--ok"></span>
-        Check Availability (Custom Message)
-      </label>
+      <label for="range-async">Select more than 5 nights to see the alternatives</label>
       <web-daterangepicker id="range-async" selection-mode="range" visible-month-count="2"></web-daterangepicker>
-      <small>Select more than 5 nights to see custom HTML error with alternatives. Uses <code>ctx.controller.showMessage(text, { variant, actions })</code>: each alternative is an action button — its <code>onClick</code> applies the range, the <code>action</code> event fires with <code>source: 'message'</code> and the message hides.</small>
-      <div id="log-range-async" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
+      <small>Uses <code>ctx.controller.showMessage(text, { variant, actions })</code>: each alternative is an action button — its <code>onClick</code> applies the range, the <code>action</code> event fires with <code>source: 'message'</code> and the message hides.</small>
     </div>
-  </div>
+    <div id="log-range-async" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Waiting for selection..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+      import { getIsoDate } from './examples-data/dates.js';
+      const getNights = (range) => Math.round((range.end - range.start) / (1000 * 60 * 60 * 24));
 
-  <h3>Code Examples</h3>
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>// Minimum nights requirement
-picker.beforeSelectCallback = ({ range, controller }) => {
-  const nights = Math.floor((range.end - range.start) / (1000 * 60 * 60 * 24));
-  if (nights &lt; 2) {
-    controller.showMessage('Minimum 2 nights required', { variant: 'danger' });
-    return false;
-  }
-};
+      const picker = document.getElementById('range-async');
+      const log = document.getElementById('log-range-async');
+      const formatDate = (date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const getShiftedDate = (date, days) => { const shifted = new Date(date); shifted.setDate(shifted.getDate() + days); return shifted; };
 
-// Adjust end date to checkout day (Sunday)
-picker.beforeSelectCallback = ({ range, controller }) => {
-  const endDay = range.end.getDay();
-  if (endDay !== 0) { // Not Sunday
-    const adjusted = new Date(range.end);
-    adjusted.setDate(range.end.getDate() + (7 - endDay));
-    controller.showMessage('Adjusted to Sunday checkout', { variant: 'info' });
-    return { start: range.start, end: adjusted }; // accept this range instead
-  }
-};
+      picker.beforeSelectCallback = async ({ range, controller, markRangeInvalid }) => {
+        const detail = { start: getIsoDate(range.start), end: getIsoDate(range.end) };
+        appendLogLine(log, { name: 'Checking availability...', detail, variant: 'info' });
+        await new Promise((resolve) => setTimeout(resolve, 800));   // the API call
 
-// Async availability check
-picker.beforeSelectCallback = async ({ range, controller }) => {
-  const response = await fetch('/api/check-availability', {
-    method: 'POST',
-    body: JSON.stringify({
-      start: range.start.toISOString(),
-      end: range.end.toISOString()
-    })
-  });
-  const data = await response.json();
+        const nights = getNights(range);
+        const isAvailable = nights <= 5;   // the "API": at most 5 nights per booking
+        appendLogLine(log, { name: isAvailable ? 'API: AVAILABLE' : 'API: NOT AVAILABLE', detail: { ...detail, nights }, variant: isAvailable ? 'success' : 'danger' });
+        if (isAvailable) return;
 
-  if (data.available) return; // accept
-  if (data.suggestedEnd) {
-    controller.showMessage('Adjusted to available dates', { variant: 'info' });
-    return { start: range.start, end: new Date(data.suggestedEnd) };
-  }
-  controller.showMessage('Dates not available', { variant: 'danger' });
-  return false;
-};
+        // Two made-up alternatives: one action button each — onClick applies the range,
+        // then the 'action' event fires (source: 'message') and the message hides.
+        const alternatives = [
+          { start: range.start, end: getShiftedDate(range.start, 3), nights: 3 },
+          { start: getShiftedDate(range.start, 7), end: getShiftedDate(range.start, 11), nights: 4 },
+        ];
+        controller.showMessage(`Maximum 5 nights per booking — you requested ${nights}. Available alternatives:`, {
+          variant: 'danger',
+          actions: alternatives.map(({ start, end, nights: altNights }) => ({
+            id: 'use-alternative',
+            text: `${formatDate(start)} - ${formatDate(end)} (${altNights} nights)`,
+            onClick: () => { picker.selectedRanges = [{ start, end }]; },
+          })),
+        });
+        markRangeInvalid();
+        return false;
+      };
 
-// Maximum nights with markRangeInvalid()
-// Keeps the rejected range visible with red styling for better visual feedback
-picker.beforeSelectCallback = (ctx) => {
-  const nights = Math.floor((ctx.range.end - ctx.range.start) / (1000 * 60 * 60 * 24));
-  if (nights > 7) {
-    ctx.markRangeInvalid();
-    ctx.controller.showMessage('Maximum 7 nights allowed', { variant: 'danger' });
-    return false;
-  }
-};
+      // The action event — a notification after the item's onClick applied the range.
+      picker.addEventListener('action', (event) => {
+        if (event.detail.id !== 'use-alternative') return;
+        appendLogLine(log, { name: 'ACTION', detail: { id: event.detail.id, source: event.detail.source, text: event.detail.item.text }, variant: 'info' });
+      });
 
-// A message with action buttons: each alternative is an action item — its onClick
-// applies the range; the 'action' event fires too (source: 'message'), then the message hides.
-// A string is plain text; rich content would be an HTMLElement.
-picker.beforeSelectCallback = async (ctx) => {
-  const response = await fetch('/api/check', { method: 'POST', body: JSON.stringify(ctx.range) });
-  const data = await response.json();
-
-  if (!data.available) {
-    ctx.controller.showMessage('Dates not available. Alternatives:', {
-      variant: 'danger',
-      actions: data.alternatives.map((alt) => ({
-        id: 'use-alternative',
-        text: `${alt.start} - ${alt.end}`,
-        onClick: () => { picker.selectedRanges = [{ start: new Date(alt.start), end: new Date(alt.end) }]; },
-      })),
-    });
-    ctx.markRangeInvalid();
-    return false;
-  }
-};
-
-// The action event (a notification after the fact)
-picker.addEventListener('action', (e) => {
-  if (e.detail.source === 'message') console.log(e.detail.id, e.detail.item.text);
-});</code></pre></div>
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- getMonthDataCallback / beforeMonthChangeCallback Examples -->
@@ -395,52 +498,152 @@ picker.beforeMonthChangeCallback = ({ year, month }) => {
     <strong>Performance:</strong> 1 API call per month vs 35-42 calls with per-day callbacks
   </div>
 
-  <div class="grid">
-    <!-- Example 9: Bulk Metadata Loading -->
+  <h3>Hotel Pricing (Bulk Load)</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-month-bulk">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>
-        Hotel Pricing (Bulk Load)
-      </label>
+      <label for="month-bulk-pricing">Navigate months to see bulk metadata loading in action</label>
       <web-daterangepicker id="month-bulk-pricing" selection-mode="range" visible-month-count="2"></web-daterangepicker>
-      <small>Navigate months to see bulk metadata loading in action. Check console for logs.</small>
-      <div id="log-month-bulk" class="log-panel log-panel--dark" style="--log-max-height: 200px" data-empty="Navigate to a month to see bulk loading..."></div>
     </div>
+    <div id="log-month-bulk" class="log-panel log-panel--dark" style="--log-max-height: 200px" data-empty="Navigate to a month to see bulk loading..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+      import { getIsoDate } from './examples-data/dates.js';
 
-    <!-- Example 10: Block Navigation -->
+      const picker = document.getElementById('month-bulk-pricing');
+      const log = document.getElementById('log-month-bulk');
+               picker.getCustomStylesCallback = () => `
+        .drp__badge-cell.available { background-color: var(--drp-message-success-border); color: var(--drp-message-success-color); font-weight: 600; }
+        .drp__badge-cell.sold-out { background-color: var(--drp-message-danger-border); color: var(--drp-message-danger-color); font-weight: 600; }
+      `;
+
+      // Runs on the initial open and after every month navigation: ONE call for the visible range.
+      picker.getMonthDataCallback = async ({ year, month, firstVisibleDate, lastVisibleDate }) => {
+        const monthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        appendLogLine(log, { name: `📅 Loading ${monthName}...`, detail: { range: `${getIsoDate(firstVisibleDate)} to ${getIsoDate(lastVisibleDate)}` }, variant: 'info' });
+        await new Promise((resolve) => setTimeout(resolve, 600));   // the API call
+
+        const metadata = new Map();   // 'YYYY-MM-DD' → the day's metadata
+        for (const current = new Date(firstVisibleDate); current <= lastVisibleDate; current.setDate(current.getDate() + 1)) {
+          const isWeekend = current.getDay() === 0 || current.getDay() === 6;
+          const price = (isWeekend ? 250 : 150) + Math.floor(Math.random() * 50);
+          const isAvailable = Math.random() > 0.1;   // 10% sold out
+          metadata.set(getIsoDate(current), {
+            badgeText: isAvailable ? `$${price}` : '✕',
+            badgeClass: isAvailable ? 'available' : 'sold-out',
+            dayTooltip: isAvailable ? `$${price}/night - Available` : 'Sold out',
+            isDayDisabled: !isAvailable,
+          });
+        }
+        const soldOut = [...metadata.values()].filter((day) => day.isDayDisabled).length;
+        appendLogLine(log, { name: `✅ Loaded ${metadata.size} dates`, detail: { month: monthName, available: metadata.size - soldOut, soldOut }, variant: 'success' });
+        return { metadata };
+      };
+
+    </script>
+  </kmwc-demo>
+  <h3><span class="status-dot status-dot--err"></span> Block Future Months</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-month-block">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>
-        <span class="status-dot status-dot--err"></span>
-        Block Future Months
-      </label>
+      <label for="month-block-future">Try navigating more than 2 months into the future</label>
       <web-daterangepicker id="month-block-future" selection-mode="single"></web-daterangepicker>
-      <small>Try navigating more than 2 months into the future - navigation will be blocked</small>
-      <div id="log-month-block" class="log-panel log-panel--dark" style="--log-max-height: 200px" data-empty="Try navigating to future months..."></div>
     </div>
-  </div>
+    <div id="log-month-block" class="log-panel log-panel--dark" style="--log-max-height: 200px" data-empty="Try navigating to future months..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
 
-  <!-- New row for unified grid example -->
-  <div class="grid">
-    <!-- Example 11: Unified 3×2 Grid with Anchor Index 2 -->
-    <div class="form-group col-span-full">
-      <label>
-        Unified 3×2 Grid (Anchor: Index 2)
-      </label>
-      <web-daterangepicker
-        id="unified-grid-example"
-        selection-mode="range"
-        positioning-mode="inline"
-        visible-month-count="6"
-        month-layout="grid"
-        grid-rows="2"
-        grid-columns="3"
-        enable-unified-navigation="true"
-        unified-navigation-anchor-index="2"
-        unified-header-interactive="true">
-      </web-daterangepicker>
-      <small>Anchor month at index 2 (top-right). Navigation loads all 6 months at once. Try navigating beyond ±3 months to see blocking.</small>
-      <div id="log-unified-grid" class="log-panel log-panel--dark" style="--log-max-height: 200px" data-empty="Navigate to see unified loading..."></div>
+      const log = document.getElementById('log-month-block');
+      document.getElementById('month-block-future').beforeMonthChangeCallback = async ({ year, month }) => {
+        const today = new Date();
+        const monthsFromNow = (year - today.getFullYear()) * 12 + (month - today.getMonth());
+        const monthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        appendLogLine(log, { name: `Checking ${monthName} (${monthsFromNow} months from now)...`, variant: 'info' });
+        await new Promise((resolve) => setTimeout(resolve, 300));   // an async check
+        if (monthsFromNow > 2) {
+          appendLogLine(log, { name: `🚫 BLOCKED: ${monthName}`, detail: { reason: 'Cannot navigate more than 2 months into the future' }, variant: 'danger' });
+          return false;   // block the navigation
+        }
+        appendLogLine(log, { name: `✅ ALLOWED: ${monthName}`, detail: { monthsFromNow }, variant: 'success' });
+        // nothing returned = navigation continues
+      };
+
+    </script>
+  </kmwc-demo>
+  <h3>Unified 3×2 Grid (Anchor: Index 2)</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-unified-grid">Clear log</button>
+        </div>
+      </div>
     </div>
-  </div>
+    <div class="form-group">
+      <label for="unified-grid-example">Anchor month at index 2 (top-right). Navigation loads all 6 months at once; beyond ±3 months it is blocked.</label>
+      <web-daterangepicker id="unified-grid-example" selection-mode="range" positioning-mode="inline" visible-month-count="6"
+        month-layout="grid" grid-rows="2" grid-columns="3" enable-unified-navigation="true"
+        unified-navigation-anchor-index="2" unified-header-interactive="true"></web-daterangepicker>
+    </div>
+    <div id="log-unified-grid" class="log-panel log-panel--dark" style="--log-max-height: 200px" data-empty="Navigate to see unified loading..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+      import { getIsoDate } from './examples-data/dates.js';
+
+      const picker = document.getElementById('unified-grid-example');
+      const log = document.getElementById('log-unified-grid');
+               picker.getCustomStylesCallback = () => `
+        .drp__badge-cell.available { background-color: var(--drp-message-success-border); color: var(--drp-message-success-color); font-weight: 600; }
+        .drp__badge-cell.sold-out { background-color: var(--drp-message-danger-border); color: var(--drp-message-danger-color); font-weight: 600; }
+      `;
+
+      // Gate: block navigation beyond ±3 months from today.
+      picker.beforeMonthChangeCallback = ({ year, month }) => {
+        const today = new Date();
+        const monthsFromNow = (year - today.getFullYear()) * 12 + (month - today.getMonth());
+        if (Math.abs(monthsFromNow) <= 3) return;
+        const monthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        appendLogLine(log, { name: `🚫 BLOCKED: ${monthName}`, detail: { reason: 'Cannot navigate beyond ±3 months from today', monthsFromNow }, variant: 'danger' });
+        return false;
+      };
+
+      // Data: one call for the whole 6-month grid (unified navigation).
+      picker.getMonthDataCallback = async ({ year, month, monthIndex, firstVisibleDate, lastVisibleDate }) => {
+        const monthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        appendLogLine(log, { name: `📅 Loading unified grid (anchor: ${monthName})...`, detail: { range: `${getIsoDate(firstVisibleDate)} to ${getIsoDate(lastVisibleDate)}`, anchorIndex: monthIndex }, variant: 'info' });
+        await new Promise((resolve) => setTimeout(resolve, 700));   // the API call
+
+        const metadata = new Map();
+        for (const current = new Date(firstVisibleDate); current <= lastVisibleDate; current.setDate(current.getDate() + 1)) {
+          const isWeekend = current.getDay() === 0 || current.getDay() === 6;
+          const price = (isWeekend ? 280 : 180) + Math.floor(Math.random() * 70);
+          const isAvailable = Math.random() > 0.15;
+          metadata.set(getIsoDate(current), {
+            badgeText: isAvailable ? `$${price}` : '✕',
+            badgeClass: isAvailable ? 'available' : 'sold-out',
+            dayTooltip: isAvailable ? `$${price}/night` : 'Unavailable',
+            isDayDisabled: !isAvailable,
+          });
+        }
+        const unavailable = [...metadata.values()].filter((day) => day.isDayDisabled).length;
+        appendLogLine(log, { name: `✅ Loaded ${metadata.size} dates`, detail: { anchorMonth: monthName, available: metadata.size - unavailable, unavailable }, variant: 'success' });
+        return { metadata };
+      };
+
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- Custom Month Headers -->
@@ -460,71 +663,187 @@ picker.beforeMonthChangeCallback = ({ year, month }) => {
     <p><strong>Priority:</strong> monthHeaders &gt; getMonthHeaderCallback &gt; default format</p>
   </div>
 
-  <div class="grid">
-    <!-- Example: getMonthHeaderCallback -->
+  <h3>Working Days in Headers</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-header-callback">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>Working Days in Headers</label>
+      <label for="header-callback">Headers show working day counts (excludes weekends &amp; holidays)</label>
       <web-daterangepicker id="header-callback" selection-mode="range" visible-month-count="2"></web-daterangepicker>
-      <small>Headers show working day counts (excludes weekends &amp; holidays)</small>
-      <div id="log-header-callback" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Headers will update as you navigate..."></div>
     </div>
+    <div id="log-header-callback" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Headers will update as you navigate..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+      import { getIsoDate } from './examples-data/dates.js';
 
-    <!-- Example: monthHeaders from getMonthDataCallback -->
+      const picker = document.getElementById('header-callback');
+      const log = document.getElementById('log-header-callback');
+
+      // Days off around today, so the demo always has some: the 15th, the last Friday and the
+      // first Monday of each month.
+      const specialDays = new Set();
+      const today = new Date();
+      for (let offset = -3; offset <= 6; offset++) {
+        const year = new Date(today.getFullYear(), today.getMonth() + offset, 1).getFullYear();
+        const month = new Date(today.getFullYear(), today.getMonth() + offset, 1).getMonth();
+        specialDays.add(getIsoDate(new Date(year, month, 15)));
+        const lastFriday = new Date(year, month + 1, 0);
+        while (lastFriday.getDay() !== 5) lastFriday.setDate(lastFriday.getDate() - 1);
+        specialDays.add(getIsoDate(lastFriday));
+        const firstMonday = new Date(year, month, 1);
+        while (firstMonday.getDay() !== 1) firstMonday.setDate(firstMonday.getDate() + 1);
+        specialDays.add(getIsoDate(firstMonday));
+      }
+      const isWorkingDay = (date) => date.getDay() >= 1 && date.getDay() <= 5 && !specialDays.has(getIsoDate(date));
+      const getWorkingDayCount = (year, month) => {
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let count = 0;
+        for (let day = 1; day <= daysInMonth; day++) if (isWorkingDay(new Date(year, month, day))) count++;
+        return count;
+      };
+
+      picker.getCustomStylesCallback = () => `
+        .drp__day.working-day { background-color: var(--drp-message-success-bg); }
+        .drp__day.special-day { background-color: var(--drp-message-warning-border); }
+      `;
+
+      picker.getMonthHeaderCallback = ({ month, year }) => {
+        const monthNumber = String(month.getMonth() + 1).padStart(2, '0');
+        const workingDays = getWorkingDayCount(year, month.getMonth());
+        appendLogLine(log, { name: `Header: ${monthNumber}/${year}`, detail: { workingDays }, variant: 'success' });
+        return `${monthNumber}/${year} ${workingDays}WD`;
+      };
+
+      // Working days green, days off amber.
+      picker.getMonthDataCallback = ({ firstVisibleDate, lastVisibleDate }) => {
+        const metadata = new Map();
+        for (const current = new Date(firstVisibleDate); current <= lastVisibleDate; current.setDate(current.getDate() + 1)) {
+          const isoDate = getIsoDate(current);
+          if (isWorkingDay(current)) metadata.set(isoDate, { dayClass: 'working-day' });
+          else if (specialDays.has(isoDate)) metadata.set(isoDate, { dayClass: 'special-day', dayTooltip: 'Non-working day' });
+        }
+        return { metadata };
+      };
+
+    </script>
+  </kmwc-demo>
+  <h3>Headers from Async Data</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-header-async">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>Headers from Async Data</label>
+      <label for="header-async">Headers loaded with the rooms data</label>
       <web-daterangepicker id="header-async" selection-mode="range" visible-month-count="2"></web-daterangepicker>
-      <small>Headers loaded with pricing data</small>
-      <div id="log-header-async" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Navigate to load headers with data..."></div>
     </div>
-  </div>
+    <div id="log-header-async" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Navigate to load headers with data..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+      import { getIsoDate } from './examples-data/dates.js';
 
-  <div class="grid">
+      const picker = document.getElementById('header-async');
+      const log = document.getElementById('log-header-async');
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      picker.getCustomStylesCallback = () => `
+        .drp__badge-cell.rooms-high { background-color: var(--drp-message-success-border); color: var(--drp-message-success-color); }
+        .drp__badge-cell.rooms-low { background-color: var(--drp-message-warning-border); color: var(--drp-message-warning-color); }
+        .drp__badge-cell.rooms-none { background-color: var(--drp-message-danger-border); color: var(--drp-message-danger-color); }
+      `;
+
+      picker.getMonthDataCallback = async ({ year, month, firstVisibleDate, lastVisibleDate }) => {
+        appendLogLine(log, { name: `Loading ${monthNames[month]} ${year}...`, variant: 'info' });
+        await new Promise((resolve) => setTimeout(resolve, 400));   // the API call
+
+        const metadata = new Map();
+        let totalRooms = 0;
+        for (const current = new Date(firstVisibleDate); current <= lastVisibleDate; current.setDate(current.getDate() + 1)) {
+          const rooms = Math.floor(Math.random() * 20);
+          totalRooms += rooms;
+          metadata.set(getIsoDate(current), {
+            badgeText: rooms > 0 ? `${rooms}` : '✕',
+            badgeClass: rooms >= 10 ? 'rooms-high' : rooms > 0 ? 'rooms-low' : 'rooms-none',
+            dayTooltip: `${rooms} rooms available`,
+          });
+        }
+        // The month header, loaded with the data (key: YYYY-MM, 1-based month).
+        const monthHeaders = new Map([[`${year}-${String(month + 1).padStart(2, '0')}`, `${monthNames[month]} ${year} (${totalRooms} total)`]]);
+        appendLogLine(log, { name: 'Loaded', detail: { header: [...monthHeaders.values()][0] }, variant: 'success' });
+        return { metadata, monthHeaders };
+      };
+
+    </script>
+  </kmwc-demo>
+  <h3><span class="status-dot status-dot--err"></span> Block Navigation (3 months max)</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-header-block">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>
-        <span class="status-dot status-dot--err"></span>
-        Block Navigation (3 months max)
-      </label>
+      <label for="header-block">Cannot navigate more than 3 months ahead</label>
       <web-daterangepicker id="header-block" selection-mode="range" visible-month-count="1"></web-daterangepicker>
-      <small>Cannot navigate more than 3 months ahead</small>
-      <div id="log-header-block" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Try navigating past 3 months..."></div>
     </div>
+    <div id="log-header-block" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Try navigating past 3 months..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
 
+      const log = document.getElementById('log-header-block');
+      const today = new Date();
+      const lastAllowedMonth = new Date(today.getFullYear(), today.getMonth() + 3, 1);
+      document.getElementById('header-block').beforeMonthChangeCallback = ({ year, month }) => {
+        const monthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        if (new Date(year, month, 1) > lastAllowedMonth) {
+          appendLogLine(log, { name: `BLOCKED: ${monthName}`, detail: { reason: 'Too far ahead' }, variant: 'danger' });
+          return false;   // block
+        }
+        appendLogLine(log, { name: `Allowed: ${monthName}`, variant: 'success' });
+      };
+
+    </script>
+  </kmwc-demo>
+  <h3>3-Month Grid with Occupancy</h3>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-header-grid">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>3-Month Grid with Occupancy</label>
-      <web-daterangepicker
-        id="header-grid"
-        selection-mode="range"
-        visible-month-count="3"
-        enable-unified-navigation="true"
-      ></web-daterangepicker>
-      <small>Headers show occupancy rates with icons</small>
-      <div id="log-header-grid" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Headers show occupancy percentage..."></div>
+      <label for="header-grid">Headers show occupancy rates with icons</label>
+      <web-daterangepicker id="header-grid" selection-mode="range" visible-month-count="3" enable-unified-navigation="true"></web-daterangepicker>
     </div>
-  </div>
+    <div id="log-header-grid" class="log-panel log-panel--dark" style="--log-max-height: 150px" data-empty="Headers show occupancy percentage..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
 
-  <h3>Code Examples</h3>
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>// Approach 1: getMonthHeaderCallback
-picker.getMonthHeaderCallback = ({ month, monthName, year }) => {
-  const key = `${year}-${String(month.getMonth()).padStart(2, '0')}`;
-  const rooms = roomAvailability[key] || 0;
-  return `${monthName} ${year} (${rooms} rooms)`;
-};
+      const log = document.getElementById('log-header-grid');
+      const occupancyByMonth = new Map();   // 'YYYY-M' → a made-up occupancy, stable per month
+      document.getElementById('header-grid').getMonthHeaderCallback = ({ month, monthName, year }) => {
+        const key = `${year}-${month.getMonth()}`;
+        if (!occupancyByMonth.has(key)) occupancyByMonth.set(key, Math.floor(50 + Math.random() * 50));
+        const occupancy = occupancyByMonth.get(key);
+        const status = occupancy >= 90 ? '🔥' : occupancy >= 70 ? '📈' : '📉';
+        appendLogLine(log, { name: `${monthName} ${year}`, detail: { occupancy: `${occupancy}%` }, variant: 'success' });
+        return `${monthName} ${year} ${status} ${occupancy}%`;
+      };
 
-// Approach 2: monthHeaders from getMonthDataCallback
-picker.getMonthDataCallback = async ({ year, month }) => {
-  const data = await fetchAvailability(year, month);
-
-  const monthHeaders = new Map();
-  const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`; // 'YYYY-MM', 1-based
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  monthHeaders.set(monthKey, `${monthNames[month]} ${year} (${data.totalRooms} rooms)`);
-
-  return {
-    metadata: data.dateMetadata,
-    monthHeaders  // Custom headers returned with data
-  };
-};</code></pre></div>
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- beforeScrollCallback -->
@@ -541,741 +860,34 @@ picker.getMonthDataCallback = async ({ year, month }) => {
     <code>source</code>, <code>container</code> (<code>null</code> = the page) and <code>options</code>.
   </p>
 
-  <div class="code-block" data-language="js"><pre><code>picker.beforeScrollCallback = (ctx) => {
-  if (ctx.target === 'day') return { block: 'center' };
-  if (ctx.source === 'select') return false; // keep the rolls where the user left them
-};</code></pre></div>
-
-  <div class="grid">
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__footer">
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="log-before-scroll">Clear log</button>
+        </div>
+      </div>
+    </div>
     <div class="form-group">
-      <label>Date + time &mdash; open it, pick a time</label>
+      <label for="before-scroll">Date + time &mdash; open it, pick a time</label>
       <web-daterangepicker id="before-scroll" picker-mode="datetime"></web-daterangepicker>
       <small>The rolls centre on open; after a pick, the re-centring is skipped.</small>
-      <div id="log-before-scroll" class="log-panel log-panel--dark" style="--log-max-height: 200px" data-empty="Open the picker to see its scrolls..."></div>
     </div>
-  </div>
-</div>
+    <div id="log-before-scroll" class="log-panel log-panel--dark" style="--log-max-height: 200px" data-empty="Open the picker to see its scrolls..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
 
-<script type="module">
-  import { WebDaterangepickerElement } from './src/index.ts';
-  import { appendLogLine } from '@keenmate/web-components-devkit/examples';
-
-  if (!customElements.get('web-daterangepicker')) {
-    customElements.define('web-daterangepicker', WebDaterangepickerElement);
-  }
-
-  // Format a Date as YYYY-MM-DD in LOCAL time. Using Date.prototype.toISOString
-  // would return UTC, which shifts the result by ±1 day in non-UTC timezones —
-  // breaking lookups (badges land on the wrong day) and confusing log output.
-  const toLocalISO = (d) =>
-    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-  // One line per event in the kit's log format: time, name, the payload as JSON.
-  // variant: 'info' | 'success' | 'warning' | 'danger' (none = the default colour).
-  function logEvent(logId, eventName, data, variant) {
-    appendLogLine(document.getElementById(logId), { name: eventName, detail: data, variant });
-  }
-
-  // =================================================================
-  // Event Listening Examples
-  // =================================================================
-
-  const eventSingle = document.getElementById('event-single');
-  const eventRange = document.getElementById('event-range');
-
-  eventSingle.addEventListener('change', (e) => {
-    logEvent('event-log-single', 'change', {
-      formattedValue: e.detail.formattedValue,
-      date: e.detail.date.toISOString()
-    }, 'success');
-  });
-
-  eventRange.addEventListener('change', (e) => {
-    logEvent('event-log-range', 'change', {
-      formattedValue: e.detail.formattedValue,
-      dateRange: {
-        start: e.detail.dateRange.start.toISOString(),
-        end: e.detail.dateRange.end.toISOString()
-      }
-    }, 'success');
-  });
-
-  // The popover opened / closed (open / close events, any reason)
-  for (const [el, log] of [[eventSingle, 'event-log-single'], [eventRange, 'event-log-range']]) {
-    el.addEventListener('open', () => logEvent(log, 'open', {}, 'info'));
-    el.addEventListener('close', () => logEvent(log, 'close', {}, 'info'));
-  }
-
-  // Handler property (on* twin): receives the detail, not the CustomEvent
-  eventRange.onMonthChange = (detail) => {
-    logEvent('event-log-range', 'month-change', {
-      monthIndex: detail.monthIndex,
-      year: detail.year,
-      month: detail.month + 1,
-      visibleMonths: detail.visibleMonths.map(m => `${m.year}-${m.month + 1}`)
-    }, 'info');
-  };
-
-  // =================================================================
-  // Single Mode Examples
-  // =================================================================
-
-  // Example 1: Block Weekends
-  const singleBlockWeekends = document.getElementById('single-block-weekends');
-  singleBlockWeekends.beforeSelectCallback = ({ date, controller }) => {
-    const isWeekend = date.getDay() === 0 || date.getDay() === 6;
-    const dayName = date.toLocaleDateString('en-US', { weekday: 'long' });
-
-    logEvent('log-single-weekends',
-      isWeekend ? 'BLOCKED' : 'ALLOWED',
-      { date: toLocalISO(date), day: dayName },
-      isWeekend ? 'error' : 'success'
-    );
-
-    if (isWeekend) {
-      controller.showMessage('Weekends not allowed', { variant: 'danger' });
-      return false; // reject
-    }
-    // nothing returned = accept
-  };
-
-  // Example 2: Block Past Dates
-  const singleBlockPast = document.getElementById('single-block-past');
-  singleBlockPast.beforeSelectCallback = ({ date, controller }) => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const isPast = date < today;
-
-    logEvent('log-single-past',
-      isPast ? 'BLOCKED (past date)' : 'ALLOWED',
-      { date: toLocalISO(date) },
-      isPast ? 'error' : 'success'
-    );
-
-    if (isPast) {
-      controller.showMessage('Past dates not allowed', { variant: 'danger' });
-      return false;
-    }
-  };
-
-  // Example 3: Adjust to Business Day
-  const singleAdjustBusiness = document.getElementById('single-adjust-business');
-  singleAdjustBusiness.beforeSelectCallback = ({ date, controller }) => {
-    const day = date.getDay();
-    let adjusted = null;
-    let message = '';
-
-    if (day === 0) { // Sunday → Monday
-      adjusted = new Date(date);
-      adjusted.setDate(date.getDate() + 1);
-      message = 'Adjusted Sunday to Monday';
-    } else if (day === 6) { // Saturday → Monday
-      adjusted = new Date(date);
-      adjusted.setDate(date.getDate() + 2);
-      message = 'Adjusted Saturday to Monday';
-    }
-
-    logEvent('log-single-adjust',
-      adjusted ? 'ADJUSTED' : 'ACCEPTED',
-      {
-        original: toLocalISO(date),
-        adjusted: adjusted ? toLocalISO(adjusted) : null,
-        message
-      },
-      adjusted ? 'warning' : 'success'
-    );
-
-    if (adjusted) {
-      controller.showMessage(message, { variant: 'info' });
-      return adjusted; // accept this date instead
-    }
-  };
-
-  // Example 4: Async API Validation
-  const singleAsync = document.getElementById('single-async');
-  singleAsync.beforeSelectCallback = async ({ date, controller }) => {
-    logEvent('log-single-async', 'Validating...', { date: toLocalISO(date) }, 'info');
-
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 500));
-
-    // Simulate: block dates that are multiples of 5
-    const isBlocked = date.getDate() % 5 === 0;
-
-    logEvent('log-single-async',
-      isBlocked ? 'API: BLOCKED' : 'API: ALLOWED',
-      { date: toLocalISO(date) },
-      isBlocked ? 'error' : 'success'
-    );
-
-    if (isBlocked) {
-      controller.showMessage('Date unavailable per API', { variant: 'danger' });
-      return false;
-    }
-  };
-
-  // =================================================================
-  // Range Mode Examples
-  // =================================================================
-
-  // Example 5: Minimum Nights
-  const rangeMinNights = document.getElementById('range-min-nights');
-  rangeMinNights.beforeSelectCallback = ({ range, controller }) => {
-    const nights = Math.floor((range.end - range.start) / (1000 * 60 * 60 * 24));
-    const isValid = nights >= 2;
-
-    logEvent('log-range-min',
-      isValid ? 'ALLOWED' : 'BLOCKED (min 2 nights)',
-      {
-        start: toLocalISO(range.start),
-        end: toLocalISO(range.end),
-        nights
-      },
-      isValid ? 'success' : 'error'
-    );
-
-    if (!isValid) {
-      controller.showMessage('Minimum 2 nights required', { variant: 'danger' });
-      return false;
-    }
-  };
-
-  // Example 6: Maximum Nights (with markRangeInvalid)
-  const rangeMaxNights = document.getElementById('range-max-nights');
-  rangeMaxNights.beforeSelectCallback = ({ range, controller, markRangeInvalid }) => {
-    const nights = Math.floor((range.end - range.start) / (1000 * 60 * 60 * 24));
-    const isValid = nights <= 7;
-
-    logEvent('log-range-max',
-      isValid ? 'ALLOWED' : 'BLOCKED (max 7 nights)',
-      {
-        start: toLocalISO(range.start),
-        end: toLocalISO(range.end),
-        nights
-      },
-      isValid ? 'success' : 'error'
-    );
-
-    if (!isValid) {
-      // Keep the rejected range visible with error styling, explain, reject
-      markRangeInvalid();
-      controller.showMessage('Maximum 7 nights allowed', { variant: 'danger' });
-      return false;
-    }
-  };
-
-  // Example 7: Adjust End Date to Sunday
-  const rangeAdjustCheckout = document.getElementById('range-adjust-checkout');
-  rangeAdjustCheckout.beforeSelectCallback = ({ range, controller }) => {
-    const endDay = range.end.getDay();
-
-    if (endDay !== 0) { // Not Sunday
-      const adjusted = new Date(range.end);
-      const daysToSunday = 7 - endDay;
-      adjusted.setDate(range.end.getDate() + daysToSunday);
-
-      logEvent('log-range-adjust', 'ADJUSTED to Sunday',
-        {
-          start: toLocalISO(range.start),
-          originalEnd: toLocalISO(range.end),
-          adjustedEnd: toLocalISO(adjusted)
-        },
-        'warning'
-      );
-
-      controller.showMessage('Adjusted to Sunday checkout', { variant: 'info' });
-      return { start: range.start, end: adjusted }; // accept this range instead
-    }
-
-    logEvent('log-range-adjust', 'ACCEPTED (already Sunday)',
-      {
-        start: toLocalISO(range.start),
-        end: toLocalISO(range.end)
-      },
-      'success'
-    );
-  };
-
-  // Example 8: Async Availability Check (with custom HTML message)
-  const rangeAsync = document.getElementById('range-async');
-  rangeAsync.beforeSelectCallback = async ({ range, controller, markRangeInvalid }) => {
-    logEvent('log-range-async', 'Checking availability...', {
-      start: toLocalISO(range.start),
-      end: toLocalISO(range.end)
-    }, 'info');
-
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 800));
-
-    // Simulate: block if range is longer than 5 days
-    const nights = Math.floor((range.end - range.start) / (1000 * 60 * 60 * 24));
-    const isAvailable = nights <= 5;
-
-    logEvent('log-range-async',
-      isAvailable ? 'API: AVAILABLE' : 'API: NOT AVAILABLE',
-      {
-        start: toLocalISO(range.start),
-        end: toLocalISO(range.end),
-        nights
-      },
-      isAvailable ? 'success' : 'error'
-    );
-
-    if (!isAvailable) {
-      // Generate some fake "available" alternative ranges
-      const alt1Start = new Date(range.start);
-      const alt1End = new Date(range.start);
-      alt1End.setDate(alt1End.getDate() + 3);
-
-      const alt2Start = new Date(range.start);
-      alt2Start.setDate(alt2Start.getDate() + 7);
-      const alt2End = new Date(alt2Start);
-      alt2End.setDate(alt2End.getDate() + 4);
-
-      const formatDate = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
-      // A text message with one action button per alternative: onClick applies the range,
-      // then the 'action' event fires (source: 'message') and the message hides.
-      const useRange = (start, end) => () => {
-        rangeAsync.selectedRanges = [{ start, end }];
+      const log = document.getElementById('log-before-scroll');
+      document.getElementById('before-scroll').beforeScrollCallback = (ctx) => {
+        const what = ctx.target === 'day' ? ctx.date.toDateString() : `${ctx.timeField} ${ctx.timeValue}`;
+        if (ctx.source === 'select') {
+          appendLogLine(log, { name: `skipped (${ctx.source})`, detail: { what }, variant: 'danger' });
+          return false;   // keep the rolls where the user left them
+        }
+        appendLogLine(log, { name: `scroll (${ctx.source})`, detail: { what, block: ctx.options.block }, variant: 'success' });
+        if (ctx.target === 'day') return { block: 'center' };
       };
-      controller.showMessage(`Maximum 5 nights per booking — you requested ${nights}. Available alternatives:`, {
-        variant: 'danger',
-        actions: [
-          { id: 'use-alternative', text: `${formatDate(alt1Start)} - ${formatDate(alt1End)} (3 nights)`, onClick: useRange(alt1Start, alt1End) },
-          { id: 'use-alternative', text: `${formatDate(alt2Start)} - ${formatDate(alt2End)} (4 nights)`, onClick: useRange(alt2Start, alt2End) },
-        ],
-      });
 
-      markRangeInvalid();
-      return false;
-    }
-  };
-
-  // The action event (source: 'message') — a notification after the item's onClick applied the range
-  rangeAsync.addEventListener('action', (e) => {
-    if (e.detail.id !== 'use-alternative') return;
-    logEvent('log-range-async', 'ACTION', {
-      id: e.detail.id,
-      source: e.detail.source,
-      text: e.detail.item.text
-    }, 'info');
-  });
-
-  // =================================================================
-  // getMonthDataCallback / beforeMonthChangeCallback Examples (Performance Optimization)
-  // =================================================================
-
-  // Example 9: Bulk Metadata Loading (Hotel Pricing)
-  const monthBulkPricing = document.getElementById('month-bulk-pricing');
-
-  // Add custom styles for badge classes
-  monthBulkPricing.getCustomStylesCallback = () => `
-    .drp__badge-cell.available {
-      background-color: var(--drp-message-success-border);
-      color: var(--drp-message-success-color);
-      font-weight: 600;
-    }
-
-    .drp__badge-cell.sold-out {
-      background-color: var(--drp-message-danger-border);
-      color: var(--drp-message-danger-color);
-      font-weight: 600;
-    }
-  `;
-
-  // getMonthDataCallback runs on the initial open and after every month navigation
-  monthBulkPricing.getMonthDataCallback = async ({ year, month, monthIndex, firstVisibleDate, lastVisibleDate }) => {
-    const monthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-
-    logEvent('log-month-bulk', `📅 Loading ${monthName}...`, {
-      range: `${toLocalISO(firstVisibleDate)} to ${toLocalISO(lastVisibleDate)}`
-    }, 'info');
-
-    console.log(`[getMonthDataCallback] Loading ${monthName}`);
-    console.log(`  Visible range: ${toLocalISO(firstVisibleDate)} to ${toLocalISO(lastVisibleDate)}`);
-
-    // Simulate API call to fetch availability for entire month
-    await new Promise(resolve => setTimeout(resolve, 600));
-
-    // Build bulk metadata map (YYYY-MM-DD -> DateInfo)
-    const metadata = new Map();
-    let currentDate = new Date(firstVisibleDate);
-
-    while (currentDate <= lastVisibleDate) {
-      const dateKey = toLocalISO(currentDate);
-
-      // Example logic: weekends are more expensive
-      const isWeekend = currentDate.getDay() === 0 || currentDate.getDay() === 6;
-      const basePrice = isWeekend ? 250 : 150;
-
-      // Add some variation
-      const price = basePrice + Math.floor(Math.random() * 50);
-
-      // Some dates are unavailable (10% chance)
-      const available = Math.random() > 0.1;
-
-      metadata.set(dateKey, {
-        badgeText: available ? `$${price}` : '✕',
-        badgeClass: available ? 'available' : 'sold-out',
-        dayTooltip: available ? `$${price}/night - Available` : 'Sold out',
-        isDayDisabled: !available
-      });
-
-      currentDate.setDate(currentDate.getDate() + 1);
-    }
-
-    console.log(`  ✅ Loaded ${metadata.size} dates with pricing`);
-
-    logEvent('log-month-bulk', `✅ Loaded ${metadata.size} dates`, {
-      month: monthName,
-      available: Array.from(metadata.values()).filter(m => !m.isDayDisabled).length,
-      soldOut: Array.from(metadata.values()).filter(m => m.isDayDisabled).length
-    }, 'success');
-
-    return { metadata };
-  };
-
-  // Example 10: Block Future Navigation
-  const monthBlockFuture = document.getElementById('month-block-future');
-  monthBlockFuture.beforeMonthChangeCallback = async ({ year, month }) => {
-    const today = new Date();
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
-
-    // Calculate months from now
-    const targetMonthsFromNow = (year - currentYear) * 12 + (month - currentMonth);
-
-    const monthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-
-    logEvent('log-month-block',
-      `Checking ${monthName} (${targetMonthsFromNow} months from now)...`,
-      {},
-      'info'
-    );
-
-    // Simulate async check
-    await new Promise(resolve => setTimeout(resolve, 300));
-
-    // Block if more than 2 months in the future
-    if (targetMonthsFromNow > 2) {
-      logEvent('log-month-block',
-        `🚫 BLOCKED: ${monthName}`,
-        { reason: 'Cannot navigate more than 2 months into the future' },
-        'error'
-      );
-
-      console.warn(`[beforeMonthChangeCallback] Blocked navigation to ${monthName}`);
-
-      return false; // block the navigation
-    }
-
-    logEvent('log-month-block',
-      `✅ ALLOWED: ${monthName}`,
-      { monthsFromNow: targetMonthsFromNow },
-      'success'
-    );
-    // nothing returned = navigation continues
-  };
-
-  // =================================================================
-  // Example 11: Unified 3×2 Grid with Anchor Index 2
-  // =================================================================
-  const unifiedGridExample = document.getElementById('unified-grid-example');
-
-  // Add custom styles for badge classes
-  unifiedGridExample.getCustomStylesCallback = () => `
-    .drp__badge-cell.available {
-      background-color: var(--drp-message-success-border);
-      color: var(--drp-message-success-color);
-      font-weight: 600;
-    }
-
-    .drp__badge-cell.sold-out {
-      background-color: var(--drp-message-danger-border);
-      color: var(--drp-message-danger-color);
-      font-weight: 600;
-    }
-  `;
-
-  // Gate: block navigation beyond ±3 months from today
-  unifiedGridExample.beforeMonthChangeCallback = ({ year, month }) => {
-    const anchorMonthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-    const today = new Date();
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
-    const targetMonthsFromNow = (year - currentYear) * 12 + (month - currentMonth);
-
-    if (targetMonthsFromNow < -3 || targetMonthsFromNow > 3) {
-      logEvent('log-unified-grid', `🚫 BLOCKED: ${anchorMonthName}`, {
-        reason: 'Cannot navigate beyond ±3 months from today',
-        monthsFromNow: targetMonthsFromNow
-      }, 'danger');
-
-      console.warn(`[Unified Grid] Navigation blocked: ${targetMonthsFromNow} months from now (limit: ±3)`);
-
-      return false;
-    }
-  };
-
-  // Data: one call for the whole 6-month grid (unified navigation)
-  unifiedGridExample.getMonthDataCallback = async ({ year, month, monthIndex, firstVisibleDate, lastVisibleDate }) => {
-    const anchorMonthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-
-    logEvent('log-unified-grid', `📅 Loading unified grid (anchor: ${anchorMonthName})...`, {
-      range: `${toLocalISO(firstVisibleDate)} to ${toLocalISO(lastVisibleDate)}`,
-      anchorIndex: monthIndex
-    }, 'info');
-
-    console.log(`[Unified Grid] Anchor: ${anchorMonthName} (index ${monthIndex})`);
-    console.log(`  Full range: ${toLocalISO(firstVisibleDate)} to ${toLocalISO(lastVisibleDate)}`);
-
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 700));
-
-    // Generate metadata for entire visible range (all 6 months)
-    const metadata = new Map();
-    let currentDate = new Date(firstVisibleDate);
-
-    while (currentDate <= lastVisibleDate) {
-      const dateKey = toLocalISO(currentDate);
-      const isWeekend = currentDate.getDay() === 0 || currentDate.getDay() === 6;
-      const basePrice = isWeekend ? 280 : 180;
-      const price = basePrice + Math.floor(Math.random() * 70);
-      const available = Math.random() > 0.15;
-
-      metadata.set(dateKey, {
-        badgeText: available ? `$${price}` : '✕',
-        badgeClass: available ? 'available' : 'sold-out',
-        dayTooltip: available ? `$${price}/night` : 'Unavailable',
-        isDayDisabled: !available
-      });
-
-      currentDate.setDate(currentDate.getDate() + 1);
-    }
-
-    console.log(`  ✅ Loaded ${metadata.size} dates across 6 months`);
-
-    logEvent('log-unified-grid', `✅ Loaded ${metadata.size} dates`, {
-      anchorMonth: anchorMonthName,
-      available: Array.from(metadata.values()).filter(m => !m.isDayDisabled).length,
-      unavailable: Array.from(metadata.values()).filter(m => m.isDayDisabled).length
-    }, 'success');
-
-    return { metadata };
-  };
-
-  // =================================================================
-  // Custom Month Headers Examples
-  // =================================================================
-
-  // Example: Working Days Count in Headers
-  const headerCallback = document.getElementById('header-callback');
-
-  // Helper to format date as YYYY-MM-DD (local timezone, no UTC shift)
-  function formatDateKey(date) {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-
-  // Generate special days dynamically relative to current date
-  // This ensures the demo always has visible holidays regardless of when viewed
-  function generateSpecialDays() {
-    const specialDays = new Set();
-    const today = new Date();
-    const currentYear = today.getFullYear();
-    const currentMonth = today.getMonth();
-
-    // For current month and surrounding months (±3 to +6), add some "holidays"
-    for (let offset = -3; offset <= 6; offset++) {
-      const targetDate = new Date(currentYear, currentMonth + offset, 1);
-      const year = targetDate.getFullYear();
-      const month = targetDate.getMonth();
-
-      // Add 15th of each month as a "company day off"
-      specialDays.add(formatDateKey(new Date(year, month, 15)));
-
-      // Add last Friday of each month as "monthly review day"
-      const lastDay = new Date(year, month + 1, 0);
-      while (lastDay.getDay() !== 5) lastDay.setDate(lastDay.getDate() - 1);
-      specialDays.add(formatDateKey(lastDay));
-
-      // Add first Monday of each month as "planning day"
-      const firstDay = new Date(year, month, 1);
-      while (firstDay.getDay() !== 1) firstDay.setDate(firstDay.getDate() + 1);
-      specialDays.add(formatDateKey(firstDay));
-    }
-    return specialDays;
-  }
-
-  const specialDays = generateSpecialDays();
-
-  // Custom styles for working day and special day highlighting
-  headerCallback.getCustomStylesCallback = () => `
-    .drp__day.working-day {
-      background-color: var(--drp-message-success-bg);
-    }
-    .drp__day.special-day {
-      background-color: var(--drp-message-warning-border);
-    }
-  `;
-
-  // Calculate working days for a month
-  function getWorkingDays(year, month) {
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    let workingDays = 0;
-
-    for (let day = 1; day <= daysInMonth; day++) {
-      const date = new Date(year, month, day);
-      const dayOfWeek = date.getDay();
-      const dateStr = formatDateKey(date);
-
-      // Mon-Fri (1-5) and not a special day
-      if (dayOfWeek >= 1 && dayOfWeek <= 5 && !specialDays.has(dateStr)) {
-        workingDays++;
-      }
-    }
-    return workingDays;
-  }
-
-  headerCallback.getMonthHeaderCallback = ({ month, monthName, year }) => {
-    const monthNum = month.getMonth();
-    const workingDays = getWorkingDays(year, monthNum);
-    const monthStr = String(monthNum + 1).padStart(2, '0');
-    logEvent('log-header-callback', `Header: ${monthStr}/${year}`, { workingDays }, 'success');
-    return `${monthStr}/${year} ${workingDays}WD`;
-  };
-
-  // Mark working days and special days with colors
-  headerCallback.getMonthDataCallback = ({ firstVisibleDate, lastVisibleDate }) => {
-    const metadata = new Map();
-    const current = new Date(firstVisibleDate);
-    const endDate = new Date(lastVisibleDate);
-
-    while (current <= endDate) {
-      const dateStr = formatDateKey(current);
-      const dayOfWeek = current.getDay();
-      const isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
-      const isSpecialDay = specialDays.has(dateStr);
-
-      if (isWeekday && !isSpecialDay) {
-        // Working day - light green
-        metadata.set(dateStr, { dayClass: 'working-day' });
-      } else if (isSpecialDay) {
-        // Special non-working day - amber/yellow
-        metadata.set(dateStr, {
-          dayClass: 'special-day',
-          dayTooltip: 'Non-working day'
-        });
-      }
-      current.setDate(current.getDate() + 1);
-    }
-
-    return { metadata };
-  };
-
-  // Example: monthHeaders from getMonthDataCallback
-  const headerAsync = document.getElementById('header-async');
-
-  // Custom styles for badge classes
-  headerAsync.getCustomStylesCallback = () => `
-    .drp__badge-cell.rooms-high {
-      background-color: var(--drp-message-success-border);
-      color: var(--drp-message-success-color);
-    }
-    .drp__badge-cell.rooms-low {
-      background-color: var(--drp-message-warning-border);
-      color: var(--drp-message-warning-color);
-    }
-    .drp__badge-cell.rooms-none {
-      background-color: var(--drp-message-danger-border);
-      color: var(--drp-message-danger-color);
-    }
-  `;
-
-  headerAsync.getMonthDataCallback = async ({ year, month, firstVisibleDate, lastVisibleDate }) => {
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-    logEvent('log-header-async', `Loading ${monthNames[month]} ${year}...`, {}, 'info');
-
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 400));
-
-    // Generate metadata
-    const metadata = new Map();
-    const monthHeaders = new Map();
-    let totalRooms = 0;
-
-    const currentDate = new Date(firstVisibleDate);
-    while (currentDate <= lastVisibleDate) {
-      const dateKey = toLocalISO(currentDate);
-      const rooms = Math.floor(Math.random() * 20);
-      totalRooms += rooms;
-
-      metadata.set(dateKey, {
-        badgeText: rooms > 0 ? `${rooms}` : '✕',
-        badgeClass: rooms >= 10 ? 'rooms-high' : rooms > 0 ? 'rooms-low' : 'rooms-none',
-        dayTooltip: `${rooms} rooms available`
-      });
-
-      currentDate.setDate(currentDate.getDate() + 1);
-    }
-
-    // Set month header with loaded data (key: YYYY-MM, 1-based month)
-    const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
-    monthHeaders.set(monthKey, `${monthNames[month]} ${year} (${totalRooms} total)`);
-
-    logEvent('log-header-async', `Loaded`, { header: monthHeaders.get(monthKey) }, 'success');
-
-    return { metadata, monthHeaders };
-  };
-
-  // Example: Block Navigation
-  const headerBlock = document.getElementById('header-block');
-  const todayForBlock = new Date();
-  const maxMonthForBlock = new Date(todayForBlock.getFullYear(), todayForBlock.getMonth() + 3, 1);
-
-  headerBlock.beforeMonthChangeCallback = ({ year, month }) => {
-    const targetDate = new Date(year, month, 1);
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-    if (targetDate > maxMonthForBlock) {
-      logEvent('log-header-block', `BLOCKED: ${monthNames[month]} ${year}`, { reason: 'Too far ahead' }, 'danger');
-      return false; // block
-    }
-
-    logEvent('log-header-block', `Allowed: ${monthNames[month]} ${year}`, {}, 'success');
-  };
-
-  // Example: Grid with Occupancy
-  const headerGrid = document.getElementById('header-grid');
-  const occupancyRates = {
-    '2025-00': 78, '2025-01': 65, '2025-02': 82,
-    '2025-03': 91, '2025-04': 88, '2025-05': 95,
-    '2025-06': 98, '2025-07': 97, '2025-08': 85,
-    '2025-09': 72, '2025-10': 68, '2025-11': 89
-  };
-
-  headerGrid.getMonthHeaderCallback = ({ month, monthName, year }) => {
-    const key = `${year}-${String(month.getMonth()).padStart(2, '0')}`;
-    const occupancy = occupancyRates[key] || Math.floor(50 + Math.random() * 50);
-    const status = occupancy >= 90 ? '🔥' : occupancy >= 70 ? '📈' : '📉';
-    logEvent('log-header-grid', `${monthName} ${year}`, { occupancy: `${occupancy}%` }, 'success');
-    return `${monthName} ${year} ${status} ${occupancy}%`;
-  };
-  // EV07: beforeScrollCallback
-  const beforeScroll = document.getElementById('before-scroll');
-  beforeScroll.beforeScrollCallback = (ctx) => {
-    const what = ctx.target === 'day' ? ctx.date.toDateString() : `${ctx.timeField} ${ctx.timeValue}`;
-    if (ctx.source === 'select') {
-      logEvent('log-before-scroll', `skipped (${ctx.source})`, { what }, 'danger');
-      return false;
-    }
-    logEvent('log-before-scroll', `scroll (${ctx.source})`, { what, block: ctx.options.block }, 'success');
-    if (ctx.target === 'day') return { block: 'center' };
-  };
-</script>
+    </script>
+  </kmwc-demo>
+</div>
