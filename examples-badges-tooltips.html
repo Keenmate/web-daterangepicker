@@ -16,15 +16,13 @@
   }
 </style>
 
-<p class="description">
-  Comprehensive guide to displaying badges, tooltips, and special date indicators using the date range picker component.
-</p>
-
 <!-- Overview Section -->
 <div class="card">
 <h2>BT01 · Overview: Three Ways to Add Badges & Tooltips</h2>
 <p>
   The component provides multiple approaches to display badges and tooltips, each with different use cases and capabilities.
+  Every demo below keeps its dates around today. The badge colours come from <code>examples-data/badge-styles.js</code>:
+  CSS handed to each picker's shadow root through <code>getCustomStylesCallback</code>, read from its <code>--drp-message-*</code> tokens.
 </p>
 
 <table class="reference-table">
@@ -75,103 +73,176 @@
 <h2>BT02 · Static Special Dates Array</h2>
 <p>
   The simplest approach: define an array of special dates with labels, tooltips, and CSS classes.
-  Perfect for holidays, events, and other dates known at initialization time.
+  Perfect for holidays, events, and other dates known at initialization time. The cottage marks its
+  booked stays through <code>getDateMetadataCallback</code> instead (disabled, with a 🔒 badge).
 </p>
 
-<h3>Basic Usage</h3>
-<div class="grid">
-  <div class="form-group">
-    <label>Holiday Calendar</label>
-    <web-daterangepicker id="holidays-demo" visible-month-count="2" placeholder="YYYY-MM-DD"></web-daterangepicker>
-    <small>Holidays marked with emojis and custom styling</small>
+<kmwc-demo>
+  <div class="grid">
+    <div class="form-group">
+      <label for="holidays-demo">Holiday Calendar</label>
+      <web-daterangepicker id="holidays-demo" visible-month-count="2" placeholder="YYYY-MM-DD"></web-daterangepicker>
+      <small>Holidays marked with emojis and custom styling</small>
+    </div>
+    <div class="form-group">
+      <label for="cottage-demo">Cottage Booking Example</label>
+      <web-daterangepicker id="cottage-demo" selection-mode="range" visible-month-count="2" placeholder="Select dates"></web-daterangepicker>
+      <small>Some dates are already booked (disabled)</small>
+    </div>
   </div>
+  <script type="module" data-kmwc-show="holidays">
+    import { EVENT_BADGE_STYLES } from './examples-data/badge-styles.js';
+    import { getIsoDateFromToday } from './examples-data/dates.js';
 
-  <div class="form-group">
-    <label>Cottage Booking Example</label>
-    <web-daterangepicker id="cottage-demo" selection-mode="range" visible-month-count="2" placeholder="Select dates"></web-daterangepicker>
-    <small>Some dates are already booked (disabled)</small>
-  </div>
-</div>
+    const picker = document.getElementById('holidays-demo');
+    picker.getCustomStylesCallback = () => EVENT_BADGE_STYLES;
+    picker.specialDates = [
+      { date: getIsoDateFromToday(-14), badgeClass: 'event', badgeText: '🎂', badgeTooltip: 'Birthday' },
+      { date: getIsoDateFromToday(-10), badgeClass: 'holiday', badgeText: '🎵', badgeTooltip: 'Concert' },
+      { date: getIsoDateFromToday(-5), badgeClass: 'event', badgeText: '🥳', badgeTooltip: 'Party' },
+      { date: getIsoDateFromToday(-2), badgeClass: 'holiday', badgeText: '🎉', badgeTooltip: 'Celebration' },
+      { date: getIsoDateFromToday(0), badgeClass: 'holiday', badgeText: '⭐', badgeTooltip: 'Today' },
+      { date: getIsoDateFromToday(3), badgeClass: 'event', badgeText: '☕', badgeTooltip: 'Coffee Meeting' },
+      { date: getIsoDateFromToday(7), badgeClass: 'event', badgeText: '🎤', badgeTooltip: 'Karaoke Night' },
+      { date: getIsoDateFromToday(12), badgeClass: 'holiday', badgeText: '🍕', badgeTooltip: 'Pizza Night' },
+      { date: getIsoDateFromToday(18), badgeClass: 'event', badgeText: '🎬', badgeTooltip: 'Movie Night' },
+    ];
+  </script>
+  <script type="module" data-kmwc-show="cottage">
+    import { getIsoDateFromToday } from './examples-data/dates.js';
 
-<div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('holidays-demo');
-picker.specialDates = [
-  { date: '2025-12-25', badgeClass: 'holiday', badgeText: '🎄', badgeTooltip: 'Christmas Day' },
-  { date: '2025-01-01', badgeClass: 'holiday', badgeText: '🎉', badgeTooltip: 'New Year\'s Day' },
-  { date: '2025-07-04', badgeClass: 'holiday', badgeText: '🎆', badgeTooltip: 'Independence Day' }
-];</code></pre></div>
+    const picker = document.getElementById('cottage-demo');
+    picker.getCustomStylesCallback = () => `
+      .drp__badge-cell.booked {
+        background-color: var(--drp-primary-bg) !important;
+        color: var(--drp-text-primary) !important;
+        border: 1px solid var(--drp-border-color) !important;
+        font-weight: 600;
+      }
+    `;
+
+    // The stays already booked (ISO strings compare in date order).
+    const bookedRanges = [[-18, -12], [-4, 2], [15, 22]].map(([start, end]) => ({ start: getIsoDateFromToday(start), end: getIsoDateFromToday(end) }));
+    picker.getDateMetadataCallback = ({ dateString }) =>
+      bookedRanges.some(({ start, end }) => dateString >= start && dateString <= end)
+        ? { isDayDisabled: true, badgeClass: 'booked', badgeText: '🔒', badgeTooltip: 'Already booked', dayTooltip: 'This date is not available' }
+        : null;
+  </script>
+</kmwc-demo>
 </div>
 
 <!-- Badge Implementation Methods -->
 <div class="card">
 <h2>BT03 · Badge Implementation Methods</h2>
 <p>
-  Four different technical approaches for displaying badges above dates. Choose the method that fits your use case.
+  Four different technical approaches for displaying badges above dates. Choose the method that fits your use case;
+  each one shows its script.
 </p>
 
-<div class="grid">
-  <!-- Method 1: Static specialDates Array -->
+<kmwc-demo>
   <div class="form-group">
-    <label>1. Static Data</label>
+    <label for="method-static">1. Static Data</label>
     <web-daterangepicker id="method-static" visible-month-count="1" placeholder="Select date"></web-daterangepicker>
     <small><strong>Best for:</strong> Known dates defined at initialization (holidays, events)</small>
     <span class="note info method-note">Uses: <code>specialDates</code> array property</span>
   </div>
+  <script type="module" data-kmwc-show>
+    import { getIsoDateFromToday } from './examples-data/dates.js';
 
-  <!-- Method 2: Dynamic Callback -->
+    document.getElementById('method-static').specialDates = [
+      { date: getIsoDateFromToday(-3), badgeText: '🎂', badgeTooltip: 'Birthday' },
+      { date: getIsoDateFromToday(2), badgeText: '🥳', badgeTooltip: 'Party' },
+      { date: getIsoDateFromToday(9), badgeText: '🎤', badgeTooltip: 'Karaoke' },
+      { date: getIsoDateFromToday(15), badgeText: '🎬', badgeTooltip: 'Movie Night' },
+    ];
+  </script>
+</kmwc-demo>
+
+<kmwc-demo>
   <div class="form-group">
-    <label>2. Dynamic Calculation</label>
+    <label for="method-dynamic">2. Dynamic Calculation</label>
     <web-daterangepicker id="method-dynamic" visible-month-count="1" placeholder="Select date"></web-daterangepicker>
     <small><strong>Best for:</strong> Computed values based on date properties (pricing, availability)</small>
     <span class="note info method-note">Uses: <code>getDateMetadataCallback</code></span>
   </div>
+  <script type="module" data-kmwc-show>
+    import { PRICE_BADGE_STYLES } from './examples-data/badge-styles.js';
 
-  <!-- Method 3: Member Mapping -->
+    const picker = document.getElementById('method-dynamic');
+    picker.getCustomStylesCallback = () => PRICE_BADGE_STYLES;
+    picker.getDateMetadataCallback = ({ date }) => {
+      // Weekends cost more, every 7th of the month is in high demand.
+      let price = (date.getDay() === 0 || date.getDay() === 6) ? 220 : 150;
+      if (date.getDate() % 7 === 0) price += 30;
+      const tier = price >= 220 ? 'price-high' : price >= 180 ? 'price-medium' : 'price-low';
+      return { badgeText: `$${price}`, badgeClass: `badge-number ${tier}`, badgeTooltip: `Nightly rate: $${price}` };
+    };
+  </script>
+</kmwc-demo>
+
+<kmwc-demo>
   <div class="form-group">
-    <label>3. Custom Data Structure</label>
+    <label for="method-mapping">3. Custom Data Structure</label>
     <web-daterangepicker id="method-mapping" visible-month-count="1" placeholder="Select date"></web-daterangepicker>
     <small><strong>Best for:</strong> Integrating existing data without reshaping (legacy systems, APIs)</small>
     <span class="note info method-note">Uses: <code>badgeMemberMapping</code> with custom data</span>
   </div>
+  <script type="module" data-kmwc-show>
+    import { EVENT_BADGE_STYLES } from './examples-data/badge-styles.js';
+    import { getIsoDateFromToday } from './examples-data/dates.js';
 
-  <!-- Method 4: HTML Tooltips -->
+    const picker = document.getElementById('method-mapping');
+    picker.getCustomStylesCallback = () => EVENT_BADGE_STYLES;
+
+    // The members name the properties of data from another system.
+    picker.dateMember = 'eventDate';
+    picker.badgeTextMember = 'icon';
+    picker.badgeTooltipMember = 'label';
+    picker.badgeClassMember = 'category';
+    picker.isDayDisabledMember = 'unavailable';
+    picker.specialDates = [
+      { id: 1, eventDate: getIsoDateFromToday(-3), icon: '🎄', label: 'Office Party', category: 'holiday', unavailable: true },
+      { id: 2, eventDate: getIsoDateFromToday(0), icon: '🥳', label: 'Today', category: 'holiday', unavailable: true },
+      { id: 3, eventDate: getIsoDateFromToday(4), icon: '📅', label: 'Team Meeting', category: 'event' },
+      { id: 4, eventDate: getIsoDateFromToday(9), icon: '🏖️', label: 'Company Retreat', category: 'event', unavailable: true },
+      { id: 5, eventDate: getIsoDateFromToday(14), icon: '🎂', label: 'Birthday Party', category: 'event' },
+    ];
+  </script>
+</kmwc-demo>
+
+<kmwc-demo>
   <div class="form-group">
-    <label>4. Rich Tooltips</label>
+    <label for="method-tooltips">4. Rich Tooltips</label>
     <web-daterangepicker id="method-tooltips" visible-month-count="1" placeholder="Select date"></web-daterangepicker>
     <small><strong>Best for:</strong> Complex tooltip content with HTML formatting</small>
     <span class="note info method-note">Uses: <code>getBadgeTooltipCallback</code></span>
   </div>
-</div>
+  <script type="module" data-kmwc-show>
+    import { EVENT_BADGE_STYLES } from './examples-data/badge-styles.js';
+    import { getIsoDateFromToday } from './examples-data/dates.js';
 
-<div class="code-block" data-language="js"><pre><code>// Method 1: Static Array
-picker.specialDates = [
-  { date: '2025-12-25', badgeText: '🎄', badgeTooltip: 'Christmas' }
-];
+    const picker = document.getElementById('method-tooltips');
+    picker.getCustomStylesCallback = () => EVENT_BADGE_STYLES;
 
-// Method 2: Dynamic Calculation with Custom Styles
-picker.getCustomStylesCallback = () => {
-  return `.price-high { background: var(--drp-message-danger-border); color: var(--drp-message-danger-color); }
-          .price-low { background: var(--drp-message-success-border); color: var(--drp-message-success-color); }`;
-};
-picker.getDateMetadataCallback = ({ date }) => {
-  const price = (date.getDay() === 0 || date.getDay() === 6) ? 220 : 150;
-  const priceClass = price >= 220 ? 'price-high' : 'price-low';
-  return { badgeText: `$${price}`, badgeClass: `badge-number ${priceClass}` };
-};
+    const events = [
+      { date: getIsoDateFromToday(2), badgeText: '📅', badgeClass: 'event', badgeTooltip: 'Team Meeting',
+        html: '<strong>Team Meeting</strong><br>⏰ 2:00 PM - 3:30 PM<br>📍 Conference Room A<br>👥 All hands required' },
+      { date: getIsoDateFromToday(7), badgeText: '🎉', badgeClass: 'event', badgeTooltip: 'Company Party',
+        html: '<strong>Company Party</strong><br>🎊 Annual celebration<br>⏰ 7:00 PM onwards<br>📍 Main Hall' },
+      { date: getIsoDateFromToday(12), badgeText: '💼', badgeClass: 'event', badgeTooltip: 'Q4 Review',
+        html: '<strong>Q4 Review</strong><br>📊 Quarterly results<br>⏰ 10:00 AM - 12:00 PM<br>💻 Virtual meeting' },
+      { date: getIsoDateFromToday(18), badgeText: '🎄', badgeClass: 'holiday', badgeTooltip: 'Office Closed',
+        html: '<strong>Office Closed</strong><br>🎁 Holiday party at 3pm<br>🍽️ Catered lunch' },
+      { date: getIsoDateFromToday(24), badgeText: '🥳', badgeClass: 'holiday', badgeTooltip: 'Office Closed',
+        html: '<strong>Office Closed</strong><br>🎉 End-of-year celebration<br>🎆 Fireworks at midnight' },
+    ];
+    picker.specialDates = events;
 
-// Method 3: Member Mapping
-picker.dateMember = 'eventDate';
-picker.badgeTextMember = 'icon';
-picker.specialDates = [
-  { id: 1, eventDate: '2025-12-25', icon: '🎄', label: 'Christmas' }
-];
-
-// Method 4: HTML Tooltips
-picker.specialDates = [
-  { date: '2025-12-25', badgeText: '🎄', badgeClass: 'holiday' }
-];
-picker.getBadgeTooltipCallback = (data) => {
-  return '&lt;strong&gt;Christmas Day&lt;/strong&gt;&lt;br&gt;🎁 Gift exchange&lt;br&gt;🍽️ Family dinner';
-};</code></pre></div>
+    // HTML tooltips, keyed by the same dates (HTML: only trusted content).
+    const richTooltips = Object.fromEntries(events.map((event) => [event.date, event.html]));
+    picker.getBadgeTooltipCallback = (data) => richTooltips[data.dateString] || `<strong>${data.dateString}</strong>`;
+  </script>
+</kmwc-demo>
 </div>
 
 <!-- Method 5: Async data on month change -->
@@ -186,31 +257,46 @@ picker.getBadgeTooltipCallback = (data) => {
   availability (mocked with a 600&nbsp;ms delay) and fills in price badges.
 </p>
 
-<div class="form-group">
-  <label>Availability &amp; pricing, loaded on demand</label>
-  <web-daterangepicker id="method-async" visible-month-count="2" placeholder="Select a range"></web-daterangepicker>
-  <small><strong>Best for:</strong> API-driven badges — one request per month instead of a per-day callback.</small>
-  <span class="note info method-note">Uses: <code>getMonthDataCallback</code></span>
-</div>
+<kmwc-demo>
+  <div class="form-group">
+    <label for="method-async">Availability &amp; pricing, loaded on demand</label>
+    <web-daterangepicker id="method-async" visible-month-count="2" placeholder="Select a range"></web-daterangepicker>
+    <small><strong>Best for:</strong> API-driven badges — one request per month instead of a per-day callback.</small>
+    <span class="note info method-note">Uses: <code>getMonthDataCallback</code></span>
+  </div>
+  <script type="module" data-kmwc-show>
+    import { PRICE_BADGE_STYLES } from './examples-data/badge-styles.js';
+    import { getIsoDate } from './examples-data/dates.js';
 
-<div class="code-block" data-language="js" data-kmwc-snippet><pre><code>picker.getMonthDataCallback = async ({ firstVisibleDate, lastVisibleDate }) => {
-  // One request for the whole visible grid (may include adjacent-month days).
-  const days = await fetchAvailability(firstVisibleDate, lastVisibleDate);
+    const picker = document.getElementById('method-async');
+    picker.getCustomStylesCallback = () => PRICE_BADGE_STYLES;
 
-  // Key each entry by a local 'YYYY-MM-DD' string — the same key the picker
-  // uses internally.
-  const metadata = new Map();
-  days.forEach(d => metadata.set(d.date, {
-    isDayDisabled: d.available === 0,
-    badgeText:  d.available === 0 ? '✕' : `$${d.price}`,
-    badgeClass: d.available === 0 ? 'badge-number price-high' : 'badge-number price-low',
-    badgeTooltip: d.available === 0 ? 'Sold out — no rooms left' : `${d.available} rooms · $${d.price}/night`
-  }));
+    // The mocked API: availability and price for every day in [start, end], after 600 ms.
+    // Every ~9th day is sold out; weekends cost more.
+    const fetchAvailability = (start, end) => new Promise((resolve) => setTimeout(() => {
+      const days = [];
+      for (const cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
+        const isWeekend = cursor.getDay() === 0 || cursor.getDay() === 6;
+        days.push({ date: getIsoDate(cursor), available: cursor.getDate() % 9 === 0 ? 0 : (isWeekend ? 4 : 12), price: isWeekend ? 220 : 150 });
+      }
+      resolve(days);
+    }, 600));
 
-  // Merged into the picker's cache and used instead of a per-day callback.
-  // (To refuse a navigation instead, return false from beforeMonthChangeCallback.)
-  return { metadata };
-};</code></pre></div>
+    // One request for the whole visible grid; the metadata is keyed by the local 'YYYY-MM-DD'.
+    picker.getMonthDataCallback = async ({ firstVisibleDate, lastVisibleDate }) => {
+      const days = await fetchAvailability(firstVisibleDate, lastVisibleDate);
+      const metadata = new Map(days.map((day) => [day.date, {
+        isDayDisabled: day.available === 0,
+        badgeText: day.available === 0 ? '✕' : `$${day.price}`,
+        badgeClass: day.available === 0 ? 'badge-number price-high' : 'badge-number price-low',
+        badgeTooltip: day.available === 0 ? 'Sold out — no rooms left' : `${day.available} rooms · $${day.price}/night`,
+      }]));
+      // Merged into the picker's cache and used instead of a per-day callback.
+      // (To refuse a navigation instead, return false from beforeMonthChangeCallback.)
+      return { metadata };
+    };
+  </script>
+</kmwc-demo>
 
 <div class="note info">
   <strong>Why this and not <code>getDateMetadataCallback</code>?</strong>
@@ -228,34 +314,41 @@ picker.getBadgeTooltipCallback = (data) => {
   to tell the picker which properties contain the date, badge text, tooltips, etc.
 </p>
 
-<div class="form-group">
-  <label>Custom Data Structure with Member Mapping</label>
-  <web-daterangepicker id="member-mapping-example" visible-month-count="2" placeholder="Select date"></web-daterangepicker>
-  <small>This example uses a custom data structure with properties like 'displayDate', 'icon', 'description', etc.</small>
-</div>
+<kmwc-demo>
+  <div class="form-group">
+    <label for="member-mapping-example">Custom Data Structure with Member Mapping</label>
+    <web-daterangepicker id="member-mapping-example" visible-month-count="2" placeholder="Select date"></web-daterangepicker>
+    <small>This example uses a custom data structure with properties like 'displayDate', 'icon', 'description', etc.</small>
+  </div>
+  <script type="module" data-kmwc-show>
+    import { EVENT_BADGE_STYLES } from './examples-data/badge-styles.js';
+    import { getIsoDateFromToday } from './examples-data/dates.js';
 
-<div class="code-block" data-language="js" data-kmwc-snippet><pre><code>// Your existing data structure (no need to reshape!)
-const myHolidays = [
-  { id: 1, displayDate: '2025-12-25', icon: '🎄', description: 'Christmas - Office Closed', style: 'holiday', disabled: true },
-  { id: 2, displayDate: '2025-12-31', icon: '🥳', description: 'New Year Eve - Office Closed', style: 'holiday', disabled: true },
-  { id: 3, displayDate: '2025-07-04', icon: '🎆', description: 'Independence Day', style: 'event', disabled: true },
-  { id: 4, displayDate: '2025-01-01', icon: '🎊', description: 'New Year Day - Office Closed', style: 'holiday', disabled: true },
-  { id: 5, displayDate: '2025-02-14', icon: '💝', description: 'Valentine\'s Day', style: 'event', disabled: false },
-  { id: 6, displayDate: '2025-11-27', icon: '🦃', description: 'Thanksgiving - Office Closed', style: 'holiday', disabled: true },
-  { id: 7, displayDate: '2025-11-28', icon: '🛍️', description: 'Black Friday', style: 'event', disabled: false }
-];
+    // Your existing data structure (no need to reshape!)
+    const myHolidays = [
+      { id: 1, displayDate: getIsoDateFromToday(-7), icon: '🎄', description: 'Office Closed', style: 'holiday', disabled: true },
+      { id: 2, displayDate: getIsoDateFromToday(-3), icon: '🥳', description: 'Team Party', style: 'holiday', disabled: true },
+      { id: 3, displayDate: getIsoDateFromToday(2), icon: '🎆', description: 'Launch Day', style: 'event', disabled: true },
+      { id: 4, displayDate: getIsoDateFromToday(5), icon: '🎊', description: 'Office Closed', style: 'holiday', disabled: true },
+      { id: 5, displayDate: getIsoDateFromToday(8), icon: '💝', description: 'Anniversary', style: 'event', disabled: false },
+      { id: 6, displayDate: getIsoDateFromToday(13), icon: '🦃', description: 'Office Closed', style: 'holiday', disabled: true },
+      { id: 7, displayDate: getIsoDateFromToday(16), icon: '🛍️', description: 'Sale Day', style: 'event', disabled: false },
+    ];
 
-const picker = document.getElementById('member-mapping-example');
+    const picker = document.getElementById('member-mapping-example');
+    picker.getCustomStylesCallback = () => EVENT_BADGE_STYLES;
 
-// Map your property names to picker fields
-picker.dateMember = 'displayDate';          // Which property contains the date
-picker.badgeTextMember = 'icon';            // Which property contains the badge text
-picker.badgeClassMember = 'style';          // Which property contains the CSS class
-picker.badgeTooltipMember = 'description';  // Which property contains the tooltip
-picker.isDayDisabledMember = 'disabled';       // Which property contains the disabled flag
+    // Map your property names to picker fields
+    picker.dateMember = 'displayDate';          // Which property contains the date
+    picker.badgeTextMember = 'icon';            // Which property contains the badge text
+    picker.badgeClassMember = 'style';          // Which property contains the CSS class
+    picker.badgeTooltipMember = 'description';  // Which property contains the tooltip
+    picker.isDayDisabledMember = 'disabled';    // Which property contains the disabled flag
 
-// Assign your data as-is!
-picker.specialDates = myHolidays;</code></pre></div>
+    // Assign your data as-is!
+    picker.specialDates = myHolidays;
+  </script>
+</kmwc-demo>
 
 <div class="note info">
   <strong>Available Member Properties:</strong>
@@ -279,55 +372,63 @@ picker.specialDates = myHolidays;</code></pre></div>
   external data, or business logic. This is perfect for pricing calendars, availability systems, or computed values.
 </p>
 
-<div class="grid">
-  <div class="form-group">
-    <label>Dynamic Pricing Calendar</label>
-    <web-daterangepicker id="dynamic-pricing" visible-month-count="2" placeholder="Select dates"></web-daterangepicker>
-    <small>Prices calculated based on day of week and demand</small>
+<kmwc-demo>
+  <div class="grid">
+    <div class="form-group">
+      <label for="dynamic-pricing">Dynamic Pricing Calendar</label>
+      <web-daterangepicker id="dynamic-pricing" visible-month-count="2" placeholder="Select dates"></web-daterangepicker>
+      <small>Prices calculated based on day of week and demand</small>
+    </div>
+    <div class="form-group">
+      <label for="dynamic-availability">Availability Indicator</label>
+      <web-daterangepicker id="dynamic-availability" visible-month-count="2" placeholder="Select dates"></web-daterangepicker>
+      <small>Shows remaining spots with color coding</small>
+    </div>
   </div>
+  <script type="module" data-kmwc-show="pricing">
+    import { PRICE_BADGE_STYLES } from './examples-data/badge-styles.js';
 
-  <div class="form-group">
-    <label>Availability Indicator</label>
-    <web-daterangepicker id="dynamic-availability" visible-month-count="2" placeholder="Select dates"></web-daterangepicker>
-    <small>Shows remaining spots with color coding</small>
-  </div>
-</div>
-
-<div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('dynamic-pricing');
-
-// Pricing data from API or database
-const priceData = {
-  '2025-11-15': 180,
-  '2025-11-16': 200,
-  '2025-11-22': 250,
-  '2025-11-23': 280
-};
-
-// Use local-date formatter — date.toISOString() returns UTC, which would
-// shift the lookup key by one day in any timezone east of UTC.
-const toLocalISO = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-picker.getDateMetadataCallback = ({ date }) => {
-  const dateStr = toLocalISO(date);
-  const price = priceData[dateStr];
-
-  if (price) {
-    // Determine badge class based on price tier
-    let badgeClass = 'badge-number';
-    if (price &gt; 250) badgeClass += ' price-high';
-    else if (price &gt; 200) badgeClass += ' price-medium';
-    else badgeClass += ' price-low';
-
-    return {
-      badgeText: `$${price}`,
-      badgeClass: badgeClass,
-      badgeTooltip: `Price: $${price}/night`
+    const picker = document.getElementById('dynamic-pricing');
+    picker.getCustomStylesCallback = () => PRICE_BADGE_STYLES;
+    picker.getDateMetadataCallback = ({ date }) => {
+      // Weekend pricing is higher; every 7th of the month is in high demand.
+      let price = (date.getDay() === 0 || date.getDay() === 6) ? 200 : 150;
+      if (date.getDate() % 7 === 0) price += 50;
+      const tier = price >= 220 ? 'price-high' : price >= 180 ? 'price-medium' : 'price-low';
+      return { badgeText: `$${price}`, badgeClass: `badge-number ${tier}`, badgeTooltip: `Nightly rate: $${price}` };
     };
-  }
-
-  return null;
-};</code></pre></div>
+  </script>
+  <script type="module" data-kmwc-show="availability">
+    const picker = document.getElementById('dynamic-availability');
+    picker.getCustomStylesCallback = () => `
+      .drp__badge-cell.low-availability {
+        background-color: var(--drp-message-danger-border) !important;
+        color: var(--drp-message-danger-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
+        font-weight: 600;
+      }
+      .drp__badge-cell.medium-availability {
+        background-color: var(--drp-message-warning-border) !important;
+        color: var(--drp-message-warning-color) !important;
+        border: 1px solid color-mix(in srgb, var(--drp-message-warning-color) 40%, transparent) !important;
+        font-weight: 600;
+      }
+      .drp__day-wrapper.low-availability-day {
+        background-color: var(--drp-message-danger-bg) !important;
+        border-color: var(--drp-message-danger-border) !important;
+      }
+    `;
+    picker.getDateMetadataCallback = ({ date }) => {
+      const available = (date.getDate() % 5) + 1;   // simulated
+      return {
+        badgeText: `${available}`,
+        badgeClass: `badge-count${available <= 2 ? ' low-availability' : available <= 3 ? ' medium-availability' : ''}`,
+        badgeTooltip: `${available} rooms available`,
+        dayClass: available <= 2 ? 'low-availability-day' : '',
+      };
+    };
+  </script>
+</kmwc-demo>
 
 <div class="note info">
   <strong>Return Value:</strong> The callback returns a <code>DateInfo</code> object with these properties:
@@ -352,89 +453,141 @@ picker.getDateMetadataCallback = ({ date }) => {
   pick a check-in date and hover again — the chip changes from <em>click to check in</em> to <em>check-in</em>.
   Tooltip content is display-only (<code>pointer-events: none</code>, it closes when the pointer leaves the day) — no buttons or links inside.
 </p>
-
-<h3>Tooltip width</h3>
 <p>
-  One tooltip surface serves day, badge and action-button tooltips. <code>--drp-tooltip-width</code> (<code>auto</code> = shrink to content),
+  <strong>Tooltip width.</strong> One tooltip surface serves day, badge and action-button tooltips. <code>--drp-tooltip-width</code> (<code>auto</code> = shrink to content),
   <code>--drp-tooltip-min-width</code> (a floor) and <code>--drp-tooltip-max-width</code> (the wrap point, default <code>200px</code>) size it.
   The two pickers below start with <code>--drp-tooltip-max-width: 320px</code> so the rich content fits.
 </p>
-<div class="control-row">
-  <div class="control-group">
-    <label for="tt-width">--drp-tooltip-width</label>
-    <select id="tt-width" data-kmwc-css-variable="--drp-tooltip-width" data-kmwc-css-target="#html-tooltips-booking, #html-tooltips-events">
-      <option value="auto" selected>auto (default)</option>
-      <option value="260px">260px (fixed)</option>
-    </select>
+
+<kmwc-demo>
+  <div class="control-panel">
+    <div class="control-panel__header">
+      <h3 class="control-panel__title">Tooltip width</h3>
+      <div class="control-actions">
+        <button type="button" class="btn-secondary btn-sm" data-kmwc-css-variables-reset>Reset</button>
+      </div>
+    </div>
+    <div class="control-row">
+      <fieldset class="control-group">
+        <legend><code>--drp-tooltip-width</code></legend>
+        <select id="tt-width" aria-label="--drp-tooltip-width" data-kmwc-css-variable="--drp-tooltip-width" data-kmwc-css-target="#html-tooltips-booking, #html-tooltips-events">
+          <option value="auto" selected>auto (default)</option>
+          <option value="260px">260px (fixed)</option>
+        </select>
+      </fieldset>
+      <fieldset class="control-group">
+        <legend><code>--drp-tooltip-min-width</code></legend>
+        <select id="tt-min-width" aria-label="--drp-tooltip-min-width" data-kmwc-css-variable="--drp-tooltip-min-width" data-kmwc-css-target="#html-tooltips-booking, #html-tooltips-events">
+          <option value="0" selected>0 (default)</option>
+          <option value="180px">180px</option>
+          <option value="240px">240px</option>
+        </select>
+      </fieldset>
+      <fieldset class="control-group">
+        <legend><code>--drp-tooltip-max-width</code></legend>
+        <select id="tt-max-width" aria-label="--drp-tooltip-max-width" data-kmwc-css-variable="--drp-tooltip-max-width" data-kmwc-css-target="#html-tooltips-booking, #html-tooltips-events">
+          <option value="200px">200px (default)</option>
+          <option value="320px" selected>320px</option>
+          <option value="none">none</option>
+        </select>
+      </fieldset>
+    </div>
   </div>
-  <div class="control-group">
-    <label for="tt-min-width">--drp-tooltip-min-width</label>
-    <select id="tt-min-width" data-kmwc-css-variable="--drp-tooltip-min-width" data-kmwc-css-target="#html-tooltips-booking, #html-tooltips-events">
-      <option value="0" selected>0 (default)</option>
-      <option value="180px">180px</option>
-      <option value="240px">240px</option>
-    </select>
+  <div class="grid">
+    <div class="form-group">
+      <label for="html-tooltips-booking">Rich Booking Info Tooltips (selection-aware)</label>
+      <web-daterangepicker id="html-tooltips-booking" selection-mode="range" visible-month-count="2" placeholder="Select dates"></web-daterangepicker>
+      <small>Hover a priced date, then pick check-in and hover again — the state chip follows the selection</small>
+    </div>
+    <div class="form-group">
+      <label for="html-tooltips-events">Event Details Tooltips</label>
+      <web-daterangepicker id="html-tooltips-events" visible-month-count="2" placeholder="Select dates"></web-daterangepicker>
+      <small>Event schedules with a "past / today / in N days" chip computed from the hovered date</small>
+    </div>
   </div>
-  <div class="control-group">
-    <label for="tt-max-width">--drp-tooltip-max-width</label>
-    <select id="tt-max-width" data-kmwc-css-variable="--drp-tooltip-max-width" data-kmwc-css-target="#html-tooltips-booking, #html-tooltips-events">
-      <option value="200px">200px (default)</option>
-      <option value="320px" selected>320px</option>
-      <option value="none">none</option>
-    </select>
-  </div>
-</div>
+  <script type="module" data-kmwc-show="booking">
+    import { getIsoDateFromToday } from './examples-data/dates.js';
 
-<div class="grid">
-  <div class="form-group">
-    <label>Rich Booking Info Tooltips (selection-aware)</label>
-    <web-daterangepicker id="html-tooltips-booking" selection-mode="range" visible-month-count="2" placeholder="Select dates"></web-daterangepicker>
-    <small>Hover a priced date, then pick check-in and hover again — the state chip follows the selection</small>
-  </div>
+    const picker = document.getElementById('html-tooltips-booking');
+    const bookingInfo = {
+      [getIsoDateFromToday(2)]: { price: 180, available: 5, rating: 4.5 },
+      [getIsoDateFromToday(3)]: { price: 200, available: 2, rating: 4.8 },
+      [getIsoDateFromToday(9)]: { price: 250, available: 1, rating: 4.9 },
+      [getIsoDateFromToday(10)]: { price: 280, available: 3, rating: 4.7 },
+      [getIsoDateFromToday(16)]: { price: 350, available: 1, rating: 5.0 },
+      [getIsoDateFromToday(17)]: { price: 400, available: 0, rating: 5.0 },
+    };
 
-  <div class="form-group">
-    <label>Event Details Tooltips</label>
-    <web-daterangepicker id="html-tooltips-events" visible-month-count="2" placeholder="Select dates"></web-daterangepicker>
-    <small>Event schedules with a "past / today / in N days" chip computed from the hovered date</small>
-  </div>
-</div>
+    // Tooltip content lives in the shadow root — style it through the custom-styles slot.
+    picker.getCustomStylesCallback = () => `
+      .tt { display: grid; gap: 0.25rem; padding: 0.25rem 0.125rem; }
+      .tt-name { font-weight: 700; font-size: 1.1em; }
+      .tt-desc { font-style: italic; opacity: 0.85; }
+      .tt-chip { justify-self: start; padding: 0.0625rem 0.5rem; border-radius: 999px; border: 1px solid currentColor; font-size: 0.85em; }
+      .tt-chip--on { background: color-mix(in srgb, currentColor 22%, transparent); font-weight: 600; }
+    `;
 
-<div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('html-tooltips-booking');
-picker.style.setProperty('--drp-tooltip-max-width', '320px');
+    picker.getDateMetadataCallback = ({ dateString }) => {
+      const info = bookingInfo[dateString];
+      return info ? { badgeText: `$${info.price}`, badgeClass: 'badge-number', isDayDisabled: info.available === 0 } : null;
+    };
 
-const bookingInfo = {
-  '2026-06-15': { price: 180, available: 5, rating: 4.5 },
-  '2026-06-20': { price: 400, available: 0, rating: 5.0 }
-};
+    // Selection-aware: the chip reads the day's context (isStartDate / isEndDate / isInRange)
+    // and the picker's half-picked state (element.selectedStartDate).
+    picker.getDayTooltipCallback = ({ dateString, date, isStartDate, isEndDate, isInRange, isWeekend, element }) => {
+      const info = bookingInfo[dateString];
+      if (!info) return null;
+      let chip;
+      if (info.available === 0) chip = '<span class="tt-chip">Sold out</span>';
+      else if (isStartDate || isEndDate) chip = `<span class="tt-chip tt-chip--on">✓ ${isStartDate ? 'Check-in' : 'Check-out'}</span>`;
+      else if (isInRange) chip = '<span class="tt-chip tt-chip--on">In your stay</span>';
+      else chip = `<span class="tt-chip">Click to ${element.selectedStartDate && !element.selectedEndDate ? 'check out' : 'check in'}</span>`;
+      return `
+        <div class="tt">
+          <span class="tt-name">${date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+          <em class="tt-desc">$${info.price}/night · ${info.available > 0 ? `${info.available} rooms left` : 'fully booked'}${isWeekend ? ' · weekend rate' : ''}</em>
+          <span>${'⭐'.repeat(Math.floor(info.rating))} ${info.rating}</span>
+          ${chip}
+        </div>`;
+    };
+  </script>
+  <script type="module" data-kmwc-show="events">
+    import { getIsoDateFromToday, getToday } from './examples-data/dates.js';
 
-// Tooltip content lives in the shadow root — style it through the custom-styles slot.
-picker.getCustomStylesCallback = () =&gt; `
-  .tt { display: grid; gap: 0.25rem; padding: 0.25rem 0.125rem; }
-  .tt-name { font-weight: 700; font-size: 1.1em; }
-  .tt-desc { font-style: italic; opacity: 0.85; }
-  .tt-chip { justify-self: start; padding: 0.0625rem 0.5rem; border-radius: 999px;
-             border: 1px solid currentColor; font-size: 0.85em; }
-  .tt-chip--on { background: color-mix(in srgb, currentColor 22%, transparent); font-weight: 600; }
-`;
+    const picker = document.getElementById('html-tooltips-events');
+    const eventInfo = {
+      [getIsoDateFromToday(-4)]: { title: 'Kick-off Breakfast', time: '8:00 – 9:30 AM', location: 'Cafeteria', attendees: 60 },
+      [getIsoDateFromToday(0)]: { title: 'Design Review', time: '1:00 – 2:30 PM', location: 'Room 4B', attendees: 12 },
+      [getIsoDateFromToday(2)]: { title: 'Product Launch', time: '10:00 AM – 2:00 PM', location: 'Main Hall', attendees: 150 },
+      [getIsoDateFromToday(9)]: { title: 'Team Building Workshop', time: '9:00 AM – 5:00 PM', location: 'Conference Room A', attendees: 45 },
+      [getIsoDateFromToday(18)]: { title: 'Holiday Party', time: '6:00 – 11:00 PM', location: 'Grand Ballroom', attendees: 300 },
+    };
 
-picker.getDayTooltipCallback = ({ dateString, date, isStartDate, isEndDate, isInRange, isWeekend, element }) =&gt; {
-  const info = bookingInfo[dateString];
-  if (!info) return null;
+    picker.getCustomStylesCallback = () => `
+      .tt { display: grid; gap: 0.25rem; padding: 0.25rem 0.125rem; }
+      .tt-name { font-weight: 700; font-size: 1.1em; }
+      .tt-desc { font-style: italic; opacity: 0.85; }
+      .tt-chip { justify-self: start; padding: 0.0625rem 0.5rem; border-radius: 999px; border: 1px solid currentColor; font-size: 0.85em; }
+      .tt-chip--on { background: color-mix(in srgb, currentColor 22%, transparent); font-weight: 600; }
+    `;
+    picker.getDateMetadataCallback = ({ dateString }) => (eventInfo[dateString] ? { badgeText: '📅', badgeClass: 'badge-emoji' } : null);
 
-  let chip;
-  if (info.available === 0)            chip = '&lt;span class="tt-chip"&gt;Sold out&lt;/span&gt;';
-  else if (isStartDate || isEndDate)   chip = `&lt;span class="tt-chip tt-chip--on"&gt;✓ ${isStartDate ? 'Check-in' : 'Check-out'}&lt;/span&gt;`;
-  else if (isInRange)                  chip = '&lt;span class="tt-chip tt-chip--on"&gt;In your stay&lt;/span&gt;';
-  else                                 chip = `&lt;span class="tt-chip"&gt;Click to ${element.selectedStartDate &amp;&amp; !element.selectedEndDate ? 'check out' : 'check in'}&lt;/span&gt;`;
-
-  return `
-    &lt;div class="tt"&gt;
-      &lt;span class="tt-name"&gt;${date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}&lt;/span&gt;
-      &lt;em class="tt-desc"&gt;$${info.price}/night · ${info.available} rooms left${isWeekend ? ' · weekend rate' : ''}&lt;/em&gt;
-      &lt;span&gt;${'⭐'.repeat(Math.floor(info.rating))} ${info.rating}&lt;/span&gt;
-      ${chip}
-    &lt;/div&gt;`;
-};</code></pre></div>
+    // The "when" chip is computed from the hovered date (isToday + distance from today).
+    picker.getDayTooltipCallback = ({ dateString, date, isToday, isSelected }) => {
+      const event = eventInfo[dateString];
+      if (!event) return null;
+      const days = Math.round((date - getToday()) / 86400000);
+      const when = isToday ? 'Today' : days < 0 ? `${-days} days ago` : `In ${days} day${days === 1 ? '' : 's'}`;
+      return `
+        <div class="tt">
+          <span class="tt-name">${event.title}</span>
+          <em class="tt-desc">${date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${event.time}</em>
+          <span>📍 ${event.location} · 👥 ${event.attendees}</span>
+          <span class="tt-chip${isToday || isSelected ? ' tt-chip--on' : ''}">${isSelected ? '✓ Selected · ' : ''}${when}</span>
+        </div>`;
+    };
+  </script>
+</kmwc-demo>
 
 <div class="note warning">
   <strong>Security Note:</strong> Tooltip callbacks return HTML that is rendered with <code>innerHTML</code>.
@@ -450,48 +603,51 @@ picker.getDayTooltipCallback = ({ dateString, date, isStartDate, isEndDate, isIn
   and <code>getDateMetadataCallback</code> for dynamic pricing, with <code>getDayTooltipCallback</code> for rich tooltips.
 </p>
 
-<div class="form-group">
-  <label>Combined Example: Hotel Booking Calendar</label>
-  <web-daterangepicker id="combined-example" selection-mode="range" visible-month-count="2" placeholder="Select dates"></web-daterangepicker>
-  <small>Static holidays + dynamic pricing + HTML tooltips all working together</small>
-</div>
+<kmwc-demo>
+  <div class="form-group">
+    <label for="combined-example">Combined Example: Hotel Booking Calendar</label>
+    <web-daterangepicker id="combined-example" selection-mode="range" visible-month-count="2" placeholder="Select dates"></web-daterangepicker>
+    <small>Static holidays + dynamic pricing + HTML tooltips all working together</small>
+  </div>
+  <script type="module" data-kmwc-show>
+    import { EVENT_BADGE_STYLES, PRICE_BADGE_STYLES } from './examples-data/badge-styles.js';
+    import { getIsoDateFromToday } from './examples-data/dates.js';
 
-<div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('combined-example');
+    const picker = document.getElementById('combined-example');
+    picker.getCustomStylesCallback = () => EVENT_BADGE_STYLES + PRICE_BADGE_STYLES + `
+      .tt-rate { font-weight: 600; margin-bottom: 0.5rem; }
+      .tt-offer { color: var(--drp-message-success-color); }
+      .tt-hint { margin-top: 0.5rem; color: var(--drp-text-secondary); }
+    `;
 
-// 1. Static holidays via specialDates
-picker.specialDates = [
-  { date: '2025-12-25', badgeClass: 'holiday', badgeText: '🎄', badgeTooltip: 'Christmas Day' },
-  { date: '2025-12-31', badgeClass: 'holiday', badgeText: '🥳', badgeTooltip: 'New Year\'s Eve' }
-];
+    // 1. Static holidays via specialDates
+    picker.specialDates = [
+      { date: getIsoDateFromToday(20), badgeClass: 'holiday', badgeText: '🎄', badgeTooltip: 'Hotel Closed' },
+      { date: getIsoDateFromToday(26), badgeClass: 'holiday', badgeText: '🥳', badgeTooltip: 'Anniversary Special' },
+    ];
 
-// 2. Dynamic pricing via getDateMetadataCallback
-const priceData = { /* ... */ };
-// Use local-date formatter — date.toISOString() returns UTC, which would
-// shift the lookup key by one day in any timezone east of UTC.
-const toLocalISO = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-picker.getDateMetadataCallback = ({ date }) => {
-  const dateStr = toLocalISO(date);
-  const price = priceData[dateStr];
-
-  if (price) {
-    return {
-      badgeText: `$${price}`,
-      badgeClass: 'badge-number'
+    // 2. Dynamic pricing via getDateMetadataCallback
+    const priceData = Object.fromEntries([[2, 180], [3, 200], [9, 250], [10, 280], [15, 300], [16, 320], [17, 340], [18, 360], [19, 400]]
+      .map(([days, price]) => [getIsoDateFromToday(days), price]));
+    picker.getDateMetadataCallback = ({ dateString }) => {
+      const price = priceData[dateString];
+      if (!price) return null;
+      return { badgeText: `$${price}`, badgeClass: `badge-number${price > 300 ? ' price-high' : price > 200 ? ' price-medium' : ''}` };
     };
-  }
-  return null;
-};
 
-// 3. Rich tooltips via getDayTooltipCallback
-picker.getDayTooltipCallback = (data) => {
-  const price = priceData[data.dateString];
-  if (price) {
-    return `&lt;strong&gt;$${price}/night&lt;/strong&gt;&lt;br&gt;Click to book`;
-  }
-  return null;
-};</code></pre></div>
+    // 3. Rich tooltips via getDayTooltipCallback
+    picker.getDayTooltipCallback = ({ dateString }) => {
+      const price = priceData[dateString];
+      if (!price) return null;
+      const discount = price > 300 ? 0 : price > 200 ? 10 : 20;
+      return `
+        <div class="tt-rate">${dateString}</div>
+        <div>Standard Rate: <strong>$${price}</strong>/night</div>
+        ${discount > 0 ? `<div class="tt-offer">Early Bird: ${discount}% off!</div>` : ''}
+        <div class="tt-hint">Click to select this date</div>`;
+    };
+  </script>
+</kmwc-demo>
 
 <div class="note info">
   <strong>Priority:</strong> When multiple methods provide data for the same date:
@@ -527,39 +683,43 @@ picker.getDayTooltipCallback = (data) => {
 </div>
 
 <h3>Demo 1 — Built-in <code>dayClass</code> tints</h3>
-<div class="grid">
+<kmwc-demo>
   <div class="form-group">
-    <label>Calendar with holidays + events (no custom CSS)</label>
+    <label for="dayclass-builtin-demo">Calendar with holidays + events (no custom CSS)</label>
     <web-daterangepicker id="dayclass-builtin-demo" visible-month-count="2" placeholder="YYYY-MM-DD"></web-daterangepicker>
     <small>Shipped <code>.drp__day.holiday</code> / <code>.drp__day.event</code> rules fire automatically.</small>
   </div>
-</div>
+  <script type="module" data-kmwc-show>
+    import { getIsoDateFromToday } from './examples-data/dates.js';
 
-<div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('dayclass-builtin-demo');
-picker.specialDates = [
-  { date: dayOffset(-7), dayClass: 'holiday', dayTooltip: 'Office closed' },
-  { date: dayOffset(-3), dayClass: 'event',   dayTooltip: 'Team offsite' },
-  { date: dayOffset(2),  dayClass: 'event',   dayTooltip: 'Product launch' },
-  { date: dayOffset(7),  dayClass: 'holiday', dayTooltip: 'Public holiday' },
-];</code></pre></div>
+    document.getElementById('dayclass-builtin-demo').specialDates = [
+      { date: getIsoDateFromToday(-7), dayClass: 'holiday', dayTooltip: 'Office closed' },
+      { date: getIsoDateFromToday(-3), dayClass: 'event', dayTooltip: 'Team offsite' },
+      { date: getIsoDateFromToday(2), dayClass: 'event', dayTooltip: 'Product launch' },
+      { date: getIsoDateFromToday(7), dayClass: 'holiday', dayTooltip: 'Public holiday' },
+    ];
+  </script>
+</kmwc-demo>
 
 <h3>Demo 2 — Built-in <code>badgeClass</code> badge types</h3>
-<div class="grid">
+<kmwc-demo>
   <div class="form-group">
-    <label>Numbers, counts, and labels (no custom CSS)</label>
+    <label for="badgeclass-builtin-demo">Numbers, counts, and labels (no custom CSS)</label>
     <web-daterangepicker id="badgeclass-builtin-demo" visible-month-count="2" placeholder="YYYY-MM-DD"></web-daterangepicker>
     <small>Three shipped badge styles: <code>badge-number</code>, <code>badge-count</code>, <code>badge-text</code>.</small>
   </div>
-</div>
+  <script type="module" data-kmwc-show>
+    import { getIsoDateFromToday } from './examples-data/dates.js';
 
-<div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('badgeclass-builtin-demo');
-picker.specialDates = [
-  { date: dayOffset(-5), badgeClass: 'badge-number', badgeText: '12',  badgeTooltip: 'Slot number' },
-  { date: dayOffset(-2), badgeClass: 'badge-count',  badgeText: '3',   badgeTooltip: '3 alerts' },
-  { date: dayOffset(1),  badgeClass: 'badge-text',   badgeText: 'NEW', badgeTooltip: 'New offering' },
-  { date: dayOffset(4),  badgeClass: 'badge-number', badgeText: '7',   badgeTooltip: 'Capacity' },
-  { date: dayOffset(8),  badgeClass: 'badge-count',  badgeText: '15',  badgeTooltip: '15 bookings' },
-];</code></pre></div>
+    document.getElementById('badgeclass-builtin-demo').specialDates = [
+      { date: getIsoDateFromToday(-5), badgeClass: 'badge-number', badgeText: '12', badgeTooltip: 'Slot number' },
+      { date: getIsoDateFromToday(-2), badgeClass: 'badge-count', badgeText: '3', badgeTooltip: '3 alerts' },
+      { date: getIsoDateFromToday(1), badgeClass: 'badge-text', badgeText: 'NEW', badgeTooltip: 'New offering' },
+      { date: getIsoDateFromToday(4), badgeClass: 'badge-number', badgeText: '7', badgeTooltip: 'Capacity' },
+      { date: getIsoDateFromToday(8), badgeClass: 'badge-count', badgeText: '15', badgeTooltip: '15 bookings' },
+    ];
+  </script>
+</kmwc-demo>
 
 <h3>Demo 3 — Custom classifiers (your own vocabulary)</h3>
 <p>
@@ -569,41 +729,44 @@ picker.specialDates = [
   <code>.drp__day.&lt;your-class&gt;</code> directly.
 </p>
 
-<div class="grid">
+<kmwc-demo>
   <div class="form-group">
-    <label>Studio schedule</label>
+    <label for="custom-classifier-demo">Studio schedule</label>
     <web-daterangepicker id="custom-classifier-demo" visible-month-count="2" placeholder="YYYY-MM-DD"></web-daterangepicker>
     <small>Three custom <code>dayClass</code> values: <code>salsa</code>, <code>rumba</code>, <code>pilates</code>.</small>
   </div>
-</div>
+  <script type="module" data-kmwc-show>
+    import { getIsoDateFromToday } from './examples-data/dates.js';
 
-<div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('custom-classifier-demo');
+    const picker = document.getElementById('custom-classifier-demo');
 
-// 1. Ship the CSS for your class names — injected into the picker's shadow DOM.
-picker.getCustomStylesCallback = () => `
-  .drp__day.salsa {
-    background: color-mix(in srgb, light-dark(#e11d48, #fb7185) 18%, transparent);
-    border-color: light-dark(#e11d48, #fb7185);
-  }
-  .drp__day.rumba {
-    background: color-mix(in srgb, light-dark(#d97706, #fbbf24) 18%, transparent);
-    border-color: light-dark(#d97706, #fbbf24);
-  }
-  .drp__day.pilates {
-    background: color-mix(in srgb, light-dark(#4f46e5, #818cf8) 18%, transparent);
-    border-color: light-dark(#4f46e5, #818cf8);
-  }
-`;
+    // 1. Ship the CSS for your class names — injected into the picker's shadow DOM.
+    picker.getCustomStylesCallback = () => `
+      .drp__day.salsa {
+        background: color-mix(in srgb, light-dark(#e11d48, #fb7185) 18%, transparent);
+        border-color: light-dark(#e11d48, #fb7185);
+      }
+      .drp__day.rumba {
+        background: color-mix(in srgb, light-dark(#d97706, #fbbf24) 18%, transparent);
+        border-color: light-dark(#d97706, #fbbf24);
+      }
+      .drp__day.pilates {
+        background: color-mix(in srgb, light-dark(#4f46e5, #818cf8) 18%, transparent);
+        border-color: light-dark(#4f46e5, #818cf8);
+      }
+    `;
 
-// 2. Hand the picker your data with those class names.
-picker.specialDates = [
-  { date: dayOffset(-6), dayClass: 'salsa',   dayTooltip: 'Salsa basics' },
-  { date: dayOffset(-3), dayClass: 'rumba',   dayTooltip: 'Rumba intermediate' },
-  { date: dayOffset(0),  dayClass: 'pilates', dayTooltip: 'Pilates flow' },
-  { date: dayOffset(3),  dayClass: 'salsa',   dayTooltip: 'Salsa advanced' },
-  { date: dayOffset(6),  dayClass: 'pilates', dayTooltip: 'Pilates flow' },
-  { date: dayOffset(10), dayClass: 'rumba',   dayTooltip: 'Rumba show night' },
-];</code></pre></div>
+    // 2. Hand the picker your data with those class names.
+    picker.specialDates = [
+      { date: getIsoDateFromToday(-6), dayClass: 'salsa', dayTooltip: 'Salsa basics' },
+      { date: getIsoDateFromToday(-3), dayClass: 'rumba', dayTooltip: 'Rumba intermediate' },
+      { date: getIsoDateFromToday(0), dayClass: 'pilates', dayTooltip: 'Pilates flow' },
+      { date: getIsoDateFromToday(3), dayClass: 'salsa', dayTooltip: 'Salsa advanced' },
+      { date: getIsoDateFromToday(6), dayClass: 'pilates', dayTooltip: 'Pilates flow' },
+      { date: getIsoDateFromToday(10), dayClass: 'rumba', dayTooltip: 'Rumba show night' },
+    ];
+  </script>
+</kmwc-demo>
 
 <div class="note info">
   <strong>Why <code>getCustomStylesCallback</code> instead of a regular stylesheet?</strong>
@@ -669,734 +832,7 @@ picker.specialDates = [
 </div>
 
 <script type="module">
-// Wait for web component to be defined
-await customElements.whenDefined('web-daterangepicker');
+  import { attachControlsPersistence } from '@keenmate/web-components-devkit/examples';
 
-// ========================================
-// Date helpers — keep example data anchored to today so the demos never go stale.
-// ========================================
-const _today = new Date(); _today.setHours(0, 0, 0, 0);
-const toLocalISO = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const dayOffset = (days) => {
-  const d = new Date(_today); d.setDate(d.getDate() + days);
-  return toLocalISO(d);
-};
-const dateAt = (days) => { const d = new Date(_today); d.setDate(d.getDate() + days); return d; };
-
-// ========================================
-// Method 1: Static Special Dates Examples
-// ========================================
-
-// Holidays demo
-const holidaysDemo = document.getElementById('holidays-demo');
-if (holidaysDemo) {
-  // Inject CSS for badge styling into Shadow DOM
-  holidaysDemo.getCustomStylesCallback = () => {
-    return `
-      .drp__badge-cell.holiday {
-        background-color: var(--drp-message-danger-border) !important;
-        color: var(--drp-message-danger-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-
-      .drp__badge-cell.event {
-        background-color: var(--drp-message-info-border) !important;
-        color: var(--drp-message-info-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-info-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-    `;
-  };
-
-  holidaysDemo.specialDates = [
-    { date: dayOffset(-14), badgeClass: 'event',   badgeText: '🎂', badgeTooltip: 'Birthday' },
-    { date: dayOffset(-10), badgeClass: 'holiday', badgeText: '🎵', badgeTooltip: 'Concert' },
-    { date: dayOffset(-5),  badgeClass: 'event',   badgeText: '🥳', badgeTooltip: 'Party' },
-    { date: dayOffset(-2),  badgeClass: 'holiday', badgeText: '🎉', badgeTooltip: 'Celebration' },
-    { date: dayOffset(0),   badgeClass: 'holiday', badgeText: '⭐', badgeTooltip: 'Today' },
-    { date: dayOffset(3),   badgeClass: 'event',   badgeText: '☕', badgeTooltip: 'Coffee Meeting' },
-    { date: dayOffset(7),   badgeClass: 'event',   badgeText: '🎤', badgeTooltip: 'Karaoke Night' },
-    { date: dayOffset(12),  badgeClass: 'holiday', badgeText: '🍕', badgeTooltip: 'Pizza Night' },
-    { date: dayOffset(18),  badgeClass: 'event',   badgeText: '🎬', badgeTooltip: 'Movie Night' }
-  ];
-}
-
-// Cottage booking demo (simulated bookings)
-const cottageDemo = document.getElementById('cottage-demo');
-if (cottageDemo) {
-  // Inject CSS for booked badge styling into Shadow DOM
-  cottageDemo.getCustomStylesCallback = () => {
-    return `
-      .drp__badge-cell.booked {
-        background-color: var(--drp-primary-bg) !important;
-        color: var(--drp-text-primary) !important;
-        border: 1px solid var(--drp-border-color) !important;
-        font-weight: 600;
-      }
-    `;
-  };
-
-  // Simulate already booked date ranges (anchored to today so demo stays evergreen)
-  const bookedRanges = [
-    { start: dateAt(-18), end: dateAt(-12) },
-    { start: dateAt(-4),  end: dateAt(2)   },
-    { start: dateAt(15),  end: dateAt(22)  }
-  ];
-
-  cottageDemo.getDateMetadataCallback = ({ date }) => {
-    const checkDate = new Date(date);
-    checkDate.setHours(0, 0, 0, 0);
-
-    // Check if date is in a booked range
-    for (const range of bookedRanges) {
-      const start = new Date(range.start);
-      const end = new Date(range.end);
-      start.setHours(0, 0, 0, 0);
-      end.setHours(0, 0, 0, 0);
-
-      if (checkDate >= start && checkDate <= end) {
-        return {
-          isDayDisabled: true,
-          badgeClass: 'booked',
-          badgeText: '🔒',
-          badgeTooltip: 'Already booked',
-          dayTooltip: 'This date is not available'
-        };
-      }
-    }
-
-    return null;
-  };
-}
-
-// ========================================
-// Badge Implementation Methods
-// ========================================
-
-// Method 1: Static Data (specialDates Array)
-const methodStatic = document.getElementById('method-static');
-if (methodStatic) {
-  methodStatic.specialDates = [
-    { date: dayOffset(-3), badgeText: '🎂', badgeTooltip: 'Birthday' },
-    { date: dayOffset(2),  badgeText: '🥳', badgeTooltip: 'Party' },
-    { date: dayOffset(9),  badgeText: '🎤', badgeTooltip: 'Karaoke' },
-    { date: dayOffset(15), badgeText: '🎬', badgeTooltip: 'Movie Night' }
-  ];
-}
-
-// Method 2: Dynamic Calculation (getDateMetadataCallback)
-const methodDynamic = document.getElementById('method-dynamic');
-if (methodDynamic) {
-  // Inject CSS into Shadow DOM for price tier styling
-  methodDynamic.getCustomStylesCallback = () => {
-    return `
-      .price-high {
-        background-color: var(--drp-message-danger-border) !important;
-        color: var(--drp-message-danger-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-
-      .price-medium {
-        background-color: var(--drp-message-warning-border) !important;
-        color: var(--drp-message-warning-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-warning-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-
-      .price-low {
-        background-color: var(--drp-message-success-border) !important;
-        color: var(--drp-message-success-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-success-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-    `;
-  };
-
-  methodDynamic.getDateMetadataCallback = ({ date }) => {
-    const dayOfWeek = date.getDay();
-    const dateNum = date.getDate();
-
-    // Weekend pricing is higher, some dates have special demand
-    let price = (dayOfWeek === 0 || dayOfWeek === 6) ? 220 : 150;
-    if (dateNum % 7 === 0) price += 30; // High demand days
-
-    let badgeClass = 'badge-number';
-    if (price >= 220) badgeClass += ' price-high';
-    else if (price >= 180) badgeClass += ' price-medium';
-    else badgeClass += ' price-low';
-
-    return {
-      badgeText: `$${price}`,
-      badgeClass: badgeClass,
-      badgeTooltip: `Nightly rate: $${price}`
-    };
-  };
-}
-
-// Method 3: Custom Data Structure (Member Mapping)
-const methodMapping = document.getElementById('method-mapping');
-if (methodMapping) {
-  // Inject CSS for badge styling into Shadow DOM
-  methodMapping.getCustomStylesCallback = () => {
-    return `
-      .drp__badge-cell.holiday {
-        background-color: var(--drp-message-danger-border) !important;
-        color: var(--drp-message-danger-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-
-      .drp__badge-cell.event {
-        background-color: var(--drp-message-info-border) !important;
-        color: var(--drp-message-info-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-info-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-    `;
-  };
-
-  // Data from external system with different property names
-  const eventsData = [
-    { id: 1, eventDate: dayOffset(-3),  icon: '🎄', label: 'Office Party',    category: 'holiday', unavailable: true },
-    { id: 2, eventDate: dayOffset(0),   icon: '🥳', label: 'Today',           category: 'holiday', unavailable: true },
-    { id: 3, eventDate: dayOffset(4),   icon: '📅', label: 'Team Meeting',    category: 'event' },
-    { id: 4, eventDate: dayOffset(9),   icon: '🏖️', label: 'Company Retreat', category: 'event',   unavailable: true },
-    { id: 5, eventDate: dayOffset(14),  icon: '🎂', label: 'Birthday Party',  category: 'event' }
-  ];
-
-  // Map custom property names to picker properties
-  methodMapping.dateMember = 'eventDate';
-  methodMapping.badgeTextMember = 'icon';
-  methodMapping.badgeTooltipMember = 'label';
-  methodMapping.badgeClassMember = 'category';
-  methodMapping.isDayDisabledMember = 'unavailable';
-  methodMapping.specialDates = eventsData;
-}
-
-// Method 4: Rich Tooltips (getBadgeTooltipCallback)
-const methodTooltips = document.getElementById('method-tooltips');
-console.log('[Method 4] Element found:', !!methodTooltips);
-if (methodTooltips) {
-  // Inject CSS for badge styling into Shadow DOM
-  methodTooltips.getCustomStylesCallback = () => {
-    return `
-      .drp__badge-cell.holiday {
-        background-color: var(--drp-message-danger-border) !important;
-        color: var(--drp-message-danger-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-
-      .drp__badge-cell.event {
-        background-color: var(--drp-message-info-border) !important;
-        color: var(--drp-message-info-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-info-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-    `;
-  };
-
-  console.log('[Method 4] Setting specialDates...');
-  // Set badges around today so the demo is always visible.
-  const meetingDate = dayOffset(2);
-  const partyDate = dayOffset(7);
-  const reviewDate = dayOffset(12);
-  const holidayA = dayOffset(18);
-  const holidayB = dayOffset(24);
-  methodTooltips.specialDates = [
-    { date: meetingDate, badgeText: '📅', badgeClass: 'event',   badgeTooltip: 'Team Meeting' },
-    { date: partyDate,   badgeText: '🎉', badgeClass: 'event',   badgeTooltip: 'Company Party' },
-    { date: reviewDate,  badgeText: '💼', badgeClass: 'event',   badgeTooltip: 'Q4 Review' },
-    { date: holidayA,    badgeText: '🎄', badgeClass: 'holiday', badgeTooltip: 'Office Closed' },
-    { date: holidayB,    badgeText: '🥳', badgeClass: 'holiday', badgeTooltip: 'Office Closed' }
-  ];
-  console.log('[Method 4] specialDates set. Setting getBadgeTooltipCallback...');
-
-  // Add rich HTML tooltips, keyed by the same date strings used above.
-  const richTooltips = {
-    [meetingDate]: '<strong>Team Meeting</strong><br>⏰ 2:00 PM - 3:30 PM<br>📍 Conference Room A<br>👥 All hands required',
-    [partyDate]:   '<strong>Company Party</strong><br>🎊 Annual celebration<br>⏰ 7:00 PM onwards<br>📍 Main Hall',
-    [reviewDate]:  '<strong>Q4 Review</strong><br>📊 Quarterly results<br>⏰ 10:00 AM - 12:00 PM<br>💻 Virtual meeting',
-    [holidayA]:    '<strong>Office Closed</strong><br>🎁 Holiday party at 3pm<br>🍽️ Catered lunch',
-    [holidayB]:    '<strong>Office Closed</strong><br>🎉 End-of-year celebration<br>🎆 Fireworks at midnight'
-  };
-  methodTooltips.getBadgeTooltipCallback = (data) => richTooltips[data.dateString] || `<strong>${data.dateString}</strong>`;
-  console.log('[Method 4] getBadgeTooltipCallback set. Setup complete.');
-}
-
-// Method 5: Async data on month change (getMonthDataCallback)
-const methodAsync = document.getElementById('method-async');
-if (methodAsync) {
-  // Same tier styling as Method 2 so sold-out vs available reads clearly.
-  methodAsync.getCustomStylesCallback = () => `
-    .price-high {
-      background-color: var(--drp-message-danger-border) !important;
-      color: var(--drp-message-danger-color) !important;
-      border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
-      font-weight: 600;
-    }
-    .price-low {
-      background-color: var(--drp-message-success-border) !important;
-      color: var(--drp-message-success-color) !important;
-      border: 1px solid color-mix(in srgb, var(--drp-message-success-color) 40%, transparent) !important;
-      font-weight: 600;
-    }
-  `;
-
-  // Mock API: availability/pricing for every day in [start, end].
-  // Deterministic from the date so a given fetch is
-  // stable, with a 600ms delay so the picker's async loading overlay shows.
-  const fetchAvailability = (start, end) =>
-    new Promise((resolve) => {
-      setTimeout(() => {
-        const days = [];
-        const cursor = new Date(start);
-        cursor.setHours(0, 0, 0, 0);
-        const last = new Date(end);
-        last.setHours(0, 0, 0, 0);
-        while (cursor <= last) {
-          const dow = cursor.getDay();
-          const dateNum = cursor.getDate();
-          // Every ~9th day is sold out; weekends cost more.
-          const available = (dateNum % 9 === 0) ? 0 : (dow === 0 || dow === 6 ? 4 : 12);
-          const price = ((dow === 0 || dow === 6) ? 220 : 150);
-          days.push({ date: toLocalISO(cursor), available, price });
-          cursor.setDate(cursor.getDate() + 1);
-        }
-        resolve(days);
-      }, 600);
-    });
-
-  // days[] -> Map<'YYYY-MM-DD', DayMetadata>.
-  const buildMetadata = (days) => {
-    const metadata = new Map();
-    days.forEach((d) => metadata.set(d.date, {
-      isDayDisabled: d.available === 0,
-      badgeText:  d.available === 0 ? '✕' : `$${d.price}`,
-      badgeClass: d.available === 0 ? 'badge-number price-high' : 'badge-number price-low',
-      badgeTooltip: d.available === 0 ? 'Sold out — no rooms left' : `${d.available} rooms · $${d.price}/night`
-    }));
-    return metadata;
-  };
-
-  methodAsync.getMonthDataCallback = async ({ firstVisibleDate, lastVisibleDate }) => {
-    const days = await fetchAvailability(firstVisibleDate, lastVisibleDate);
-    return { metadata: buildMetadata(days) };
-  };
-}
-
-// ========================================
-// Member Mapping Example
-// ========================================
-
-const memberMappingExample = document.getElementById('member-mapping-example');
-if (memberMappingExample) {
-  // Inject CSS for badge styling into Shadow DOM
-  memberMappingExample.getCustomStylesCallback = () => {
-    return `
-      .drp__badge-cell.holiday {
-        background-color: var(--drp-message-danger-border) !important;
-        color: var(--drp-message-danger-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-
-      .drp__badge-cell.event {
-        background-color: var(--drp-message-info-border) !important;
-        color: var(--drp-message-info-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-info-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-    `;
-  };
-
-  // Custom data structure with non-standard property names
-  const myHolidays = [
-    { id: 1, displayDate: dayOffset(-7),  icon: '🎄', description: 'Office Closed',     style: 'holiday', disabled: true },
-    { id: 2, displayDate: dayOffset(-3),  icon: '🥳', description: 'Team Party',        style: 'holiday', disabled: true },
-    { id: 3, displayDate: dayOffset(2),   icon: '🎆', description: 'Launch Day',        style: 'event',   disabled: true },
-    { id: 4, displayDate: dayOffset(5),   icon: '🎊', description: 'Office Closed',     style: 'holiday', disabled: true },
-    { id: 5, displayDate: dayOffset(8),   icon: '💝', description: 'Anniversary',       style: 'event',   disabled: false },
-    { id: 6, displayDate: dayOffset(13),  icon: '🦃', description: 'Office Closed',     style: 'holiday', disabled: true },
-    { id: 7, displayDate: dayOffset(16),  icon: '🛍️', description: 'Sale Day',          style: 'event',   disabled: false }
-  ];
-
-  // Map custom properties to picker properties
-  memberMappingExample.dateMember = 'displayDate';
-  memberMappingExample.badgeTextMember = 'icon';
-  memberMappingExample.badgeClassMember = 'style';
-  memberMappingExample.badgeTooltipMember = 'description';
-  memberMappingExample.isDayDisabledMember = 'disabled';
-
-  // Set the data
-  memberMappingExample.specialDates = myHolidays;
-}
-
-// ========================================
-// Method 2: Dynamic Metadata Callback
-// ========================================
-
-const dynamicPricing = document.getElementById('dynamic-pricing');
-if (dynamicPricing) {
-  // Inject CSS into Shadow DOM for price tier styling
-  dynamicPricing.getCustomStylesCallback = () => {
-    return `
-      .drp__badge-cell.price-high {
-        background-color: var(--drp-message-danger-border) !important;
-        color: var(--drp-message-danger-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-
-      .drp__badge-cell.price-medium {
-        background-color: var(--drp-message-warning-border) !important;
-        color: var(--drp-message-warning-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-warning-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-
-      .drp__badge-cell.price-low {
-        background-color: var(--drp-message-success-border) !important;
-        color: var(--drp-message-success-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-success-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-    `;
-  };
-
-  // Simulate dynamic pricing based on day of week and demand
-  dynamicPricing.getDateMetadataCallback = ({ date }) => {
-    const dayOfWeek = date.getDay();
-    const dateNum = date.getDate();
-
-    // Weekend pricing is higher
-    let basePrice = (dayOfWeek === 0 || dayOfWeek === 6) ? 200 : 150;
-
-    // Some dates have special demand
-    if (dateNum % 7 === 0) {
-      basePrice += 50; // High demand
-    }
-
-    let badgeClass = 'badge-number';
-    if (basePrice >= 220) badgeClass += ' price-high';
-    else if (basePrice >= 180) badgeClass += ' price-medium';
-    else badgeClass += ' price-low';
-
-    return {
-      badgeText: `$${basePrice}`,
-      badgeClass: badgeClass,
-      badgeTooltip: `Nightly rate: $${basePrice}`
-    };
-  };
-}
-
-const dynamicAvailability = document.getElementById('dynamic-availability');
-if (dynamicAvailability) {
-  // Inject CSS into Shadow DOM for availability styling
-  dynamicAvailability.getCustomStylesCallback = () => {
-    return `
-      .drp__badge-cell.low-availability {
-        background-color: var(--drp-message-danger-border) !important;
-        color: var(--drp-message-danger-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-
-      .drp__badge-cell.medium-availability {
-        background-color: var(--drp-message-warning-border) !important;
-        color: var(--drp-message-warning-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-warning-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-
-      .drp__day-wrapper.low-availability-day {
-        background-color: var(--drp-message-danger-bg) !important;
-        border-color: var(--drp-message-danger-border) !important;
-      }
-    `;
-  };
-
-  dynamicAvailability.getDateMetadataCallback = ({ date }) => {
-    const dateNum = date.getDate();
-
-    // Simulate varying availability
-    const available = (dateNum % 5) + 1;
-
-    let badgeClass = 'badge-count';
-    let dayClass = '';
-    if (available <= 2) {
-      badgeClass += ' low-availability';
-      dayClass = 'low-availability-day';
-    } else if (available <= 3) {
-      badgeClass += ' medium-availability';
-    }
-
-    return {
-      badgeText: `${available}`,
-      badgeClass: badgeClass,
-      badgeTooltip: `${available} rooms available`,
-      dayClass: dayClass
-    };
-  };
-}
-
-// ========================================
-// Method 3: HTML Tooltip Callbacks
-// ========================================
-
-// Rich tooltip content lives in each picker's shadow root, so its classes are styled
-// through the custom-styles slot. Display-only: no buttons / links (tooltips are
-// pointer-events: none and close when the pointer leaves the day).
-const richTooltipStyles = `
-  .tt { display: grid; gap: 0.25rem; padding: 0.25rem 0.125rem; }
-  .tt-name { font-weight: 700; font-size: 1.1em; }
-  .tt-desc { font-style: italic; opacity: 0.85; }
-  .tt-chip {
-    justify-self: start;
-    padding: 0.0625rem 0.5rem;
-    border-radius: 999px;
-    border: 1px solid currentColor;
-    font-size: 0.85em;
-  }
-  .tt-chip--on { background: color-mix(in srgb, currentColor 22%, transparent); font-weight: 600; }
-`;
-const formatTooltipDate = (date) =>
-  date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-
-const htmlTooltipsBooking = document.getElementById('html-tooltips-booking');
-const htmlTooltipsEvents = document.getElementById('html-tooltips-events');
-
-// The tooltip width selects set their variables on both BT07 pickers through the devkit (data-kmwc-css-variable).
-
-if (htmlTooltipsBooking) {
-  const bookingInfo = {
-    [dayOffset(2)]:  { price: 180, available: 5, rating: 4.5 },
-    [dayOffset(3)]:  { price: 200, available: 2, rating: 4.8 },
-    [dayOffset(9)]:  { price: 250, available: 1, rating: 4.9 },
-    [dayOffset(10)]: { price: 280, available: 3, rating: 4.7 },
-    [dayOffset(16)]: { price: 350, available: 1, rating: 5.0 },
-    [dayOffset(17)]: { price: 400, available: 0, rating: 5.0 }
-  };
-
-  htmlTooltipsBooking.getCustomStylesCallback = () => richTooltipStyles;
-
-  // Set up badges
-  htmlTooltipsBooking.getDateMetadataCallback = ({ date }) => {
-    const info = bookingInfo[toLocalISO(date)];
-    if (info) {
-      return {
-        badgeText: `$${info.price}`,
-        badgeClass: 'badge-number',
-        isDayDisabled: info.available === 0
-      };
-    }
-    return null;
-  };
-
-  // Selection-aware tooltip: the chip reads the day's context (isStartDate / isEndDate /
-  // isInRange) and the picker's half-picked state (element.selectedStartDate).
-  htmlTooltipsBooking.getDayTooltipCallback = ({ dateString, date, isStartDate, isEndDate, isInRange, isWeekend, element }) => {
-    const info = bookingInfo[dateString];
-    if (!info) return null;
-
-    let chip;
-    if (info.available === 0) chip = '<span class="tt-chip">Sold out</span>';
-    else if (isStartDate || isEndDate) chip = `<span class="tt-chip tt-chip--on">✓ ${isStartDate ? 'Check-in' : 'Check-out'}</span>`;
-    else if (isInRange) chip = '<span class="tt-chip tt-chip--on">In your stay</span>';
-    else chip = `<span class="tt-chip">Click to ${element.selectedStartDate && !element.selectedEndDate ? 'check out' : 'check in'}</span>`;
-
-    return `
-      <div class="tt">
-        <span class="tt-name">${formatTooltipDate(date)}</span>
-        <em class="tt-desc">$${info.price}/night · ${info.available > 0 ? `${info.available} rooms left` : 'fully booked'}${isWeekend ? ' · weekend rate' : ''}</em>
-        <span>${'⭐'.repeat(Math.floor(info.rating))} ${info.rating}</span>
-        ${chip}
-      </div>`;
-  };
-}
-
-if (htmlTooltipsEvents) {
-  const eventInfo = {
-    [dayOffset(-4)]: { title: 'Kick-off Breakfast', time: '8:00 – 9:30 AM', location: 'Cafeteria', attendees: 60 },
-    [dayOffset(0)]: { title: 'Design Review', time: '1:00 – 2:30 PM', location: 'Room 4B', attendees: 12 },
-    [dayOffset(2)]: { title: 'Product Launch', time: '10:00 AM – 2:00 PM', location: 'Main Hall', attendees: 150 },
-    [dayOffset(9)]: { title: 'Team Building Workshop', time: '9:00 AM – 5:00 PM', location: 'Conference Room A', attendees: 45 },
-    [dayOffset(18)]: { title: 'Holiday Party', time: '6:00 – 11:00 PM', location: 'Grand Ballroom', attendees: 300 }
-  };
-
-  htmlTooltipsEvents.getCustomStylesCallback = () => richTooltipStyles;
-
-  htmlTooltipsEvents.getDateMetadataCallback = ({ date }) =>
-    eventInfo[toLocalISO(date)] ? { badgeText: '📅', badgeClass: 'badge-emoji' } : null;
-
-  // The "when" chip is computed from the hovered date (isToday + distance from today).
-  htmlTooltipsEvents.getDayTooltipCallback = ({ dateString, date, isToday, isSelected }) => {
-    const event = eventInfo[dateString];
-    if (!event) return null;
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const days = Math.round((date - today) / 86400000);
-    const when = isToday ? 'Today' : days < 0 ? `${-days} days ago` : `In ${days} day${days === 1 ? '' : 's'}`;
-
-    return `
-      <div class="tt">
-        <span class="tt-name">${event.title}</span>
-        <em class="tt-desc">${formatTooltipDate(date)} · ${event.time}</em>
-        <span>📍 ${event.location} · 👥 ${event.attendees}</span>
-        <span class="tt-chip${isToday || isSelected ? ' tt-chip--on' : ''}">${isSelected ? '✓ Selected · ' : ''}${when}</span>
-      </div>`;
-  };
-}
-
-// ========================================
-// Combined Example
-// ========================================
-
-const combinedExample = document.getElementById('combined-example');
-if (combinedExample) {
-  // Inject CSS for badge styling into Shadow DOM
-  combinedExample.getCustomStylesCallback = () => {
-    return `
-      .drp__badge-cell.holiday {
-        background-color: var(--drp-message-danger-border) !important;
-        color: var(--drp-message-danger-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-
-      .drp__badge-cell.price-high {
-        background-color: var(--drp-message-danger-border) !important;
-        color: var(--drp-message-danger-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-
-      .drp__badge-cell.price-medium {
-        background-color: var(--drp-message-warning-border) !important;
-        color: var(--drp-message-warning-color) !important;
-        border: 1px solid color-mix(in srgb, var(--drp-message-warning-color) 40%, transparent) !important;
-        font-weight: 600;
-      }
-    `;
-  };
-
-  // 1. Static holidays
-  combinedExample.specialDates = [
-    { date: dayOffset(20), badgeClass: 'holiday', badgeText: '🎄', badgeTooltip: 'Hotel Closed' },
-    { date: dayOffset(26), badgeClass: 'holiday', badgeText: '🥳', badgeTooltip: 'Anniversary Special' }
-  ];
-
-  // 2. Dynamic pricing — anchored to today
-  const priceData = {
-    [dayOffset(2)]:  180,
-    [dayOffset(3)]:  200,
-    [dayOffset(9)]:  250,
-    [dayOffset(10)]: 280,
-    [dayOffset(15)]: 300,
-    [dayOffset(16)]: 320,
-    [dayOffset(17)]: 340,
-    [dayOffset(18)]: 360,
-    [dayOffset(19)]: 400
-  };
-
-  combinedExample.getDateMetadataCallback = ({ date }) => {
-    const dateStr = toLocalISO(date);
-    const price = priceData[dateStr];
-
-    if (price) {
-      let badgeClass = 'badge-number';
-      if (price > 300) badgeClass += ' price-high';
-      else if (price > 200) badgeClass += ' price-medium';
-
-      return {
-        badgeText: `$${price}`,
-        badgeClass: badgeClass
-      };
-    }
-    return null;
-  };
-
-  // 3. Rich HTML tooltips
-  combinedExample.getDayTooltipCallback = (data) => {
-    const price = priceData[data.dateString];
-
-    if (price) {
-      const discount = price > 300 ? 0 : price > 200 ? 10 : 20;
-      return `
-        <div style="padding: 0.5rem;">
-          <div style="font-weight: 600; margin-bottom: 0.5rem;">
-            ${data.dateString}
-          </div>
-          <div style="font-size: 0.875rem;">
-            <div>Standard Rate: <strong>$${price}</strong>/night</div>
-            ${discount > 0 ? `<div style="color: var(--kmwc-success-color);">Early Bird: ${discount}% off!</div>` : ''}
-            <div style="margin-top: 0.5rem; color: var(--kmwc-text-color-3);">
-              Click to select this date
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    return null;
-  };
-}
-
-// ========================================
-// Consumer-data classifier convention — three demos
-// ========================================
-
-// Demo 1 — built-in dayClass tints (.drp__day.holiday / .drp__day.event)
-const dayclassBuiltinDemo = document.getElementById('dayclass-builtin-demo');
-if (dayclassBuiltinDemo) {
-  dayclassBuiltinDemo.specialDates = [
-    { date: dayOffset(-7), dayClass: 'holiday', dayTooltip: 'Office closed' },
-    { date: dayOffset(-3), dayClass: 'event',   dayTooltip: 'Team offsite' },
-    { date: dayOffset(2),  dayClass: 'event',   dayTooltip: 'Product launch' },
-    { date: dayOffset(7),  dayClass: 'holiday', dayTooltip: 'Public holiday' },
-  ];
-}
-
-// Demo 2 — built-in badgeClass types (.drp__badge-cell.badge-number / -count / -text)
-const badgeclassBuiltinDemo = document.getElementById('badgeclass-builtin-demo');
-if (badgeclassBuiltinDemo) {
-  badgeclassBuiltinDemo.specialDates = [
-    { date: dayOffset(-5), badgeClass: 'badge-number', badgeText: '12',  badgeTooltip: 'Slot number' },
-    { date: dayOffset(-2), badgeClass: 'badge-count',  badgeText: '3',   badgeTooltip: '3 alerts' },
-    { date: dayOffset(1),  badgeClass: 'badge-text',   badgeText: 'NEW', badgeTooltip: 'New offering' },
-    { date: dayOffset(4),  badgeClass: 'badge-number', badgeText: '7',   badgeTooltip: 'Capacity' },
-    { date: dayOffset(8),  badgeClass: 'badge-count',  badgeText: '15',  badgeTooltip: '15 bookings' },
-  ];
-}
-
-// Demo 3 — custom classifier names (salsa / rumba / pilates) with shadow-DOM CSS injection
-const customClassifierDemo = document.getElementById('custom-classifier-demo');
-if (customClassifierDemo) {
-  customClassifierDemo.getCustomStylesCallback = () => `
-    .drp__day.salsa {
-      background: color-mix(in srgb, light-dark(#e11d48, #fb7185) 18%, transparent);
-      border-color: light-dark(#e11d48, #fb7185);
-    }
-    .drp__day.rumba {
-      background: color-mix(in srgb, light-dark(#d97706, #fbbf24) 18%, transparent);
-      border-color: light-dark(#d97706, #fbbf24);
-    }
-    .drp__day.pilates {
-      background: color-mix(in srgb, light-dark(#4f46e5, #818cf8) 18%, transparent);
-      border-color: light-dark(#4f46e5, #818cf8);
-    }
-  `;
-  customClassifierDemo.specialDates = [
-    { date: dayOffset(-6), dayClass: 'salsa',   dayTooltip: 'Salsa basics' },
-    { date: dayOffset(-3), dayClass: 'rumba',   dayTooltip: 'Rumba intermediate' },
-    { date: dayOffset(0),  dayClass: 'pilates', dayTooltip: 'Pilates flow' },
-    { date: dayOffset(3),  dayClass: 'salsa',   dayTooltip: 'Salsa advanced' },
-    { date: dayOffset(6),  dayClass: 'pilates', dayTooltip: 'Pilates flow' },
-    { date: dayOffset(10), dayClass: 'rumba',   dayTooltip: 'Rumba show night' },
-  ];
-}
+  attachControlsPersistence('badges-tooltips');
 </script>
