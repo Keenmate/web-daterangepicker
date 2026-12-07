@@ -4,22 +4,6 @@
 <link rel="stylesheet" href="examples-local.css">
 
 <style>
-  /* Kept bespoke: the JS-creation demos assign this class by name in
-     script (output.className = 'output-box') and it appears verbatim in the
-     code samples, so it can't be renamed to a shared class. It's the small
-     per-demo result panel, on the kit's output colours. */
-  .output-box {
-    background: var(--kmwc-page-bg);
-    color: var(--kmwc-text-color-1);
-    border: 1px solid var(--kmwc-border-color);
-    border-radius: var(--kmwc-radius-sm);
-    padding: 1rem;
-    margin-top: 1rem;
-    font-family: var(--kmwc-mono-font-family);
-    font-size: 0.875rem;
-    min-height: 3rem;
-  }
-
   /* Page-unique only — everything else comes from the devkit kit.
      .method-signature / .return-type / .param-name are a bespoke way to
      typeset method signatures (monospace box + colored return/param tokens);
@@ -68,214 +52,211 @@
 
 <div class="card">
   <h2>DA02 · Basic Single Date Picker</h2>
-  <p>Create a simple single-date picker.</p>
-
-  <div class="form-group">
+  <p>Create a simple single-date picker: <code>document.createElement</code>, its properties, a <code>change</code> listener, append. A phone gets the full-screen sheet, a tablet a modal, a desktop a popover — automatically (<code>presentation</code>, default <code>auto</code>).</p>
+  <kmwc-demo>
     <div id="host-1"></div>
-    <div id="output-1" class="output-box">No date selected</div>
-  </div>
-
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>import '@keenmate/web-daterangepicker';
-
-const picker = document.createElement('web-daterangepicker');
-Object.assign(picker, {
-  selectionMode: 'single',
-  dateFormatMask: 'YYYY-MM-DD',
-  placeholder: 'YYYY-MM-DD',
-});
-picker.addEventListener('change', (e) => {
-  // Single mode: e.detail.date is the selected Date
-  document.getElementById('output-1').textContent = `Selected: ${e.detail.formattedValue}`;
-});
-document.getElementById('host-1').append(picker);
-
-// Phone → full-screen sheet, tablet → modal, desktop → popover: automatic
-// (the `presentation` input, default 'auto').</code></pre></div>
+    <div class="output">
+    <div class="output-label">change:</div>
+    <pre id="output-1">No date selected</pre>
+    </div>
+    <script type="module" data-kmwc-show>
+      const picker = document.createElement('web-daterangepicker');
+      Object.assign(picker, {
+      selectionMode: 'single',
+      dateFormatMask: 'YYYY-MM-DD',
+      placeholder: 'YYYY-MM-DD',
+      });
+      picker.addEventListener('change', (event) => {
+      // Single mode: event.detail.date is the selected Date
+      document.getElementById('output-1').textContent = `Selected: ${event.detail.formattedValue}`;
+      });
+      document.getElementById('host-1').append(picker);
+    </script>
+  </kmwc-demo>
 </div>
 
 <div class="card">
   <h2>DA03 · Date Range Picker with Multiple Months</h2>
-  <p>Create a range picker with 2 visible months.</p>
-
-  <div class="form-group">
+  <p>Create a range picker with 2 visible months; <code>onChange</code> is the event's twin and receives the detail itself.</p>
+  <kmwc-demo>
     <div id="host-2"></div>
-    <div id="output-2" class="output-box">No range selected</div>
-  </div>
-
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.createElement('web-daterangepicker');
-Object.assign(picker, {
-  selectionMode: 'range',
-  visibleMonthCount: 2,
-  monthLayout: 'horizontal',
-  dateFormatMask: 'YYYY-MM-DD',
-  placeholder: 'Start Date - End Date',
-  // Event twin: onChange receives the same detail as the `change` event
-  onChange: (detail) => {
-    const { start, end } = detail.dateRange;
-    const nights = Math.floor((end - start) / (1000 * 60 * 60 * 24));
-    document.getElementById('output-2').innerHTML =
-      `Start: ${start.toLocaleDateString()}&lt;br&gt;` +
-      `End: ${end.toLocaleDateString()}&lt;br&gt;` +
-      `Nights: ${nights}`;
-  },
-});
-document.getElementById('host-2').append(picker);</code></pre></div>
+    <div class="output">
+    <div class="output-label">onChange:</div>
+    <pre id="output-2">No range selected</pre>
+    </div>
+    <script type="module" data-kmwc-show>
+      const picker = document.createElement('web-daterangepicker');
+      Object.assign(picker, {
+      selectionMode: 'range',
+      visibleMonthCount: 2,
+      monthLayout: 'horizontal',
+      dateFormatMask: 'YYYY-MM-DD',
+      placeholder: 'Start Date - End Date',
+      onChange: (detail) => {
+        const { start, end } = detail.dateRange;
+        const nights = Math.round((end - start) / (1000 * 60 * 60 * 24));
+        document.getElementById('output-2').textContent =
+          `Start: ${start.toLocaleDateString()}\nEnd: ${end.toLocaleDateString()}\nNights: ${nights}`;
+      },
+      });
+      document.getElementById('host-2').append(picker);
+    </script>
+  </kmwc-demo>
 </div>
 
 <div class="card">
   <h2>DA04 · Different Date Formats</h2>
   <p>Create pickers with various date format masks.</p>
-
-  <div class="grid">
+  <kmwc-demo>
+    <div class="grid">
     <div class="form-group">
       <label>European Format (DD.MM.YYYY)</label>
       <div id="host-4a"></div>
-      <div id="output-4a" class="output-box">No date selected</div>
+      <div class="output">
+    <div class="output-label">onChange:</div>
+    <pre id="output-4a">No date selected</pre>
     </div>
-
+    </div>
     <div class="form-group">
       <label>US Format (MM/DD/YYYY)</label>
       <div id="host-4b"></div>
-      <div id="output-4b" class="output-box">No date selected</div>
+      <div class="output">
+    <div class="output-label">onChange:</div>
+    <pre id="output-4b">No date selected</pre>
     </div>
-  </div>
+    </div>
+    </div>
+    <script type="module" data-kmwc-show>
+      function createPicker(hostId, outputId, dateFormatMask) {
+      const picker = document.createElement('web-daterangepicker');
+      Object.assign(picker, {
+        selectionMode: 'single',
+        dateFormatMask,
+        placeholder: dateFormatMask,
+        onChange: (detail) => {
+          document.getElementById(outputId).textContent = `Selected: ${detail.formattedValue}`;
+        },
+      });
+      document.getElementById(hostId).append(picker);
+      return picker;
+      }
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>function createPicker(hostId, outputId, dateFormatMask) {
-  const picker = document.createElement('web-daterangepicker');
-  Object.assign(picker, {
-    selectionMode: 'single',
-    dateFormatMask,
-    placeholder: dateFormatMask,
-    onChange: (detail) => {
-      document.getElementById(outputId).textContent = `Selected: ${detail.formattedValue}`;
-    },
-  });
-  document.getElementById(hostId).append(picker);
-  return picker;
-}
-
-const pickerEU = createPicker('host-4a', 'output-4a', 'DD.MM.YYYY');
-const pickerUS = createPicker('host-4b', 'output-4b', 'MM/DD/YYYY');</code></pre></div>
+      createPicker('host-4a', 'output-4a', 'DD.MM.YYYY');
+      createPicker('host-4b', 'output-4b', 'MM/DD/YYYY');
+    </script>
+  </kmwc-demo>
 </div>
 
 <div class="card">
   <h2>DA05 · With Date Restrictions</h2>
-  <p>Configure min/max dates, disabled weekends, and specific disabled dates (weekends disabled, limited to the current month).</p>
-
-  <div class="form-group">
+  <p>Configure min/max dates, disabled weekends, and specific disabled dates (weekends disabled, limited to the current month, the 25th off).</p>
+  <kmwc-demo>
     <div id="host-3"></div>
-    <div id="output-3" class="output-box">No date selected</div>
-  </div>
+    <div class="output">
+    <div class="output-label">onChange:</div>
+    <pre id="output-3">No date selected</pre>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { getMonthEndIsoDate, getMonthStartIsoDate } from './examples-data/dates.js';
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>// min-date / max-date are ISO strings (YYYY-MM-DD), not Date objects
-const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const today = new Date();
-const firstDay = iso(new Date(today.getFullYear(), today.getMonth(), 1));
-const lastDay = iso(new Date(today.getFullYear(), today.getMonth() + 1, 0));
-
-const picker = document.createElement('web-daterangepicker');
-Object.assign(picker, {
-  selectionMode: 'single',
-  dateFormatMask: 'YYYY-MM-DD',
-  minDate: firstDay,
-  maxDate: lastDay,
-  disabledWeekdays: [0, 6], // Disable Sunday (0) and Saturday (6)
-  disabledDates: [
-    new Date(today.getFullYear(), today.getMonth(), 25)
-  ],
-  onChange: (detail) => {
-    document.getElementById('output-3').textContent =
-      `Selected business day: ${detail.formattedValue}`;
-  },
-});
-document.getElementById('host-3').append(picker);</code></pre></div>
+      // min-date / max-date are ISO strings (YYYY-MM-DD), not Date objects
+      const today = new Date();
+      const picker = document.createElement('web-daterangepicker');
+      Object.assign(picker, {
+      selectionMode: 'single',
+      dateFormatMask: 'YYYY-MM-DD',
+      minDate: getMonthStartIsoDate(),
+      maxDate: getMonthEndIsoDate(),
+      disabledWeekdays: [0, 6], // Disable Sunday (0) and Saturday (6)
+      disabledDates: [new Date(today.getFullYear(), today.getMonth(), 25)],
+      onChange: (detail) => {
+        document.getElementById('output-3').textContent = `Selected business day: ${detail.formattedValue}`;
+      },
+      });
+      document.getElementById('host-3').append(picker);
+    </script>
+  </kmwc-demo>
 </div>
 
 <div class="card">
   <h2>DA06 · Inline Calendar</h2>
   <p>An always-visible calendar instead of a popover.</p>
-
-  <div class="form-group">
+  <kmwc-demo>
     <div id="host-5"></div>
-    <div id="output-5" class="output-box">No date selected</div>
-  </div>
-
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.createElement('web-daterangepicker');
-Object.assign(picker, {
-  selectionMode: 'single',
-  positioningMode: 'inline',
-  onChange: (detail) => {
-    document.getElementById('output-5').textContent =
-      `Selected: ${detail.date.toLocaleDateString()}`;
-  },
-});
-document.getElementById('host-5').append(picker);</code></pre></div>
+    <div class="output">
+    <div class="output-label">onChange:</div>
+    <pre id="output-5">No date selected</pre>
+    </div>
+    <script type="module" data-kmwc-show>
+      const picker = document.createElement('web-daterangepicker');
+      Object.assign(picker, {
+      selectionMode: 'single',
+      positioningMode: 'inline',
+      onChange: (detail) => {
+        document.getElementById('output-5').textContent = `Selected: ${detail.date.toLocaleDateString()}`;
+      },
+      });
+      document.getElementById('host-5').append(picker);
+    </script>
+  </kmwc-demo>
 </div>
 
 <div class="card">
   <h2>DA07 · Grid Layout (2×3)</h2>
   <p>Display 6 months in a grid layout for easier navigation.</p>
-
-  <div class="form-group">
+  <kmwc-demo>
     <div id="host-6"></div>
-    <div id="output-6" class="output-box">No date selected</div>
-  </div>
-
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.createElement('web-daterangepicker');
-Object.assign(picker, {
-  selectionMode: 'single',
-  visibleMonthCount: 6,
-  monthLayout: 'grid',
-  gridRows: 2,
-  gridColumns: 3,
-  dateFormatMask: 'YYYY-MM-DD',
-  onChange: (detail) => {
-    document.getElementById('output-6').textContent = `Selected: ${detail.formattedValue}`;
-  },
-});
-document.getElementById('host-6').append(picker);</code></pre></div>
+    <div class="output">
+    <div class="output-label">onChange:</div>
+    <pre id="output-6">No date selected</pre>
+    </div>
+    <script type="module" data-kmwc-show>
+      const picker = document.createElement('web-daterangepicker');
+      Object.assign(picker, {
+      selectionMode: 'single',
+      visibleMonthCount: 6,
+      monthLayout: 'grid',
+      gridRows: 2,
+      gridColumns: 3,
+      dateFormatMask: 'YYYY-MM-DD',
+      onChange: (detail) => {
+        document.getElementById('output-6').textContent = `Selected: ${detail.formattedValue}`;
+      },
+      });
+      document.getElementById('host-6').append(picker);
+    </script>
+  </kmwc-demo>
 </div>
 
 <div class="card">
   <h2>DA08 · Dynamic Creation</h2>
   <p>Create pickers on-the-fly based on user actions.</p>
+  <kmwc-demo>
+    <div class="controls">
+    <button type="button" id="add-picker-btn">+ Add Date Picker</button>
+    </div>
+    <div id="dynamic-pickers"></div>
+    <script type="module" data-kmwc-show>
+      let pickerCount = 0;
+      document.getElementById('add-picker-btn').addEventListener('click', () => {
+      pickerCount++;
+      const field = Object.assign(document.createElement('div'), { className: 'form-group' });
+      const label = Object.assign(document.createElement('label'), { textContent: `Date Picker #${pickerCount}` });
+      const output = Object.assign(document.createElement('pre'), { textContent: 'No date selected' });
 
-  <button id="add-picker-btn" class="mt-1">
-    + Add Date Picker
-  </button>
+      const picker = document.createElement('web-daterangepicker');
+      Object.assign(picker, {
+        selectionMode: 'single',
+        dateFormatMask: 'YYYY-MM-DD',
+        placeholder: 'YYYY-MM-DD',
+        onChange: (detail) => { output.textContent = `Selected: ${detail.formattedValue}`; },
+      });
 
-  <div id="dynamic-pickers"></div>
-
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>let pickerCount = 0;
-
-document.getElementById('add-picker-btn').addEventListener('click', () => {
-  pickerCount++;
-
-  const container = document.createElement('div');
-  container.style.marginBottom = '1rem';
-
-  const label = document.createElement('label');
-  label.textContent = `Date Picker #${pickerCount}`;
-  label.style.display = 'block';
-  label.style.marginBottom = '0.5rem';
-
-  const output = document.createElement('div');
-  output.className = 'output-box';
-  output.textContent = 'No date selected';
-
-  const picker = document.createElement('web-daterangepicker');
-  Object.assign(picker, {
-    selectionMode: 'single',
-    dateFormatMask: 'YYYY-MM-DD',
-    placeholder: 'YYYY-MM-DD',
-    onChange: (detail) => {
-      output.textContent = `Selected: ${detail.formattedValue}`;
-    },
-  });
-
-  container.append(label, picker, output);
-  document.getElementById('dynamic-pickers').append(container);
-});</code></pre></div>
+      field.append(label, picker, output);
+      document.getElementById('dynamic-pickers').append(field);
+      });
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- ===== ADVANCED CONFIGURATION ===== -->
@@ -283,141 +264,223 @@ document.getElementById('add-picker-btn').addEventListener('click', () => {
 <div class="card">
   <h2>DA09 · Rolling Selector Constraints (Year/Month Picker)</h2>
   <p>Configure which years and months appear in the rolling selector, and automatically disable unavailable options based on minDate/maxDate.</p>
-  <div class="grid">
-    <div class="form-group">
-      <label>Limited to Current Year Only</label>
-      <web-daterangepicker
-        id="year-limit-demo"
-        selection-mode="single"
-        placeholder="YYYY-MM-DD">
-      </web-daterangepicker>
-      <small>Click month/year to open rolling selector - only the current year is enabled (other years disabled)</small>
-    </div>
+  <kmwc-demo>
+    <div class="grid">
+      <div class="form-group">
+        <label>Limited to Current Year Only</label>
+        <web-daterangepicker
+          id="year-limit-demo"
+          selection-mode="single"
+          placeholder="YYYY-MM-DD">
+        </web-daterangepicker>
+        <small>Click month/year to open rolling selector - only the current year is enabled (other years disabled)</small>
+      </div>
 
-    <div class="form-group">
-      <label>Custom Year Range (2024-2026)</label>
-      <web-daterangepicker
-        selection-mode="single"
-        rolling-year-range="2024-2026"
-        placeholder="YYYY-MM-DD">
-      </web-daterangepicker>
-      <small>Rolling selector only shows years 2024, 2025, 2026 (instead of the shown year ±1)</small>
-    </div>
+      <div class="form-group">
+        <label>Custom Year Range (2024-2026)</label>
+        <web-daterangepicker
+          selection-mode="single"
+          rolling-year-range="2024-2026"
+          placeholder="YYYY-MM-DD">
+        </web-daterangepicker>
+        <small>Rolling selector only shows years 2024, 2025, 2026 (instead of the shown year ±1)</small>
+      </div>
 
-    <div class="form-group">
-      <label>Relative Year Range (-5:+5)</label>
-      <web-daterangepicker
-        selection-mode="single"
-        rolling-year-range="-5:+5"
-        placeholder="YYYY-MM-DD">
-      </web-daterangepicker>
-      <small>Five years either side of <strong>today's</strong> year — moves with the calendar date, not with the shown month. Mixed forms work too: <code>2020:+2</code></small>
-    </div>
+      <div class="form-group">
+        <label>Relative Year Range (-5:+5)</label>
+        <web-daterangepicker
+          selection-mode="single"
+          rolling-year-range="-5:+5"
+          placeholder="YYYY-MM-DD">
+        </web-daterangepicker>
+        <small>Five years either side of <strong>today's</strong> year — moves with the calendar date, not with the shown month. Mixed forms work too: <code>2020:+2</code></small>
+      </div>
 
-    <div class="form-group">
-      <label>Summer Months Only (June-August)</label>
-      <web-daterangepicker
-        selection-mode="single"
-        rolling-month-range="06-08"
-        rolling-year-range="2024-2026"
-        placeholder="YYYY-MM-DD">
-      </web-daterangepicker>
-      <small>Rolling selector only shows June, July, August in years 2024-2026</small>
-    </div>
+      <div class="form-group">
+        <label>Summer Months Only (June-August)</label>
+        <web-daterangepicker
+          selection-mode="single"
+          rolling-month-range="06-08"
+          rolling-year-range="2024-2026"
+          placeholder="YYYY-MM-DD">
+        </web-daterangepicker>
+        <small>Rolling selector only shows June, July, August in years 2024-2026</small>
+      </div>
 
-    <div class="form-group">
-      <label>Q4 Business Planning (Oct-Dec, current year)</label>
-      <web-daterangepicker
-        id="q4-demo"
-        selection-mode="range"
-        rolling-month-range="10-12"
-        visible-month-count="2"
-        placeholder="Select dates">
-      </web-daterangepicker>
-      <small>Only the current year, only Oct/Nov/Dec visible and enabled</small>
-    </div>
+      <div class="form-group">
+        <label>Q4 Business Planning (Oct-Dec, current year)</label>
+        <web-daterangepicker
+          id="q4-demo"
+          selection-mode="range"
+          rolling-month-range="10-12"
+          visible-month-count="2"
+          placeholder="Select dates">
+        </web-daterangepicker>
+        <small>Only the current year, only Oct/Nov/Dec visible and enabled</small>
+      </div>
 
-    <div class="form-group">
-      <label>Year-End Booking (Nov-Dec only)</label>
-      <web-daterangepicker
-        selection-mode="range"
-        rolling-month-range="11-12"
-        rolling-year-range="2024-2025"
-        visible-month-count="2"
-        placeholder="Select dates">
-      </web-daterangepicker>
-      <small>Years 2024-2025 available, but only November and December months selectable</small>
-    </div>
+      <div class="form-group">
+        <label>Year-End Booking (Nov-Dec only)</label>
+        <web-daterangepicker
+          selection-mode="range"
+          rolling-month-range="11-12"
+          rolling-year-range="2024-2025"
+          visible-month-count="2"
+          placeholder="Select dates">
+        </web-daterangepicker>
+        <small>Years 2024-2025 available, but only November and December months selectable</small>
+      </div>
 
-    <div class="form-group">
-      <label>Current Year Only</label>
-      <web-daterangepicker
-        selection-mode="single"
-        rolling-year-range="2025"
-        placeholder="YYYY-MM-DD">
-      </web-daterangepicker>
-      <small>Rolling selector locked to 2025 - no other years shown</small>
+      <div class="form-group">
+        <label>One fixed year (2025)</label>
+        <web-daterangepicker
+          selection-mode="single"
+          rolling-year-range="2025"
+          placeholder="YYYY-MM-DD">
+        </web-daterangepicker>
+        <small><code>rolling-year-range="2025"</code> — the rolling selector shows 2025 only, whatever the year today</small>
+      </div>
     </div>
-  </div>
+    <script type="module" data-kmwc-show>
+      // The current year's limits, set from today.
+      const year = new Date().getFullYear();
+      const yearLimited = document.getElementById('year-limit-demo');
+      yearLimited.setAttribute('min-date', `${year}-01-01`);
+      yearLimited.setAttribute('max-date', `${year}-12-31`);
+
+      const q4 = document.getElementById('q4-demo');
+      q4.setAttribute('rolling-year-range', String(year));
+      q4.setAttribute('min-date', `${year}-10-01`);
+      q4.setAttribute('max-date', `${year}-12-31`);
+    </script>
+  </kmwc-demo>
 </div>
 
 <div class="card">
   <h2>DA10 · Range Selection Modes (over disabled dates)</h2>
-  <div class="grid">
-    <div class="form-group">
-      <label>Allow Mode (default)</label>
-      <web-daterangepicker
-        id="mode-allow"
-        selection-mode="range"
-        visible-month-count="2"
-        disabled-weekdays="0,6"
-        disabled-dates-handling="allow"
-        placeholder="Select range"></web-daterangepicker>
-      <small>Allows range over disabled dates. Returns enabled/disabled arrays.</small>
-      <div id="mode-allow-output" class="output"></div>
-    </div>
+  <p>What <code>disabled-dates-handling</code> does when a range crosses disabled days, and what its <code>change</code> detail carries — read out below each picker. Split and individual draw their own summaries (<code>renderSummaryCallback</code>).</p>
+  <kmwc-demo>
+    <div class="grid">
+      <div class="form-group">
+        <label>Allow Mode (default)</label>
+        <web-daterangepicker
+          id="mode-allow"
+          selection-mode="range"
+          visible-month-count="2"
+          disabled-weekdays="0,6"
+          disabled-dates-handling="allow"
+          placeholder="Select range"></web-daterangepicker>
+        <small>Allows range over disabled dates. Returns enabled/disabled arrays.</small>
+        <pre id="mode-allow-output">(select a range)</pre>
+      </div>
 
-    <div class="form-group">
-      <label>Block Mode</label>
-      <web-daterangepicker
-        id="mode-block"
-        selection-mode="range"
-        visible-month-count="2"
-        disabled-weekdays="0,3,6"
-        disabled-dates-handling="block"
-        placeholder="Select range"></web-daterangepicker>
-      <small>Blocks range from crossing disabled dates. Snaps to last enabled date. (Sundays, Wednesdays, Saturdays disabled)</small>
-      <div id="mode-block-output" class="output"></div>
-    </div>
+      <div class="form-group">
+        <label>Block Mode</label>
+        <web-daterangepicker
+          id="mode-block"
+          selection-mode="range"
+          visible-month-count="2"
+          disabled-weekdays="0,3,6"
+          disabled-dates-handling="block"
+          placeholder="Select range"></web-daterangepicker>
+        <small>Blocks range from crossing disabled dates. Snaps to last enabled date. (Sundays, Wednesdays, Saturdays disabled)</small>
+        <pre id="mode-block-output">(select a range)</pre>
+      </div>
 
-    <div class="form-group">
-      <label>Split Mode (no disabled highlighting)</label>
-      <web-daterangepicker
-        id="mode-split"
-        selection-mode="range"
-        visible-month-count="2"
-        disabled-weekdays="0,6"
-        disabled-dates-handling="split"
-        highlight-disabled-in-range="false"
-        placeholder="Select range"></web-daterangepicker>
-      <small>Returns multiple ranges split by disabled dates. Weekends not highlighted.</small>
-      <div id="mode-split-output" class="output"></div>
-    </div>
+      <div class="form-group">
+        <label>Split Mode (no disabled highlighting)</label>
+        <web-daterangepicker
+          id="mode-split"
+          selection-mode="range"
+          visible-month-count="2"
+          disabled-weekdays="0,6"
+          disabled-dates-handling="split"
+          highlight-disabled-in-range="false"
+          placeholder="Select range"></web-daterangepicker>
+        <small>Returns multiple ranges split by disabled dates. Weekends not highlighted.</small>
+        <pre id="mode-split-output">(select a range)</pre>
+      </div>
 
-    <div class="form-group">
-      <label>Individual Mode (no disabled highlighting)</label>
-      <web-daterangepicker
-        id="mode-individual"
-        selection-mode="range"
-        visible-month-count="2"
-        disabled-weekdays="0,6"
-        disabled-dates-handling="individual"
-        highlight-disabled-in-range="false"
-        placeholder="Select range"></web-daterangepicker>
-      <small>Returns flat array of individual enabled dates. Weekends not highlighted.</small>
-      <div id="mode-individual-output" class="output"></div>
+      <div class="form-group">
+        <label>Individual Mode (no disabled highlighting)</label>
+        <web-daterangepicker
+          id="mode-individual"
+          selection-mode="range"
+          visible-month-count="2"
+          disabled-weekdays="0,6"
+          disabled-dates-handling="individual"
+          highlight-disabled-in-range="false"
+          placeholder="Select range"></web-daterangepicker>
+        <small>Returns flat array of individual enabled dates. Weekends not highlighted.</small>
+        <pre id="mode-individual-output">(select a range)</pre>
+      </div>
     </div>
-  </div>
+    <script type="module" data-kmwc-show="allow / block">
+      document.getElementById('mode-allow').addEventListener('change', (event) => {
+      const { enabledDates, disabledDates } = event.detail;
+      if (!enabledDates || !disabledDates) return;
+      document.getElementById('mode-allow-output').textContent =
+        `Enabled:  ${enabledDates.length} days\nDisabled: ${disabledDates.length} days\nTotal:    ${event.detail.getTotalDays()} days`;
+      });
+
+      document.getElementById('mode-block').addEventListener('change', (event) => {
+      if (!event.detail.dates) return;
+      document.getElementById('mode-block-output').textContent =
+        `Selected: ${event.detail.dates.length} enabled days\nRange:    ${event.detail.formattedValue}`;
+      });
+    </script>
+    <script type="module" data-kmwc-show="split / individual">
+      const MS_PER_DAY = 1000 * 60 * 60 * 24;
+      const getDayCount = (start, end) => Math.round((end - start) / MS_PER_DAY) + 1;
+      const formatShortDate = (date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const getPreviewPrefix = (data) => (data.isPreview ? `<span style="opacity: 0.7;">${data.labels.html('labels.preview')}: </span>` : '');
+
+      // Split: the summary counts the periods and the disabled days left out.
+      const split = document.getElementById('mode-split');
+      split.renderSummaryCallback = (data) => {
+      if (!data.dateRanges?.length) return '';
+      if (data.dateRanges.length === 1) {
+        return `${data.labels.html('labels.days', { ctx: { ...data, count: data.days } })}, ${data.labels.html('labels.nights', { ctx: { ...data, count: data.nights } })}`;
+      }
+      const disabledCount = getDayCount(data.startDate, data.endDate) - data.days;
+      return `${getPreviewPrefix(data)}
+        <div style="font-size: 0.9em;">
+          <div><strong>${data.dateRanges.length}</strong> separate periods</div>
+          <div style="opacity: 0.7; font-size: 0.85em;">${data.labels.html('labels.days', { ctx: { ...data, count: data.days } })} total (${disabledCount} disabled)</div>
+        </div>`;
+      };
+      split.addEventListener('change', (event) => {
+      const { dateRanges, dates } = event.detail;
+      if (!dateRanges?.length) return;
+      const disabledDays = getDayCount(dateRanges[0].start, dateRanges[dateRanges.length - 1].end) - dates.length;
+      document.getElementById('mode-split-output').textContent = [
+        ...dateRanges.map((range, index) => {
+          const days = getDayCount(range.start, range.end);
+          return `Range ${index + 1}: ${formatShortDate(range.start)} - ${formatShortDate(range.end)} (${days} day${days !== 1 ? 's' : ''})`;
+        }),
+        `Total: ${dates.length} enabled day${dates.length !== 1 ? 's' : ''}, ${disabledDays} disabled day${disabledDays !== 1 ? 's' : ''} excluded`,
+      ].join('\n');
+      });
+
+      // Individual: a flat list of the enabled dates.
+      const individual = document.getElementById('mode-individual');
+      individual.renderSummaryCallback = (data) => {
+      if (!data.dates?.length) return '';
+      const disabledCount = getDayCount(data.startDate, data.endDate) - data.days;
+      return `${getPreviewPrefix(data)}
+        <div style="font-size: 0.9em;">
+          <div><strong>${data.dates.length}</strong> individual dates</div>
+          <div style="opacity: 0.7; font-size: 0.85em;">${disabledCount} disabled day${disabledCount !== 1 ? 's' : ''} excluded</div>
+        </div>`;
+      };
+      individual.addEventListener('change', (event) => {
+      const { dates } = event.detail;
+      if (!dates) return;
+      document.getElementById('mode-individual-output').textContent =
+        `Individual dates: ${dates.length}\nFirst 5: ${dates.slice(0, 5).map((date) => date.toLocaleDateString()).join(', ')}${dates.length > 5 ? '...' : ''}`;
+      });
+    </script>
+  </kmwc-demo>
 </div>
 
 <div class="card">
@@ -431,532 +494,463 @@ document.getElementById('add-picker-btn').addEventListener('click', () => {
     surviving weeks are returned as a <code>DateRange[]</code> — one range per
     week — so the grid, summary, and <code>onChange</code> all reflect the snap.
   </p>
-  <div class="form-group">
-    <label>Select a span across a few weeks</label>
-    <web-daterangepicker
-      id="week-snap"
-      selection-mode="range"
-      visible-month-count="2"
-      week-start-day="1"
-      placeholder="Select range"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="week-snap">Select a span across a few weeks</label>
+    <web-daterangepicker id="week-snap" selection-mode="range" visible-month-count="2" week-start-day="1" placeholder="Select range"></web-daterangepicker>
     <small>Select Mon–Tue of a week → snaps to the full week. Select a lone Friday → dropped (0 days).</small>
-    <div id="week-snap-output" class="output"></div>
-  </div>
+    </div>
+    <div class="output">
+    <div class="output-label">selectedRanges:</div>
+    <pre id="week-snap-output">(select a range)</pre>
+    </div>
+    <script type="module" data-kmwc-show>
+      const picker = document.getElementById('week-snap');
+      const MS_PER_DAY = 1000 * 60 * 60 * 24;
+      const getMidnight = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const getShiftedDate = (date, days) => { const shifted = new Date(date); shifted.setDate(shifted.getDate() + days); return shifted; };
+      const getMonday = (date) => getShiftedDate(getMidnight(date), date.getDay() === 0 ? -6 : 1 - date.getDay());
+
+      // Count the selected work days (Mon–Fri) per week: 2 or more → the whole week (Mon–Sun), fewer → dropped.
+      picker.beforeSelectCallback = (ctx) => {
+      if (!ctx.range) return;   // nothing returned = accept
+      const start = getMidnight(ctx.range.start);
+      const end = getMidnight(ctx.range.end);
+      const weeks = [];
+      for (let monday = getMonday(start); monday <= end; monday = getShiftedDate(monday, 7)) {
+        let workDaysSelected = 0;
+        for (let index = 0; index < 5; index++) {
+          const day = getShiftedDate(monday, index);
+          if (day >= start && day <= end) workDaysSelected++;
+        }
+        if (workDaysSelected >= 2) weeks.push({ start: monday, end: getShiftedDate(monday, 6) });
+      }
+      if (!weeks.length) {
+        ctx.controller.showMessage('Fewer than 2 work days in every week — nothing selected', { variant: 'warning' });
+        return null;   // null clears
+      }
+      ctx.controller.showMessage(`${weeks.length} full week${weeks.length !== 1 ? 's' : ''} selected`, { variant: 'info' });
+      return weeks;    // a DateRange[] replaces the proposal with these N ranges
+      };
+
+      picker.addEventListener('change', () => {
+      const ranges = picker.selectedRanges;
+      const output = document.getElementById('week-snap-output');
+      if (!ranges.length) { output.textContent = '0 days selected'; return; }
+      const formatShortDate = (date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const totalDays = ranges.reduce((count, range) => count + Math.round((range.end - range.start) / MS_PER_DAY) + 1, 0);
+      output.textContent = [
+        `${ranges.length} week${ranges.length !== 1 ? 's' : ''} selected (${totalDays} days):`,
+        ...ranges.map((range, index) => `Week ${index + 1}: ${formatShortDate(range.start)} – ${formatShortDate(range.end)}`),
+      ].join('\n');
+      });
+    </script>
+  </kmwc-demo>
 </div>
 
 <div class="card">
   <h2>DA12 · Custom Summary Formatting</h2>
   <p>Use the <code>renderSummaryCallback</code> option to completely customize the summary display below the calendar.</p>
-  <div class="grid">
-    <div class="form-group">
-      <label>Custom Pricing Display</label>
-      <web-daterangepicker
-        id="summary-pricing"
-        selection-mode="range"
-        visible-month-count="2"
-        placeholder="Select dates"></web-daterangepicker>
-      <small>Shows calculated price based on nights</small>
-    </div>
+  <kmwc-demo>
+    <div class="grid">
+      <div class="form-group">
+        <label>Custom Pricing Display</label>
+        <web-daterangepicker
+          id="summary-pricing"
+          selection-mode="range"
+          visible-month-count="2"
+          placeholder="Select dates"></web-daterangepicker>
+        <small>Shows calculated price based on nights</small>
+      </div>
 
-    <div class="form-group">
-      <label>Weekdays Only Counter</label>
-      <web-daterangepicker
-        id="summary-weekdays"
-        selection-mode="range"
-        visible-month-count="2"
-        disabled-weekdays="0,6"
-        disabled-dates-handling="allow"
-        placeholder="Select range"></web-daterangepicker>
-      <small>Shows weekdays vs weekends breakdown</small>
-    </div>
+      <div class="form-group">
+        <label>Weekdays Only Counter</label>
+        <web-daterangepicker
+          id="summary-weekdays"
+          selection-mode="range"
+          visible-month-count="2"
+          disabled-weekdays="0,6"
+          disabled-dates-handling="allow"
+          placeholder="Select range"></web-daterangepicker>
+        <small>Shows weekdays vs weekends breakdown</small>
+      </div>
 
-    <div class="form-group">
-      <label>Multiple Ranges Display</label>
-      <web-daterangepicker
-        id="summary-split"
-        selection-mode="range"
-        visible-month-count="2"
-        disabled-weekdays="0,6"
-        disabled-dates-handling="split"
-        placeholder="Select range"></web-daterangepicker>
-      <small>Shows count of separate periods (weekends excluded)</small>
-    </div>
+      <div class="form-group">
+        <label>Multiple Ranges Display</label>
+        <web-daterangepicker
+          id="summary-split"
+          selection-mode="range"
+          visible-month-count="2"
+          disabled-weekdays="0,6"
+          disabled-dates-handling="split"
+          placeholder="Select range"></web-daterangepicker>
+        <small>Shows count of separate periods (weekends excluded)</small>
+      </div>
 
-    <div class="form-group">
-      <label>Nights Only Display</label>
-      <web-daterangepicker
-        id="summary-nights"
-        selection-mode="range"
-        visible-month-count="2"
-        placeholder="Select dates"></web-daterangepicker>
-      <small>Custom format showing only nights</small>
+      <div class="form-group">
+        <label>Nights Only Display</label>
+        <web-daterangepicker
+          id="summary-nights"
+          selection-mode="range"
+          visible-month-count="2"
+          placeholder="Select dates"></web-daterangepicker>
+        <small>Custom format showing only nights</small>
+      </div>
     </div>
-  </div>
+    <script type="module" data-kmwc-show>
+      const getPreviewPrefix = (data) => (data.isPreview ? `<span style="opacity: 0.7;">${data.labels.html('labels.preview')}: </span>` : '');
+      const getNightsText = (data) => data.labels.html('labels.nights', { ctx: { ...data, count: data.nights } });
+      const getDaysText = (data) => data.labels.html('labels.days', { ctx: { ...data, count: data.days } });
+
+      // The summary is HTML; data.labels.html() gives the escaped, translated texts.
+      document.getElementById('summary-pricing').renderSummaryCallback = (data) => `${getPreviewPrefix(data)}
+      <div style="display: flex; justify-content: space-between; width: 100%; gap: 1rem;">
+        <span>${getNightsText(data)}</span>
+        <span style="font-weight: bold; color: var(--drp-message-success-color);">$${data.nights * 150}</span>
+      </div>`;
+
+      document.getElementById('summary-weekdays').renderSummaryCallback = (data) => {
+      if (!data.enabledDates || !data.disabledDates) return getDaysText(data);
+      return `${getPreviewPrefix(data)}
+        <div style="font-size: 0.9em;">
+          <div><strong>${data.enabledDates.length}</strong> weekdays</div>
+          <div style="opacity: 0.7; font-size: 0.85em;">${data.disabledDates.length} weekends (excluded)</div>
+        </div>`;
+      };
+
+      document.getElementById('summary-split').renderSummaryCallback = (data) => {
+      if (!(data.dateRanges?.length > 1)) return `${getDaysText(data)}, ${getNightsText(data)}`;
+      return `${getPreviewPrefix(data)}
+        <div style="font-size: 0.9em;">
+          <div><strong>${data.dateRanges.length}</strong> separate periods</div>
+          <div style="opacity: 0.7; font-size: 0.85em;">${getDaysText(data)} total</div>
+        </div>`;
+      };
+
+      document.getElementById('summary-nights').renderSummaryCallback = (data) =>
+      `${getPreviewPrefix(data)}<strong style="font-size: 1.1em; color: var(--drp-accent-color);">${getNightsText(data)}</strong>`;
+    </script>
+  </kmwc-demo>
 </div>
 
 <div class="card">
   <h2>DA13 · Position Control</h2>
   <p>Control where the popup appears relative to the input field.</p>
-  <div class="grid">
-    <div class="form-group">
-      <label>Bottom Center (default for grid)</label>
-      <web-daterangepicker
-        selection-mode="single"
-        calendar-placement="bottom"
-        placeholder="YYYY-MM-DD"></web-daterangepicker>
-      <small>Centered below the input</small>
-    </div>
+  <kmwc-demo>
+    <div class="grid">
+      <div class="form-group">
+        <label for="placement-bottom">Bottom Center (default for grid)</label>
+        <web-daterangepicker
+          id="placement-bottom"
+          selection-mode="single"
+          calendar-placement="bottom"
+          placeholder="YYYY-MM-DD"></web-daterangepicker>
+        <small>Centered below the input</small>
+      </div>
 
-    <div class="form-group">
-      <label>Bottom Start (default for horizontal)</label>
-      <web-daterangepicker
-        selection-mode="single"
-        calendar-placement="bottom-start"
-        placeholder="YYYY-MM-DD"></web-daterangepicker>
-      <small>Left-aligned below the input</small>
-    </div>
+      <div class="form-group">
+        <label for="placement-bottom-start">Bottom Start (default for horizontal)</label>
+        <web-daterangepicker
+          id="placement-bottom-start"
+          selection-mode="single"
+          calendar-placement="bottom-start"
+          placeholder="YYYY-MM-DD"></web-daterangepicker>
+        <small>Left-aligned below the input</small>
+      </div>
 
-    <div class="form-group">
-      <label>Bottom End</label>
-      <web-daterangepicker
-        selection-mode="single"
-        calendar-placement="bottom-end"
-        placeholder="YYYY-MM-DD"></web-daterangepicker>
-      <small>Right-aligned below the input</small>
-    </div>
+      <div class="form-group">
+        <label for="placement-bottom-end">Bottom End</label>
+        <web-daterangepicker
+          id="placement-bottom-end"
+          selection-mode="single"
+          calendar-placement="bottom-end"
+          placeholder="YYYY-MM-DD"></web-daterangepicker>
+        <small>Right-aligned below the input</small>
+      </div>
 
-    <div class="form-group">
-      <label>Top Center</label>
-      <web-daterangepicker
-        selection-mode="single"
-        calendar-placement="top"
-        placeholder="YYYY-MM-DD"></web-daterangepicker>
-      <small>Centered above the input</small>
-    </div>
+      <div class="form-group">
+        <label for="placement-top">Top Center</label>
+        <web-daterangepicker
+          id="placement-top"
+          selection-mode="single"
+          calendar-placement="top"
+          placeholder="YYYY-MM-DD"></web-daterangepicker>
+        <small>Centered above the input</small>
+      </div>
 
-    <div class="form-group">
-      <label>Top Start</label>
-      <web-daterangepicker
-        selection-mode="single"
-        calendar-placement="top-start"
-        placeholder="YYYY-MM-DD"></web-daterangepicker>
-      <small>Left-aligned above the input</small>
-    </div>
+      <div class="form-group">
+        <label for="placement-top-start">Top Start</label>
+        <web-daterangepicker
+          id="placement-top-start"
+          selection-mode="single"
+          calendar-placement="top-start"
+          placeholder="YYYY-MM-DD"></web-daterangepicker>
+        <small>Left-aligned above the input</small>
+      </div>
 
-    <div class="form-group">
-      <label>Top End</label>
-      <web-daterangepicker
-        selection-mode="single"
-        calendar-placement="top-end"
-        placeholder="YYYY-MM-DD"></web-daterangepicker>
-      <small>Right-aligned above the input</small>
+      <div class="form-group">
+        <label for="placement-top-end">Top End</label>
+        <web-daterangepicker
+          id="placement-top-end"
+          selection-mode="single"
+          calendar-placement="top-end"
+          placeholder="YYYY-MM-DD"></web-daterangepicker>
+        <small>Right-aligned above the input</small>
+      </div>
     </div>
-  </div>
+  </kmwc-demo>
 </div>
 
 <!-- ===== CONTROLLING PROGRAMMATICALLY ===== -->
 
 <!-- Section 1: Show/Hide/Toggle Methods -->
-<section class="card">
-  <div>
-    <h2>DA14 · Show/Hide/Toggle Methods</h2>
-    <p class="description">
-      Control calendar visibility programmatically. These methods are useful for external triggers,
-      keyboard shortcuts, or conditional UI flows.
-    </p>
-  </div>
-  <div>
-    <div class="demo-area">
-      <web-daterangepicker
-        id="picker-1"
-        selection-mode="single"
-        close-on-select="false"
-        calendar-placement="top"
-        placeholder="Click buttons to control visibility">
-      </web-daterangepicker>
-
-      <div class="controls">
-        <button id="btn-show" data-calendar-button>Show Calendar</button>
-        <button id="btn-hide" data-calendar-button>Hide Calendar</button>
-        <button id="btn-toggle" data-calendar-button>Toggle Calendar</button>
-      </div>
-
-      <div class="log-panel" id="output-m1">
-        Calendar state: <span id="state-1">closed</span>
-      </div>
+<div class="card">
+  <h2>DA14 · Show/Hide/Toggle Methods</h2>
+  <p>Control calendar visibility programmatically — for external triggers, keyboard shortcuts, or conditional UI flows. The buttons carry <code>data-calendar-button</code>, so a click on them isn't an "outside click" that closes the calendar; the read-out follows <code>isOpen</code> through the <code>open</code> / <code>close</code> events.</p>
+  <kmwc-demo>
+    <div class="controls">
+    <button type="button" data-calendar-button data-kmwc-call="picker-1: open()"><code>open()</code></button>
+    <button type="button" data-calendar-button data-kmwc-call="picker-1: close()"><code>close()</code></button>
+    <button type="button" data-calendar-button data-kmwc-call="picker-1: toggle()"><code>toggle()</code></button>
     </div>
-
-    <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>&lt;!-- This demo overrides the default placement (bottom-start).
-     "top" is center-aligned, so the calendar sits in the middle
-     of the wide input (and flips below when space above is tight).
-
-     calendar-placement values (word = side, -suffix = alignment):
-       bottom-start  below, left edge   (default)
-       bottom        below, centered
-       bottom-end    below, right edge
-       top-start     above, left edge
-       top           above, centered
-       top-end       above, right edge
-     All flip/shift automatically when the chosen side runs out of room. --&gt;
-&lt;web-daterangepicker id="picker-1" ... calendar-placement="top"&gt;&lt;/web-daterangepicker&gt;
-
-const picker = document.getElementById('picker-1');
-
-// Show calendar
-picker.open();
-
-// Hide calendar
-picker.close();
-
-// Toggle calendar
-picker.toggle();
-
-// There is no open/close event — read the `isOpen` property instead
-console.log('Calendar open?', picker.isOpen);
-
-// Tip: Add data-calendar-button to external trigger buttons
-// to prevent "click outside" from closing the calendar
-// &lt;button data-calendar-button onclick="picker.toggle()"&gt;Toggle&lt;/button&gt;</code></pre></div>
-
-    <div class="method-signature">
-      <div><span class="return-type">void</span> open()</div>
-      <div><span class="return-type">void</span> close()</div>
-      <div><span class="return-type">void</span> toggle()</div>
+    <web-daterangepicker id="picker-1" selection-mode="single" close-on-select="false" placeholder="Click buttons to control visibility"></web-daterangepicker>
+    <div class="output">
+    <div class="output-label">isOpen:</div>
+    <pre id="state-1" data-kmwc-value-readout="picker-1" data-kmwc-property="isOpen" data-kmwc-event="open close"></pre>
     </div>
+  </kmwc-demo>
+  <div class="method-signature">
+    <div><span class="return-type">void</span> open()</div>
+    <div><span class="return-type">void</span> close()</div>
+    <div><span class="return-type">void</span> toggle()</div>
   </div>
-</section>
+</div>
 
 <!-- Section 2: Get/Set Input Value -->
-<section class="card">
-  <div>
-    <h2>DA15 · Get/Set Input Value</h2>
-    <p class="description">
-      Read and write the formatted input value. The format follows the <code>date-format-mask</code> attribute.
-      For range mode, use " - " separator (space-dash-space).
-    </p>
-  </div>
-  <div>
-    <div class="demo-area">
-      <div class="field-row">
-        <div class="field-grow">
-          <label class="demo-label">Single Date (YYYY-MM-DD)</label>
-          <web-daterangepicker
-            id="picker-2a"
-            selection-mode="single"
-            date-format-mask="YYYY-MM-DD"
-            placeholder="YYYY-MM-DD">
-          </web-daterangepicker>
-        </div>
-        <div class="field-grow">
-          <label class="demo-label">Date Range (MM/DD/YYYY)</label>
-          <web-daterangepicker
-            id="picker-2b"
-            selection-mode="range"
-            date-format-mask="MM/DD/YYYY"
-            placeholder="MM/DD/YYYY - MM/DD/YYYY">
-          </web-daterangepicker>
-        </div>
-      </div>
-
-      <div class="controls">
-        <button id="btn-get-single">Get Single Value</button>
-        <button id="btn-set-single">Set Single (2025-03-15)</button>
-        <button id="btn-get-range">Get Range Value</button>
-        <button id="btn-set-range">Set Range (01/01/2025 - 01/31/2025)</button>
-      </div>
-
-      <div class="log-panel" id="output-m2">
-        Click buttons to get/set values...
+<div class="card">
+  <h2>DA15 · Get/Set Input Value</h2>
+  <p>Read and write <code>value</code>: the submitted form — <code>value-format</code> shapes it, not the shown <code>date-format-mask</code>; assigning also takes ISO or the displayed text. The read-outs show each picker's <code>value</code> after a pick or a set (assigning fires no <code>change</code>).</p>
+  <kmwc-demo>
+    <div class="controls">
+    <button type="button" data-kmwc-call="picker-2a: value = '2026-03-15'"><code>value = '2026-03-15'</code></button>
+    <button type="button" data-kmwc-call="picker-2b: value = '01/01/2026 - 01/31/2026'"><code>value = '01/01/2026 - 01/31/2026'</code></button>
+    <button type="button" class="btn-secondary" data-kmwc-call="picker-2a: value = ''">Clear single (<code>value = ''</code>)</button>
+    <button type="button" class="btn-secondary" data-kmwc-call="picker-2b: value = ''">Clear range (<code>value = ''</code>)</button>
+    </div>
+    <div class="field-row">
+    <div class="field-grow">
+      <label for="picker-2a">Single Date (YYYY-MM-DD)</label>
+      <web-daterangepicker id="picker-2a" selection-mode="single" date-format-mask="YYYY-MM-DD" placeholder="YYYY-MM-DD"></web-daterangepicker>
+      <div class="output">
+        <div class="output-label">value:</div>
+        <pre id="output-2a" data-kmwc-value-readout="picker-2a"></pre>
       </div>
     </div>
-
-    <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const singlePicker = document.getElementById('picker-2a');
-const rangePicker = document.getElementById('picker-2b');
-
-// Get current input value (formatted string)
-const singleValue = singlePicker.value;
-// Returns: "2025-03-15" or empty string
-
-const rangeValue = rangePicker.value;
-// Returns: "01/01/2025 - 01/31/2025" or empty string
-
-// Set input value (must match format mask)
-singlePicker.value = '2025-03-15';
-rangePicker.value = '01/01/2025 - 01/31/2025';
-
-// Clear input
-singlePicker.value = '';
-rangePicker.value = '';</code></pre></div>
-
-    <div class="method-signature">
-      <div><span class="return-type">string</span> value <span class="param-name">(get / set)</span></div>
+    <div class="field-grow">
+      <label for="picker-2b">Date Range (MM/DD/YYYY)</label>
+      <web-daterangepicker id="picker-2b" selection-mode="range" date-format-mask="MM/DD/YYYY" placeholder="MM/DD/YYYY - MM/DD/YYYY"></web-daterangepicker>
+      <div class="output">
+        <div class="output-label">value:</div>
+        <pre id="output-2b" data-kmwc-value-readout="picker-2b"></pre>
+      </div>
     </div>
+    </div>
+  </kmwc-demo>
+  <div class="method-signature">
+    <div><span class="return-type">string</span> value <span class="param-name">(get / set)</span></div>
   </div>
-</section>
+</div>
 
 <!-- Section 3: Clear Selection -->
-<section class="card">
-  <div>
-    <h2>DA16 · Clear Selection</h2>
-    <p class="description">
-      Clear the current selection and reset the picker to its initial state.
-      This clears both the input value and internal date state.
-    </p>
-  </div>
-  <div>
-    <div class="demo-area">
-      <div class="field-row">
-        <div class="field-grow">
-          <web-daterangepicker
-            id="picker-3a"
-            selection-mode="single"
-            placeholder="Select a date">
-          </web-daterangepicker>
-        </div>
-        <div class="field-grow">
-          <web-daterangepicker
-            id="picker-3b"
-            selection-mode="range"
-            visible-month-count="2"
-            placeholder="Select date range">
-          </web-daterangepicker>
-        </div>
-      </div>
-
-      <div class="controls">
-        <button id="btn-clear-single">Clear Single Picker</button>
-        <button id="btn-clear-range">Clear Range Picker</button>
-        <button id="btn-clear-both">Clear Both</button>
-      </div>
-
-      <div class="log-panel" id="output-m3">
-        Selections will be cleared...
+<div class="card">
+  <h2>DA16 · Clear Selection</h2>
+  <p><code>clearSelection()</code> clears the current selection — the input value and the internal date state.</p>
+  <kmwc-demo>
+    <div class="controls">
+    <button type="button" data-kmwc-call="picker-3a: clearSelection()">Clear the single picker</button>
+    <button type="button" data-kmwc-call="picker-3b: clearSelection()">Clear the range picker</button>
+    </div>
+    <div class="field-row">
+    <div class="field-grow">
+      <label for="picker-3a">Single</label>
+      <web-daterangepicker id="picker-3a" selection-mode="single" placeholder="Select a date"></web-daterangepicker>
+      <div class="output">
+        <div class="output-label">value:</div>
+        <pre id="output-3a" data-kmwc-value-readout="picker-3a"></pre>
       </div>
     </div>
-
-    <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('picker-3a');
-
-// Clear selection
-picker.clearSelection();
-
-// Verify it's cleared
-console.log(picker.value); // ""
-
-// Clear and reset to specific date
-picker.clearSelection();
-picker.value = '2025-12-25';</code></pre></div>
-
-    <div class="method-signature">
-      <div><span class="return-type">void</span> clearSelection()</div>
+    <div class="field-grow">
+      <label for="picker-3b">Range</label>
+      <web-daterangepicker id="picker-3b" selection-mode="range" visible-month-count="2" placeholder="Select date range"></web-daterangepicker>
+      <div class="output">
+        <div class="output-label">value:</div>
+        <pre id="output-3b" data-kmwc-value-readout="picker-3b"></pre>
+      </div>
     </div>
+    </div>
+  </kmwc-demo>
+  <div class="method-signature">
+    <div><span class="return-type">void</span> clearSelection()</div>
   </div>
-</section>
+</div>
 
 <!-- Section 4: Reactive Properties (selectedDate, selectedRanges) -->
-<section class="card">
-  <div>
-    <h2>DA17 · Reactive Properties (selectedDate, selectedRanges)</h2>
-    <p class="description">
-      Access and modify selection using Date objects. These properties are reactive and trigger
-      re-rendering and events when changed.
-    </p>
-  </div>
-  <div>
-    <div class="demo-area">
-      <div class="field-row">
-        <div class="field-grow">
-          <label class="demo-label">Single Mode</label>
-          <web-daterangepicker
-            id="picker-4a"
-            selection-mode="single"
-            placeholder="Single date picker">
-          </web-daterangepicker>
-        </div>
-        <div class="field-grow">
-          <label class="demo-label">Range Mode</label>
-          <web-daterangepicker
-            id="picker-4b"
-            selection-mode="range"
-            visible-month-count="2"
-            placeholder="Range picker">
-          </web-daterangepicker>
-        </div>
-      </div>
-
-      <div class="controls">
-        <button id="btn-get-date">Get Single Date</button>
-        <button id="btn-set-today">Set Today</button>
-        <button id="btn-get-ranges">Get Ranges</button>
-        <button id="btn-set-this-week">Set This Week</button>
-      </div>
-
-      <div class="log-panel" id="output-m4">
-        Click buttons to interact with reactive properties...
+<div class="card">
+  <h2>DA17 · Reactive Properties (selectedDate, selectedRanges)</h2>
+  <p>Read and write the selection as <code>Date</code> objects: <code>selectedDate</code> (single mode) and <code>selectedRanges</code> (range mode). Assigning re-renders the picker and syncs its input; <code>null</code> / <code>[]</code> clears.</p>
+  <kmwc-demo>
+    <div class="control-panel">
+    <div class="control-panel__footer">
+      <div class="control-actions">
+        <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="output-m4">Clear log</button>
       </div>
     </div>
-
-    <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const singlePicker = document.getElementById('picker-4a');
-const rangePicker = document.getElementById('picker-4b');
-
-// Get selected date (single mode)
-const date = singlePicker.selectedDate;
-// Returns: Date object or null
-
-// Set selected date (single mode)
-singlePicker.selectedDate = new Date('2025-12-25');
-// Triggers a re-render (and syncs the input)
-
-// Get selected ranges (range mode)
-const ranges = rangePicker.selectedRanges;
-// Returns: [{start: Date, end: Date}] or []
-
-// Set selected ranges (range mode)
-rangePicker.selectedRanges = [{
-    start: new Date('2025-01-01'),
-    end: new Date('2025-01-31')
-}];
-// Triggers a re-render (and syncs the input)
-
-// Clear using properties
-singlePicker.selectedDate = null;
-rangePicker.selectedRanges = [];</code></pre></div>
-
-    <div class="method-signature">
-      <div><span class="return-type">Date | null</span> selectedDate</div>
-      <div><span class="return-type">DateRange[]</span> selectedRanges</div>
     </div>
+    <div class="controls">
+    <button type="button" id="btn-get-date">Get <code>selectedDate</code></button>
+    <button type="button" id="btn-set-today"><code>selectedDate = new Date()</code></button>
+    <button type="button" id="btn-get-ranges">Get <code>selectedRanges</code></button>
+    <button type="button" id="btn-set-this-week"><code>selectedRanges = [this week]</code></button>
+    </div>
+    <div class="field-row">
+    <div class="field-grow">
+      <label for="picker-4a">Single Mode</label>
+      <web-daterangepicker id="picker-4a" selection-mode="single" placeholder="Single date picker"></web-daterangepicker>
+    </div>
+    <div class="field-grow">
+      <label for="picker-4b">Range Mode</label>
+      <web-daterangepicker id="picker-4b" selection-mode="range" visible-month-count="2" placeholder="Range picker"></web-daterangepicker>
+    </div>
+    </div>
+    <div class="log-panel" id="output-m4" data-empty="Click buttons to interact with reactive properties..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+
+      const singlePicker = document.getElementById('picker-4a');
+      const rangePicker = document.getElementById('picker-4b');
+      const log = document.getElementById('output-m4');
+
+      document.getElementById('btn-get-date').addEventListener('click', () => {
+      appendLogLine(log, { name: 'selectedDate', detail: singlePicker.selectedDate?.toLocaleDateString() ?? null });
+      });
+      document.getElementById('btn-set-today').addEventListener('click', () => {
+      singlePicker.selectedDate = new Date();
+      appendLogLine(log, { name: 'selectedDate = today', detail: new Date().toLocaleDateString(), variant: 'success' });
+      });
+      document.getElementById('btn-get-ranges').addEventListener('click', () => {
+      const ranges = rangePicker.selectedRanges.map(({ start, end }) => `${start.toLocaleDateString()} - ${end.toLocaleDateString()}`);
+      appendLogLine(log, { name: 'selectedRanges', detail: ranges });
+      });
+      document.getElementById('btn-set-this-week').addEventListener('click', () => {
+      const today = new Date();
+      const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
+      const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + (6 - today.getDay()));
+      rangePicker.selectedRanges = [{ start, end }];
+      appendLogLine(log, { name: 'selectedRanges = this week', detail: `${start.toLocaleDateString()} - ${end.toLocaleDateString()}`, variant: 'success' });
+      });
+    </script>
+  </kmwc-demo>
+  <div class="method-signature">
+    <div><span class="return-type">Date | null</span> selectedDate</div>
+    <div><span class="return-type">DateRange[]</span> selectedRanges</div>
   </div>
-</section>
+</div>
 
 <!-- Section 5: Calendar State (isOpen) -->
-<section class="card">
-  <div>
-    <h2>DA18 · Calendar State (isOpen)</h2>
-    <p class="description">
-      Read the current calendar visibility state. This is useful for conditional logic,
-      UI synchronization, or analytics tracking.
-    </p>
-  </div>
-  <div>
-    <div class="demo-area">
-      <div class="field-row">
-        <web-daterangepicker
-          id="picker-5"
-          selection-mode="single"
-          placeholder="Click input or buttons">
-        </web-daterangepicker>
-
-        <div class="controls">
-          <button id="btn-check-state" data-calendar-button>Check State</button>
-          <button id="btn-toggle-5" data-calendar-button>Toggle Calendar</button>
-        </div>
-      </div>
-
-      <div class="log-panel" id="output-m5">
-        Calendar state: <span id="state-5">unknown</span>
-      </div>
+<div class="card">
+  <h2>DA18 · Calendar State (isOpen)</h2>
+  <p>Read the current calendar visibility — for conditional logic, UI synchronization, or analytics. The read-out follows <code>isOpen</code> on every <code>open</code> / <code>close</code> event; <code>isOpen</code> is writable too.</p>
+  <kmwc-demo>
+    <div class="controls">
+    <button type="button" data-calendar-button data-kmwc-call="picker-5: toggle()"><code>toggle()</code></button>
+    <button type="button" data-calendar-button data-kmwc-call="picker-5: isOpen = true"><code>isOpen = true</code></button>
     </div>
-
-    <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('picker-5');
-
-// Check if calendar is open
-if (picker.isOpen) {
-    console.log('Calendar is visible');
-} else {
-    console.log('Calendar is hidden');
-}
-
-// Conditional toggle
-function smartToggle() {
-    if (picker.isOpen) {
-        picker.close();
-        console.log('Closed calendar');
-    } else {
-        picker.open();
-        console.log('Opened calendar');
-    }
-}
-
-// There is no open/close event — read `isOpen` after open()/close()/toggle()
-picker.open();
-console.log('isOpen is now:', picker.isOpen); // true
-picker.close();
-console.log('isOpen is now:', picker.isOpen); // false</code></pre></div>
-
-    <div class="method-signature">
-      <div><span class="return-type">boolean</span> isOpen <em>(read/write)</em></div>
+    <web-daterangepicker id="picker-5" selection-mode="single" placeholder="Click input or buttons"></web-daterangepicker>
+    <div class="output">
+    <div class="output-label">isOpen:</div>
+    <pre id="state-5" data-kmwc-value-readout="picker-5" data-kmwc-property="isOpen" data-kmwc-event="open close"></pre>
     </div>
+  </kmwc-demo>
+  <div class="method-signature">
+    <div><span class="return-type">boolean</span> isOpen <em>(read/write)</em></div>
   </div>
-</section>
+</div>
 
 <!-- Section 6: Controller Access -->
-<section class="card">
-  <div>
-    <h2>DA19 · Controller Access (<code>el.controller</code>)</h2>
-    <p class="description">
-      <code>el.controller</code> is the picker's public facade — a stable surface for reading the
-      selection and driving the picker. It is the same object every callback context and event
-      detail carries as <code>controller</code>, and it survives internal rebuilds. The internal
-      engine is not part of the public API.
-    </p>
-  </div>
-  <div>
-    <div class="demo-area">
-      <web-daterangepicker
-        id="picker-6"
-        selection-mode="range"
-        visible-month-count="2"
-        placeholder="Advanced picker">
-      </web-daterangepicker>
-
-      <div class="controls">
-        <button id="btn-get-instance">Read via Controller</button>
-        <button id="btn-get-internal-state">Drive via Controller</button>
-      </div>
-
-      <div class="log-panel" id="output-m6">
-        Click buttons to explore the controller...
+<div class="card">
+  <h2>DA19 · Controller Access (<code>el.controller</code>)</h2>
+  <p><code>el.controller</code> is the picker's public facade — a stable surface for reading the selection and driving the picker. It is the same object every callback context and event detail carries as <code>controller</code>, and it survives internal rebuilds. The internal engine is not part of the public API.</p>
+  <kmwc-demo>
+    <div class="control-panel">
+    <div class="control-panel__footer">
+      <div class="control-actions">
+        <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="output-m6">Clear log</button>
       </div>
     </div>
+    </div>
+    <div class="controls">
+    <button type="button" id="btn-get-instance">Read via the controller</button>
+    <button type="button" id="btn-get-internal-state" data-calendar-button>Drive via the controller</button>
+    </div>
+    <web-daterangepicker id="picker-6" selection-mode="range" visible-month-count="2" placeholder="Advanced picker"></web-daterangepicker>
+    <div class="log-panel" id="output-m6" data-empty="Click buttons to explore the controller..."></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
 
-    <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const component = document.getElementById('picker-6');
-const controller = component.controller;
+      const picker = document.getElementById('picker-6');
+      const log = document.getElementById('output-m6');
 
-// Read the selection
-console.log('Range:', controller.selectedStartDate, controller.selectedEndDate); // Date | null
-console.log('Ranges:', controller.selectedRanges); // DateRange[]
-console.log('Open:', controller.isOpen);
+      document.getElementById('btn-get-instance').addEventListener('click', () => {
+      const { controller } = picker;
+      const range = controller.selectedRanges[0];
+      appendLogLine(log, {
+        name: 'read via el.controller',
+        detail: {
+          selectionMode: picker.selectionMode,   // configuration is read from the element itself
+          range: range ? `${range.start.toLocaleDateString()} – ${range.end.toLocaleDateString()}` : null,
+          rangeCount: controller.selectedRanges.length,
+          isOpen: controller.isOpen,
+        },
+      });
+      });
 
-// Drive the picker
-controller.open();
+      document.getElementById('btn-get-internal-state').addEventListener('click', () => {
+      const { controller } = picker;
+      controller.open();
+      controller.showMessage('Opened and messaged via el.controller', { variant: 'info', autoHideMs: 2500 });
+      appendLogLine(log, { name: 'controller.open() + controller.showMessage(…)', variant: 'info' });
+      });
+    </script>
+  </kmwc-demo>
+  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>// More of the controller
 controller.nextMonth();
-controller.showMessage('Pick your stay', { variant: 'info', autoHideMs: 2000 });
 controller.lock('navigation');   // scoped read-only lock
-controller.unlock();
+controller.unlock();</code></pre></div>
 
-// Configuration is read from the element itself
-console.log('Mode:', component.selectionMode);
-console.log('Months to show:', component.visibleMonthCount);</code></pre></div>
-
-    <div class="method-signature">
-      <div><span class="return-type">DateRangePickerController</span> controller <em>(read-only)</em></div>
-    </div>
+  <div class="method-signature">
+    <div><span class="return-type">DateRangePickerController</span> controller <em>(read-only)</em></div>
   </div>
-</section>
+</div>
 
 <div class="card">
   <h2>DA20 · Programmatic API</h2>
-  <div class="form-group">
-    <label>API Demo</label>
-    <web-daterangepicker id="api-demo" selection-mode="range"></web-daterangepicker>
-    <div class="controls mt-1">
-      <button class="btn-outline" onclick="document.getElementById('api-demo').open()">Show</button>
-      <button class="btn-outline" onclick="document.getElementById('api-demo').close()">Hide</button>
-      <button class="btn-outline" onclick="document.getElementById('api-demo').toggle()">Toggle</button>
-      <button class="btn-outline" onclick="document.getElementById('api-demo').clearSelection()">Clear</button>
-      <button class="btn-outline" onclick="alert(document.getElementById('api-demo').value)">Get Value</button>
+  <p>The methods and the value of one picker; the reference below lists them with the properties and events.</p>
+  <kmwc-demo>
+    <div class="controls">
+    <button type="button" class="btn-outline" data-calendar-button data-kmwc-call="api-demo: open()"><code>open()</code></button>
+    <button type="button" class="btn-outline" data-calendar-button data-kmwc-call="api-demo: close()"><code>close()</code></button>
+    <button type="button" class="btn-outline" data-calendar-button data-kmwc-call="api-demo: toggle()"><code>toggle()</code></button>
+    <button type="button" class="btn-outline" data-kmwc-call="api-demo: clearSelection()"><code>clearSelection()</code></button>
     </div>
-  </div>
+    <div class="form-group">
+    <label for="api-demo">API Demo</label>
+    <web-daterangepicker id="api-demo" selection-mode="range"></web-daterangepicker>
+    </div>
+    <div class="output">
+    <div class="output-label">value:</div>
+    <pre id="api-demo-value" data-kmwc-value-readout="api-demo"></pre>
+    </div>
+  </kmwc-demo>
 
   <div class="code-block" data-language="js"><pre><code>const picker = document.querySelector('web-daterangepicker');
 
@@ -984,226 +978,203 @@ picker.onChange = (detail) => console.log('Selected:', detail.formattedValue);</
 <!-- ===== REAL-WORLD PATTERNS ===== -->
 
 <!-- Section 7: Booking desk — confirm & lock (scoped read-only) -->
-<section class="card">
-  <div>
-    <h2>DA21 · Booking desk — confirm &amp; lock (scoped read-only)</h2>
-    <p class="description">
-      Freeze user interaction while keeping the value <strong>readable</strong> (unlike
-      <code>disabled</code>, which greys the input out). Each day shows its <strong>nightly rate</strong>
-      as a badge (via <code>getDateMetadataCallback</code>, the same pricing model as the
-      <em>Dynamic Calculation</em> badges demo). The flow: the guest picks a range, hits
-      <strong>Book</strong> in the calendar's own action bar, the app calls the server, and on success
-      the range is <strong>locked</strong> and the button flips to <strong>Amend</strong> so the
-      confirmed dates can't change until the guest amends. The summary shows a client-side
-      <strong>estimate</strong> (sum of the badges) while selecting, then the server's <strong>real
-      price</strong> — which may land a little higher or lower — once confirmed.
-      Locking is <strong>scoped</strong> —
-      freeze everything, or just some of four aspects
-      (<code>selection</code> · <code>navigation</code> · <code>actions</code> · <code>open</code>).
-      The programmatic API is never gated; only the end user is.
-    </p>
-  </div>
-  <div>
-    <div class="grid" style="--grid-min: 320px">
-      <!-- Calendar -->
-      <div class="demo-card">
-        <h4>Inline range picker</h4>
-        <web-daterangepicker
-          id="picker-9"
-          selection-mode="range"
-          positioning-mode="inline"
-          visible-month-count="2">
-        </web-daterangepicker>
-      </div>
-
-      <!-- Drive-it panel -->
-      <div class="demo-card">
-        <h4>Drive the lock</h4>
-        <p>
-          Pick a range — the summary shows a live <strong>estimate</strong> (the sum of the
-          on-screen badges). Then hit <strong>Book</strong> in the calendar's action bar: a mock
-          server round-trip returns the <strong>real price</strong> (which can land a bit higher or
-          lower than the estimate) plus a reference code, the confirmed dates
-          <strong>lock</strong> (<span class="pill pill--warn">🔒 read-only</span>), and
-          the button flips to <strong>Amend</strong>. Try clicking a day or dragging an endpoint —
-          nothing moves; only <strong>Amend</strong> stays live (the <code>actions</code> aspect is
-          left unlocked on purpose). Amend releases the lock and drops back to the estimate.
-        </p>
-
-        <p class="mt-1">
-          Or a <strong>partial</strong> lock — freeze the range &amp; buttons but keep the
-          <code>&lt;</code> <code>&gt;</code> arrows live so the guest can still look around:
-        </p>
-        <div class="controls">
-          <button id="btn-lock-partial-9">Lock selection + actions</button>
-          <button id="btn-unlock-9">Unlock everything</button>
-        </div>
-
-        <div class="note" id="output-9">
-          Status: <span id="state-9">unlocked · fully interactive</span>
-        </div>
-      </div>
+<div class="card">
+  <h2>DA21 · Booking desk — confirm &amp; lock (scoped read-only)</h2>
+  <p>Freeze user interaction while keeping the value <strong>readable</strong> (unlike
+    <code>disabled</code>, which greys the input out). Each day shows its <strong>nightly rate</strong>
+    as a badge (via <code>getDateMetadataCallback</code>, the same pricing model as the
+    <em>Dynamic Calculation</em> badges demo). Pick a range — the summary shows a live <strong>estimate</strong> (the sum of
+    the on-screen badges). Then hit <strong>Book</strong> in the calendar's own action bar: a mock server round-trip returns
+    the <strong>real price</strong> (which can land a bit higher or lower) plus a reference code, the confirmed dates
+    <strong>lock</strong> and the button flips to <strong>Amend</strong> — clicking a day or dragging an endpoint does nothing;
+    only Amend stays live (the <code>actions</code> aspect is left unlocked on purpose). Amend releases the lock and drops
+    back to the estimate. Locking is <strong>scoped</strong> — everything, or some of four aspects (<code>selection</code> ·
+    <code>navigation</code> · <code>actions</code> · <code>open</code>); the buttons above the calendar set a
+    <strong>partial</strong> lock (range and buttons frozen, the <code>&lt;</code> <code>&gt;</code> arrows live). The
+    programmatic API is never gated; only the end user is.</p>
+  <kmwc-demo>
+    <div class="controls">
+    <button type="button" id="btn-lock-partial-9"><code>lock(['selection', 'actions'])</code></button>
+    <button type="button" id="btn-unlock-9">Unlock everything (and amend)</button>
     </div>
-
-    <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('picker-9');
-
-// Nightly-rate badges — same getDateMetadataCallback as the
-// "Dynamic Calculation" demo (examples-badges-tooltips.html).
-picker.getDateMetadataCallback = ({ date }) =&gt; {
-    const price = nightlyRate(date);            // your pricing model
-    return { badgeText: `$${price}`, badgeClass: `badge-number ${priceTier(price)}` };
-};
-
-// Estimate: the picker's own summary sums the on-screen badges for any
-// selected range (shows live, including drag preview).
-picker.renderSummaryCallback = ({ startDate, endDate }) =&gt; {
-    if (!startDate || !endDate) return '';
-    return `&lt;b&gt;Estimated&lt;/b&gt; — ~$${bookingTotal({ start: startDate, end: endDate })}`;
-};
-
-// The calendar's own action bar drives the flow. `actionButtons` REPLACES the
-// built-in buttons, so we express Clear as a preset and Book as a custom action.
-// Booking confirms + locks; amending releases. Swapping the array re-renders the
-// bar, so Book ⇄ Amend is just two arrays.
-const bookActions  = [{ action: 'clear', text: 'Clear' },
-                      { id: 'book', text: 'Book', onClick: bookNow }];
-const amendActions = [{ id: 'amend', text: 'Amend', onClick: amendNow }];
-
-async function bookNow() {
-    const { selectedStartDate: start, selectedEndDate: end } = picker;
-    if (!start || !end) return;                 // plain range → start/end pair
-    const range = { start, end };
-    const estimate = bookingTotal(range);       // sum of the nightly badges
-    picker.showLoader('calendar');
-    const { code, real } = await sendToServer(range, estimate);  // your API call
-    picker.hideLoader('calendar');
-    const diff = real - estimate;
-    picker.showSummary(`&lt;b&gt;Confirmed&lt;/b&gt; — $${real} (est. $${estimate}, ${diff &gt;= 0 ? '+' : '-'}$${Math.abs(diff)}) · code ${code}`);
-    // Lock everything the guest can touch — but NOT 'actions', so the Amend
-    // button we're about to show stays clickable.
-    picker.lock(['selection', 'navigation', 'open']);
-    picker.actionButtons = amendActions;        // Book → Amend
-}
-
-function amendNow() {
-    picker.unlock();                            // release every aspect
-    picker.hideSummary();                       // drop the confirmed price → re-derive the estimate
-    picker.actionButtons = bookActions;         // Amend → Book
-}
-
-picker.actionButtons = bookActions;             // start in "Book" mode
-
-// Scoped lock: freeze the range + buttons but let the user
-// still browse other months with the &lt; &gt; arrows.
-picker.lock(['selection', 'actions']);
-
-// Release it all (or a subset)
-picker.unlock();                // everything
-picker.unlock('selection');     // just one aspect
-
-// Declarative full lock via attribute / property
-// &lt;web-daterangepicker readonly&gt;&lt;/web-daterangepicker&gt;
-picker.isReadonly = true;
-picker.lockedAspects;           // -> ['selection','navigation','actions','open']</code></pre></div>
-
-    <div class="method-signature">
-      <div><span class="return-type">void</span> lock(aspects?: LockAspect | LockAspect[])</div>
-      <div><span class="return-type">void</span> unlock(aspects?: LockAspect | LockAspect[])</div>
-      <div><span class="return-type">void</span> toggleLock(aspects?: LockAspect | LockAspect[])</div>
-      <div><span class="return-type">boolean</span> isAspectLocked(aspect: LockAspect)</div>
-      <div><span class="return-type">LockAspect[]</span> lockedAspects</div>
-      <div><span class="return-type">boolean</span> readonly</div>
+    <web-daterangepicker id="picker-9" selection-mode="range" positioning-mode="inline" visible-month-count="2"></web-daterangepicker>
+    <div class="output">
+    <div class="output-label">Status:</div>
+    <pre id="state-9">unlocked · fully interactive</pre>
     </div>
+    <script type="module" data-kmwc-show>
+      // Nightly rates — the "Dynamic Calculation" badges model: weekends cost more,
+      // every 7th of the month is a high-demand day.
+      const getNightlyRate = (date) => {
+      let price = (date.getDay() === 0 || date.getDay() === 6) ? 220 : 150;
+      if (date.getDate() % 7 === 0) price += 30;
+      return price;
+      };
+      const getPriceTier = (price) => (price >= 220 ? 'price-high' : price >= 180 ? 'price-medium' : 'price-low');
+
+      const picker = document.getElementById('picker-9');
+      picker.getCustomStylesCallback = () => `
+      .price-high   { background-color: var(--drp-message-danger-border) !important; color: var(--drp-message-danger-color) !important; font-weight: 600; }
+      .price-medium { background-color: var(--drp-message-warning-border) !important; color: var(--drp-message-warning-color) !important; font-weight: 600; }
+      .price-low    { background-color: var(--drp-message-success-border) !important; color: var(--drp-message-success-color) !important; font-weight: 600; }
+      `;
+      picker.getDateMetadataCallback = ({ date }) => {
+      const price = getNightlyRate(date);
+      return { badgeText: `$${price}`, badgeClass: `badge-number ${getPriceTier(price)}`, badgeTooltip: `Nightly rate: $${price}` };
+      };
+
+      // ── Booking ──────────────────────────────────────────────────────────────
+      const state = document.getElementById('state-9');
+
+      // The estimate: the sum of the badges of every highlighted day (check-in and check-out included).
+      const getBookingTotal = ({ start, end }) => {
+      let total = 0;
+      for (const day = new Date(start); day <= end; day.setDate(day.getDate() + 1)) total += getNightlyRate(day);
+      return total;
+      };
+      const getDayCount = ({ start, end }) => Math.round((end - start) / 86400000) + 1;
+
+      // The picker's own summary is the live estimate (drag preview included).
+      picker.renderSummaryCallback = ({ startDate, endDate, days }) => {
+      if (!startDate || !endDate) return '';
+      return `<b>Estimated</b> — ${days} day${days > 1 ? 's' : ''} · ~$${getBookingTotal({ start: startDate, end: endDate })} `
+        + '<span style="opacity:.65">· confirm for the final price</span>';
+      };
+
+      // A mock server: the real price drifts ±15% from the estimate.
+      const sendToServer = (range, estimate) => new Promise((resolve) => setTimeout(() => resolve({
+      code: `BK-${1000 + Math.abs((range.start.getTime() ^ range.end.getTime()) % 9000)}`,
+      real: Math.max(0, Math.round(estimate * (1 + (Math.random() * 0.30 - 0.15)))),
+      }), 700));
+
+      let isBooked = false;
+      const renderState = () => {
+      const locked = picker.lockedAspects;
+      if (isBooked) state.textContent = '🔒 booked — the dates are frozen; hit Amend in the calendar to change them';
+      else if (!locked.length) state.textContent = '● unlocked — fully interactive';
+      else state.textContent = `🔒 partial — locked: ${locked.join(', ')} · other aspects still respond`;
+      };
+
+      // The calendar's own action bar drives the flow; actionButtons replaces the built-ins, so
+      // Clear is a preset entry and Book a custom action. Book ⇄ Amend is two arrays.
+      const bookNow = async () => {
+      const start = picker.selectedStartDate;
+      const end = picker.selectedEndDate;
+      if (!start || !end) {
+        picker.showMessage('Pick a range first, then hit Book.', { variant: 'warning', autoHideMs: 2500 });
+        return;
+      }
+      const range = { start, end };
+      const estimate = getBookingTotal(range);
+      picker.showLoader('calendar');
+      const { code, real } = await sendToServer(range, estimate);
+      picker.hideLoader('calendar');
+      const difference = real - estimate;
+      const delta = difference === 0 ? 'matches the estimate' : `${difference > 0 ? '+' : '-'}$${Math.abs(difference)} vs estimate`;
+      const days = getDayCount(range);
+      picker.showSummary(`✓ <b>Booking confirmed</b> — ${days} day${days > 1 ? 's' : ''} · <b>$${real}</b> `
+        + `<span style="opacity:.65">(est. $${estimate}, ${delta})</span> · Ref #${code}`);
+      isBooked = true;
+      // Freeze what the guest touches, but not 'actions', so Amend stays clickable.
+      picker.lock(['selection', 'navigation', 'open']);
+      picker.actionButtons = amendActions;
+      renderState();
+      };
+      const amendNow = () => {
+      isBooked = false;
+      picker.unlock();
+      picker.hideSummary();   // back to the estimate
+      picker.actionButtons = bookActions;
+      renderState();
+      };
+      const bookActions = [
+      { action: 'clear', text: 'Clear' },
+      { id: 'book', text: 'Book', cssClass: 'drp__button--apply', onClick: bookNow },
+      ];
+      const amendActions = [{ id: 'amend', text: 'Amend', onClick: amendNow }];
+      picker.actionButtons = bookActions;
+
+      // A partial lock: the range and the buttons frozen, the < > arrows live.
+      document.getElementById('btn-lock-partial-9').addEventListener('click', () => {
+      picker.lock(['selection', 'actions']);
+      renderState();
+      });
+      document.getElementById('btn-unlock-9').addEventListener('click', amendNow);
+      renderState();
+    </script>
+  </kmwc-demo>
+  <div class="method-signature">
+    <div><span class="return-type">void</span> lock(aspects?: LockAspect | LockAspect[])</div>
+    <div><span class="return-type">void</span> unlock(aspects?: LockAspect | LockAspect[])</div>
+    <div><span class="return-type">void</span> toggleLock(aspects?: LockAspect | LockAspect[])</div>
+    <div><span class="return-type">boolean</span> isAspectLocked(aspect: LockAspect)</div>
+    <div><span class="return-type">LockAspect[]</span> lockedAspects</div>
+    <div><span class="return-type">boolean</span> readonly</div>
   </div>
-</section>
+</div>
 
 <!-- Section 8: Confirm & close — validate before dismissing (floating) -->
-<section class="card">
-  <div>
-    <h2>DA22 · Confirm &amp; close — validate before dismissing</h2>
-    <p class="description">
-      A custom <strong>Confirm</strong> button that runs your own logic <em>before</em> the calendar
-      closes. A <strong>custom</strong> action button never auto-closes the picker, so the callback is
-      fully in control: when the selection is invalid it calls
-      <code>showMessage(&hellip;)</code> and <strong>returns</strong> — the calendar stays open with the
-      warning — and only when the selection passes does it call <code>commit()</code>, which commits the
-      value <strong>and</strong> closes. Paired with <code>commit-mode="manual"</code> so a bare day click
-      can't dismiss the picker before the guest reaches the gate and no built-in Apply button renders —
-      Confirm is the only commit path. This example
-      requires a range of <strong>at least 3 nights</strong>. The <code>onClick</code> is
-      <code>await</code>ed, so the same shape works against an async/server check.
-    </p>
-  </div>
-  <div>
-    <div class="grid" style="--grid-min: 320px">
-      <div class="demo-card">
-        <h4>Floating range picker</h4>
-        <web-daterangepicker
-          id="picker-confirm"
-          selection-mode="range"
-          commit-mode="manual"
-          visible-month-count="2"
-          placeholder="Select a range (min 3 nights)">
-        </web-daterangepicker>
-        <div class="note mt-1" id="confirm-output">Status: <span id="confirm-state">nothing confirmed yet</span></div>
-      </div>
-
-      <div class="demo-card">
-        <h4>What to try</h4>
-        <p>
-          Open the calendar and hit <strong>Confirm</strong> with <strong>no selection</strong> — you
-          get a warning and the calendar stays open. Pick a <strong>1&ndash;2 night</strong> range
-          and confirm — it warns that the minimum is 3 nights and stays open. Pick <strong>3+
-          nights</strong> and confirm — the value commits, the calendar <strong>closes</strong>, and
-          the status line below updates.
-        </p>
-      </div>
+<div class="card">
+  <h2>DA22 · Confirm &amp; close — validate before dismissing</h2>
+  <p>A custom <strong>Confirm</strong> button that runs your own logic <em>before</em> the calendar
+    closes. A <strong>custom</strong> action button never auto-closes the picker, so the callback is
+    fully in control: when the selection is invalid it calls <code>showMessage(&hellip;)</code> and
+    <strong>returns</strong> — the calendar stays open with the warning — and only when the selection passes does it call
+    <code>commit()</code>, which commits the value <strong>and</strong> closes. Paired with <code>commit-mode="manual"</code>
+    so a bare day click can't dismiss the picker and no built-in Apply button renders — Confirm is the only commit path.
+    This example requires <strong>at least 3 nights</strong>; the <code>onClick</code> is <code>await</code>ed, so the same
+    shape works against a server check. Try Confirm with no selection, with 1–2 nights, then with 3+.</p>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="picker-confirm">Floating range picker</label>
+    <web-daterangepicker id="picker-confirm" selection-mode="range" commit-mode="manual" visible-month-count="2" placeholder="Select a range (min 3 nights)"></web-daterangepicker>
     </div>
+    <div class="output">
+    <div class="output-label">Status:</div>
+    <pre id="confirm-state">nothing confirmed yet</pre>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { getIsoDate } from './examples-data/dates.js';
 
-    <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>&lt;web-daterangepicker id="picker" selection-mode="range"
-                     commit-mode="manual"&gt;&lt;/web-daterangepicker&gt;
+      const MIN_NIGHTS = 3;
+      const state = document.getElementById('confirm-state');
 
-const picker = document.getElementById('picker');
-const MIN_NIGHTS = 3;
-
-// A custom button never auto-closes — the callback decides. onClick is awaited,
-// so you can validate against a server too.
-picker.actionButtons = [
-    { action: 'clear', text: 'Clear' },
-    {
+      document.getElementById('picker-confirm').actionButtons = [
+      { action: 'clear', text: 'Clear' },
+      {
         id: 'confirm',
         text: 'Confirm',
-        cssClass: 'drp__button--apply',              // primary-action accent
-        onClick: async ({ element, controller }) =&gt; {
-            const start = element.selectedStartDate;
-            const end   = element.selectedEndDate;
-
-            // 1) nothing / half a range → warn, stay open
-            if (!start || !end) {
-                controller.showMessage('Please select a full date range first.', { variant: 'danger' });
-                return;
-            }
-            // 2) business rule → warn, stay open
-            const nights = Math.round((end - start) / 86400000);
-            if (nights &lt; MIN_NIGHTS) {
-                controller.showMessage(`Minimum ${MIN_NIGHTS} nights — you picked ${nights}.`, { variant: 'warning' });
-                return;
-            }
-            // 3) valid → commit AND close
-            controller.hideMessage();
-            controller.commit();
-        }
-    }
-];</code></pre></div>
-
-    <div class="method-signature">
-      <div><span class="return-type">void</span> controller.showMessage(content: string | HTMLElement, { variant?: 'info' | 'success' | 'warning' | 'danger', autoHideMs?: number, actions?: ActionItem[], isDismissible?: boolean })</div>
-      <div><span class="return-type">void</span> hideMessage()</div>
-      <div><span class="return-type">void</span> commit()</div>
-      <div><span class="return-type">void</span> close()</div>
-    </div>
+        cssClass: 'drp__button--apply',   // the primary-action accent
+        onClick: async ({ element, controller }) => {
+          const start = element.selectedStartDate;
+          const end = element.selectedEndDate;
+          // 1) nothing / half a range → warn, stay open
+          if (!start || !end) {
+            controller.showMessage('Please select a full date range first.', { variant: 'danger' });
+            return;
+          }
+          // 2) the business rule → warn, stay open
+          const nights = Math.round((end - start) / 86400000);
+          if (nights < MIN_NIGHTS) {
+            controller.showMessage(`Minimum ${MIN_NIGHTS} nights — you picked ${nights}.`, { variant: 'warning' });
+            return;
+          }
+          // 3) valid → commit AND close
+          controller.hideMessage();
+          state.textContent = `confirmed ${getIsoDate(start)} → ${getIsoDate(end)} (${nights} nights)`;
+          controller.commit();
+        },
+      },
+      ];
+    </script>
+  </kmwc-demo>
+  <div class="method-signature">
+    <div><span class="return-type">void</span> controller.showMessage(content: string | HTMLElement, { variant?: 'info' | 'success' | 'warning' | 'danger', autoHideMs?: number, actions?: ActionItem[], isDismissible?: boolean })</div>
+    <div><span class="return-type">void</span> hideMessage()</div>
+    <div><span class="return-type">void</span> commit()</div>
+    <div><span class="return-type">void</span> close()</div>
   </div>
-</section>
+</div>
 
 <!-- Section 10: Integration Patterns -->
 <section class="card">
@@ -1827,10 +1798,9 @@ picker.addEventListener('change', (event: CustomEvent&lt;ChangeEventDetail&gt;) 
 </section>
 
 <!-- Section 27: Required + validation -->
-<section class="card">
-  <div>
-    <h2>DA27 · Required + validation</h2>
-    <p class="description">
+<div class="card">
+  <h2>DA27 · Required + validation</h2>
+  <p>
       <code>required</code> works like on a native input: while the picker has <strong>no complete
       value</strong> the host is invalid (<code>validity.valueMissing</code>, message = the
       <code>errors.required</code> label) and the form refuses to submit — the browser shows its
@@ -1838,30 +1808,55 @@ picker.addEventListener('change', (event: CustomEvent&lt;ChangeEventDetail&gt;) 
       that was not committed counts as empty. <code>readonly</code> / <code>disabled</code> pickers are
       never missing. The host matches <code>:state(required)</code> and announces
       <code>aria-required</code>.
-    </p>
-  </div>
-  <div>
-    <div class="demo-area">
-      <form id="required-form" class="field-row">
-        <div class="field-grow">
-          <web-daterangepicker id="required-range" name="stay" selection-mode="range"
-            visible-month-count="2" required placeholder="Stay (required)"></web-daterangepicker>
-        </div>
-        <div class="field-grow">
-          <web-daterangepicker id="required-single" name="arrival" selection-mode="single"
-            required labels='{"errors.required":"Pick the arrival day."}'></web-daterangepicker>
-        </div>
-      </form>
-
-      <div class="controls">
-        <button type="submit" form="required-form" class="btn-primary">Submit</button>
-        <button type="reset" form="required-form">Reset</button>
-        <button type="button" id="required-toggle-readonly">Toggle readonly</button>
-      </div>
-
-      <div class="log-panel" id="required-output"></div>
+  </p>
+  <kmwc-demo>
+    <div class="controls">
+    <button type="submit" form="required-form">Submit</button>
+    <button type="reset" form="required-form" class="btn-secondary">Reset</button>
+    <button type="button" class="btn-outline" id="required-toggle-readonly">Toggle readonly</button>
     </div>
+    <form id="required-form" class="field-row">
+    <div class="field-grow">
+      <label for="required-range">Stay</label>
+      <web-daterangepicker id="required-range" name="stay" selection-mode="range" visible-month-count="2" required placeholder="Stay (required)"></web-daterangepicker>
+    </div>
+    <div class="field-grow">
+      <label for="required-single">Arrival</label>
+      <web-daterangepicker id="required-single" name="arrival" selection-mode="single" required labels='{"errors.required":"Pick the arrival day."}'></web-daterangepicker>
+    </div>
+    </form>
+    <div class="log-panel" id="required-output"></div>
+    <script type="module" data-kmwc-show>
+      const form = document.getElementById('required-form');
+      const pickers = [document.getElementById('required-range'), document.getElementById('required-single')];
+      const output = document.getElementById('required-output');
+      const FLAGS = ['valueMissing', 'rangeUnderflow', 'rangeOverflow', 'customError'];
 
+      // Each picker's validity, and what a submit sent.
+      const createLine = (text) => Object.assign(document.createElement('div'), { textContent: text });
+      const renderValidity = async (submitted) => {
+      await Promise.all(pickers.map((picker) => picker.whenSettled()));
+      output.replaceChildren(...pickers.map((picker) => {
+        const flags = FLAGS.filter((flag) => picker.validity[flag]);
+        return createLine(`${picker.getAttribute('name')} — validity: ${flags.length ? flags.join(' / ') : 'valid'}`
+          + (picker.validationMessage ? ` · validationMessage: "${picker.validationMessage}"` : ''));
+      }), ...(submitted ? [createLine(`Submitted: ${submitted}`)] : []));
+      };
+
+      form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      renderValidity([...new FormData(form)].map(([key, value]) => `${key}=${value}`).join('&'));
+      });
+      form.addEventListener('reset', () => setTimeout(() => renderValidity()));
+      form.addEventListener('invalid', () => renderValidity(), true);
+      for (const picker of pickers) picker.addEventListener('change', () => renderValidity());
+      document.getElementById('required-toggle-readonly').addEventListener('click', () => {
+      for (const picker of pickers) picker.isReadonly = !picker.isReadonly;
+      renderValidity();
+      });
+      renderValidity();
+    </script>
+  </kmwc-demo>
     <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>&lt;form id="booking"&gt;
   &lt;web-daterangepicker name="stay" selection-mode="range" required&gt;&lt;/web-daterangepicker&gt;
   &lt;web-daterangepicker name="arrival" required
@@ -1880,781 +1875,4 @@ picker.addEventListener('change', () =&gt; {
 
 /* style a required picker (native :required doesn't match a custom element) */
 web-daterangepicker:state(required) { … }</code></pre></div>
-  </div>
-</section>
-
-<!-- /.container -->
-
-  <!-- ============================================================= -->
-  <!-- SCRIPTS                                                       -->
-  <!-- ============================================================= -->
-
-  <!-- JS-creation demos (document.createElement + properties) -->
-  <script type="module">
-    import './src/index.ts';
-
-    const mount = (hostId, props) => {
-      const picker = document.createElement('web-daterangepicker');
-      Object.assign(picker, props);
-      document.getElementById(hostId).append(picker);
-      return picker;
-    };
-
-    // Basic single date picker
-    mount('host-1', { selectionMode: 'single', dateFormatMask: 'YYYY-MM-DD', placeholder: 'YYYY-MM-DD' })
-      .addEventListener('change', (e) => {
-        document.getElementById('output-1').textContent = `Selected: ${e.detail.formattedValue}`;
-      });
-
-    // Date range picker
-    mount('host-2', {
-      selectionMode: 'range', visibleMonthCount: 2, monthLayout: 'horizontal',
-      dateFormatMask: 'YYYY-MM-DD', placeholder: 'Start Date - End Date',
-      onChange: (detail) => {
-        const { start, end } = detail.dateRange;
-        const nights = Math.floor((end - start) / (1000 * 60 * 60 * 24));
-        document.getElementById('output-2').innerHTML =
-          `Start: ${start.toLocaleDateString()}<br>` +
-          `End: ${end.toLocaleDateString()}<br>` +
-          `Nights: ${nights}`;
-      },
-    });
-
-    // Different formats
-    for (const [suffix, dateFormatMask] of [['4a', 'DD.MM.YYYY'], ['4b', 'MM/DD/YYYY']]) {
-      mount(`host-${suffix}`, {
-        selectionMode: 'single', dateFormatMask, placeholder: dateFormatMask,
-        onChange: (detail) => {
-          document.getElementById(`output-${suffix}`).textContent = `Selected: ${detail.formattedValue}`;
-        },
-      });
-    }
-
-    // Date restrictions
-    const today = new Date();
-    // min-date / max-date are ISO strings (YYYY-MM-DD), not Date objects
-    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    mount('host-3', {
-      selectionMode: 'single', dateFormatMask: 'YYYY-MM-DD',
-      minDate: iso(new Date(today.getFullYear(), today.getMonth(), 1)),
-      maxDate: iso(new Date(today.getFullYear(), today.getMonth() + 1, 0)),
-      disabledWeekdays: [0, 6],
-      disabledDates: [new Date(today.getFullYear(), today.getMonth(), 25)],
-      onChange: (detail) => {
-        document.getElementById('output-3').textContent = `Selected business day: ${detail.formattedValue}`;
-      },
-    });
-
-    // Inline calendar
-    mount('host-5', {
-      selectionMode: 'single', positioningMode: 'inline',
-      onChange: (detail) => {
-        document.getElementById('output-5').textContent = `Selected: ${detail.date.toLocaleDateString()}`;
-      },
-    });
-
-    // Grid layout
-    mount('host-6', {
-      selectionMode: 'single', visibleMonthCount: 6, monthLayout: 'grid', gridRows: 2, gridColumns: 3,
-      dateFormatMask: 'YYYY-MM-DD',
-      onChange: (detail) => {
-        document.getElementById('output-6').textContent = `Selected: ${detail.formattedValue}`;
-      },
-    });
-
-    // Dynamic creation
-    let pickerCount = 0;
-    document.getElementById('add-picker-btn').addEventListener('click', () => {
-      pickerCount++;
-
-      const container = document.createElement('div');
-      container.style.marginBottom = '1rem';
-
-      const label = document.createElement('label');
-      label.textContent = `Date Picker #${pickerCount}`;
-      label.style.display = 'block';
-      label.style.marginBottom = '0.5rem';
-      label.style.fontWeight = '600';
-
-      const output = document.createElement('div');
-      output.className = 'output-box';
-      output.textContent = 'No date selected';
-
-      const picker = document.createElement('web-daterangepicker');
-      Object.assign(picker, {
-        selectionMode: 'single', dateFormatMask: 'YYYY-MM-DD', placeholder: 'YYYY-MM-DD',
-        onChange: (detail) => { output.textContent = `Selected: ${detail.formattedValue}`; },
-      });
-
-      container.append(label, picker, output);
-      document.getElementById('dynamic-pickers').append(container);
-    });
-  </script>
-
-  <!-- API-methods demos (web component instance) -->
-  <script type="module">
-    import { WebDaterangepickerElement } from './src/index.ts';
-
-    // Wait for custom element to be defined
-    await customElements.whenDefined('web-daterangepicker');
-
-    // Date helpers — keep example data anchored to today so the demos never go stale.
-    const _today = new Date(); _today.setHours(0, 0, 0, 0);
-    const dayOffset = (days) => {
-      const d = new Date(_today); d.setDate(d.getDate() + days);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    };
-
-    // Section 1: Show/Hide/Toggle
-    const picker1 = document.getElementById('picker-1');
-    const output1 = document.getElementById('output-m1');
-    const state1 = document.getElementById('state-1');
-
-    // There is no calendar open/close event — read `isOpen` after acting.
-    const renderState1 = () => {
-      const open = picker1.isOpen;
-      state1.textContent = open ? 'open' : 'closed';
-      output1.innerHTML = `Calendar state: <span class="pill ${open ? 'pill--ok' : 'pill--muted'}">${open ? 'open' : 'closed'}</span>`;
-    };
-
-    document.getElementById('btn-show').addEventListener('click', () => {
-      picker1.open();
-      renderState1();
-    });
-
-    document.getElementById('btn-hide').addEventListener('click', () => {
-      picker1.close();
-      renderState1();
-    });
-
-    document.getElementById('btn-toggle').addEventListener('click', () => {
-      picker1.toggle();
-      renderState1();
-    });
-
-    // Section 2: Get/Set Input Value
-    const picker2a = document.getElementById('picker-2a');
-    const picker2b = document.getElementById('picker-2b');
-    const output2 = document.getElementById('output-m2');
-
-    document.getElementById('btn-get-single').addEventListener('click', () => {
-      const value = picker2a.value;
-      output2.innerHTML = `Single value: <strong>${value || '(empty)'}</strong>`;
-    });
-
-    document.getElementById('btn-set-single').addEventListener('click', () => {
-      const value = dayOffset(7);
-      picker2a.value = value;
-      output2.innerHTML = `Set single value to: <strong>${value}</strong>`;
-    });
-
-    document.getElementById('btn-get-range').addEventListener('click', () => {
-      const value = picker2b.value;
-      output2.innerHTML = `Range value: <strong>${value || '(empty)'}</strong>`;
-    });
-
-    document.getElementById('btn-set-range').addEventListener('click', () => {
-      // picker2b uses MM/DD/YYYY format
-      const toUS = (iso) => { const [y, m, d] = iso.split('-'); return `${m}/${d}/${y}`; };
-      const value = `${toUS(dayOffset(0))} - ${toUS(dayOffset(14))}`;
-      picker2b.value = value;
-      output2.innerHTML = `Set range value to: <strong>${value}</strong>`;
-    });
-
-    // Section 3: Clear Selection
-    const picker3a = document.getElementById('picker-3a');
-    const picker3b = document.getElementById('picker-3b');
-    const output3 = document.getElementById('output-m3');
-
-    document.getElementById('btn-clear-single').addEventListener('click', () => {
-      picker3a.clearSelection();
-      output3.innerHTML = 'Cleared single picker';
-    });
-
-    document.getElementById('btn-clear-range').addEventListener('click', () => {
-      picker3b.clearSelection();
-      output3.innerHTML = 'Cleared range picker';
-    });
-
-    document.getElementById('btn-clear-both').addEventListener('click', () => {
-      picker3a.clearSelection();
-      picker3b.clearSelection();
-      output3.innerHTML = 'Cleared both pickers';
-    });
-
-    // Section 4: Reactive Properties
-    const picker4a = document.getElementById('picker-4a');
-    const picker4b = document.getElementById('picker-4b');
-    const output4 = document.getElementById('output-m4');
-
-    document.getElementById('btn-get-date').addEventListener('click', () => {
-      const date = picker4a.selectedDate;
-      if (date) {
-        output4.innerHTML = `Selected date: <strong>${date.toLocaleDateString()}</strong>`;
-      } else {
-        output4.innerHTML = 'No date selected';
-      }
-    });
-
-    document.getElementById('btn-set-today').addEventListener('click', () => {
-      picker4a.selectedDate = new Date();
-      output4.innerHTML = `Set to today: <strong>${new Date().toLocaleDateString()}</strong>`;
-    });
-
-    document.getElementById('btn-get-ranges').addEventListener('click', () => {
-      const ranges = picker4b.selectedRanges;
-      if (ranges.length > 0) {
-        const { start, end } = ranges[0];
-        output4.innerHTML = `Selected range: <strong>${start.toLocaleDateString()} - ${end.toLocaleDateString()}</strong>`;
-      } else {
-        output4.innerHTML = 'No range selected';
-      }
-    });
-
-    document.getElementById('btn-set-this-week').addEventListener('click', () => {
-      const today = new Date();
-      const dayOfWeek = today.getDay();
-      const start = new Date(today);
-      start.setDate(today.getDate() - dayOfWeek);
-      const end = new Date(today);
-      end.setDate(today.getDate() + (6 - dayOfWeek));
-
-      picker4b.selectedRanges = [{ start, end }];
-      output4.innerHTML = `Set to this week: <strong>${start.toLocaleDateString()} - ${end.toLocaleDateString()}</strong>`;
-    });
-
-    // Section 5: Calendar State
-    const picker5 = document.getElementById('picker-5');
-    const output5 = document.getElementById('output-m5');
-    const state5 = document.getElementById('state-5');
-
-    function updateState5() {
-      const isOpen = picker5.isOpen;
-      state5.textContent = isOpen ? 'open' : 'closed';
-      state5.className = isOpen ? 'pill pill--ok' : 'pill pill--muted';
-    }
-
-    document.getElementById('btn-check-state').addEventListener('click', () => {
-      updateState5();
-      output5.innerHTML = `Calendar state: <span class="pill ${picker5.isOpen ? 'pill--ok' : 'pill--muted'}">${picker5.isOpen ? 'open' : 'closed'}</span>`;
-    });
-
-    document.getElementById('btn-toggle-5').addEventListener('click', () => {
-      picker5.toggle();
-      updateState5();
-    });
-
-    // Section 6: Controller Access
-    const picker6 = document.getElementById('picker-6');
-    const output6 = document.getElementById('output-m6');
-    const fmt6 = (d) => (d ? d.toLocaleDateString() : 'null');
-
-    document.getElementById('btn-get-instance').addEventListener('click', () => {
-      const controller = picker6.controller;
-      const range = controller.selectedRanges[0];
-      output6.innerHTML = `
-        <div>Read via <code>el.controller</code>:</div>
-        <div>• Mode: <strong>${picker6.selectionMode}</strong></div>
-        <div>• Range: <strong>${range ? `${fmt6(range.start)} – ${fmt6(range.end)}` : 'none'}</strong></div>
-        <div>• Ranges: <strong>${controller.selectedRanges.length}</strong></div>
-        <div>• Open: <strong>${controller.isOpen}</strong></div>
-      `;
-    });
-
-    document.getElementById('btn-get-internal-state').addEventListener('click', () => {
-      const controller = picker6.controller;
-      controller.open();
-      controller.showMessage('Opened and messaged via el.controller', { variant: 'info', autoHideMs: 2500 });
-      output6.innerHTML = '<div>Called <code>controller.open()</code> + <code>controller.showMessage(…, { variant: "info", autoHideMs: 2500 })</code></div>';
-    });
-
-    // Section 9: Booking desk — confirm & lock (scoped read-only)
-    const picker9 = document.getElementById('picker-9');
-    const state9 = document.getElementById('state-9');
-
-    // Nightly-rate pricing — same model as the "Dynamic Calculation" badges
-    // demo (examples-badges-tooltips.html): weekends cost more, and every 7th
-    // of the month is a high-demand day.
-    const nightlyRate = (date) => {
-      let price = (date.getDay() === 0 || date.getDay() === 6) ? 220 : 150;
-      if (date.getDate() % 7 === 0) price += 30;
-      return price;
-    };
-    const priceTier = (p) => p >= 220 ? 'price-high' : p >= 180 ? 'price-medium' : 'price-low';
-
-    // Inject the price-tier styles into the shadow DOM and stamp a $-rate
-    // badge onto every day cell (reused verbatim from the badges demo).
-    picker9.getCustomStylesCallback = () => `
-      .price-high   { background-color: var(--drp-message-danger-border) !important; color: var(--drp-message-danger-color) !important; border: 1px solid color-mix(in srgb, var(--drp-message-danger-color) 40%, transparent) !important; font-weight: 600; }
-      .price-medium { background-color: var(--drp-message-warning-border) !important; color: var(--drp-message-warning-color) !important; border: 1px solid color-mix(in srgb, var(--drp-message-warning-color) 40%, transparent) !important; font-weight: 600; }
-      .price-low    { background-color: var(--drp-message-success-border) !important; color: var(--drp-message-success-color) !important; border: 1px solid color-mix(in srgb, var(--drp-message-success-color) 40%, transparent) !important; font-weight: 600; }
-    `;
-    picker9.getDateMetadataCallback = ({ date }) => {
-      const price = nightlyRate(date);
-      return { badgeText: `$${price}`, badgeClass: `badge-number ${priceTier(price)}`, badgeTooltip: `Nightly rate: $${price}` };
-    };
-
-    // The picker's OWN summary is the live ESTIMATE — the sum of the on-screen
-    // badges — shown automatically for any selected range (including drag preview).
-    // Confirm later paints the server's real price over it via showSummary().
-    picker9.renderSummaryCallback = ({ startDate, endDate, days }) => {
-      if (!startDate || !endDate) return '';
-      const est = bookingTotal({ start: startDate, end: endDate });
-      return `<b>Estimated</b> — ${days} day${days > 1 ? 's' : ''} · ~$${est} ` +
-             `<span style="opacity:.65">· confirm for the final price</span>`;
-    };
-
-    // The Book/Amend toggle is demo state, not something the engine tracks —
-    // a plain flag drives the status line (the lock set alone can't tell a
-    // "booked" lock from a hand-rolled partial lock).
-    let booked9 = false;
-
-    const refresh9 = () => {
-      const locked = picker9.lockedAspects;
-      if (booked9) {
-        state9.innerHTML = '<span class="pill pill--warn">🔒 booked</span> the dates are frozen — hit <strong>Amend</strong> in the calendar to change them';
-      } else if (!locked.length) {
-        state9.innerHTML = '<span class="pill pill--ok">● unlocked</span> fully interactive';
-      } else {
-        state9.innerHTML = `<span class="pill pill--warn">🔒 partial</span> locked: <code>${locked.join('</code> <code>')}</code> · other aspects still respond`;
-      }
-    };
-
-    // Days in the (inclusive) selection — every highlighted cell counts.
-    const dayCount = (r) => Math.round((r.end - r.start) / 86400000) + 1;
-
-    // Sum the nightly-rate badge of EVERY day in the selection (inclusive of
-    // both check-in and check-out) so the total equals exactly the badges the
-    // guest sees highlighted on the calendar.
-    const bookingTotal = (r) => {
-      let total = 0;
-      for (let d = new Date(r.start); d <= r.end; d.setDate(d.getDate() + 1)) {
-        total += nightlyRate(d);
-      }
-      return total;
-    };
-
-    // Fake "server" round-trip. The client estimate is the sum of the on-screen
-    // badges; the server returns the REAL price, which can drift a little either
-    // way (taxes, live availability, dynamic pricing) — here ±15% of the estimate.
-    const sendToServer = (range, estimate) => new Promise((resolve) => {
-      setTimeout(() => {
-        const real = Math.max(0, Math.round(estimate * (1 + (Math.random() * 0.30 - 0.15))));
-        const code = 'BK-' + (1000 + Math.abs((range.start.getTime() ^ range.end.getTime()) % 9000));
-        resolve({ code, real });
-      }, 700);
-    });
-
-    // Booking runs from the calendar's OWN action bar. `actionButtons` replaces
-    // the built-in buttons, so Clear is a preset entry and Book is a custom
-    // action. Swapping the array re-renders the bar — that's the Book ⇄ Amend
-    // toggle. The confirmed summary survives the re-render (showSummary sets a
-    // persistent override).
-    const bookNow = async () => {
-      // A plain range lives in selectedStartDate / selectedEndDate;
-      // selectedRanges only carries multi-range (beforeSelectCallback DateRange[]) results.
-      const start = picker9.selectedStartDate, end = picker9.selectedEndDate;
-      if (!start || !end) {
-        picker9.showMessage('Pick a range first, then hit Book.', { variant: 'warning', autoHideMs: 2500 });
-        return;
-      }
-      const range = { start, end };
-      const d = dayCount(range);
-      const estimate = bookingTotal(range);       // client-side sum of the badges
-      picker9.showLoader('calendar');             // spinner over the calendar while the "server" works
-      const { code, real } = await sendToServer(range, estimate);
-      picker9.hideLoader('calendar');
-      const diff = real - estimate;
-      const delta = diff === 0
-        ? 'matches the estimate'
-        : `${diff > 0 ? '+' : '-'}$${Math.abs(diff)} vs estimate`;
-      picker9.showSummary(
-        `✓ <b>Booking confirmed</b> — ${d} day${d > 1 ? 's' : ''} · ` +
-        `<b>$${real}</b> <span style="opacity:.65">(est. $${estimate}, ${delta})</span> · Ref #${code}`
-      );
-      booked9 = true;
-      // Freeze everything the guest touches, but leave 'actions' UNLOCKED so
-      // the Amend button we swap in below stays clickable (a full lock() would
-      // drop custom-button clicks too).
-      picker9.lock(['selection', 'navigation', 'open']);
-      picker9.actionButtons = amendActions;       // Book → Amend
-      refresh9();
-    };
-
-    const amendNow = () => {
-      booked9 = false;
-      picker9.unlock();
-      picker9.hideSummary();      // drop the confirmed override → re-derives the estimate
-      picker9.actionButtons = bookActions;        // Amend → Book
-      refresh9();
-    };
-
-    const bookActions = [
-      { action: 'clear', text: 'Clear' },
-      { id: 'book', text: 'Book', cssClass: 'drp__button--apply', onClick: bookNow } // reuse the primary-action accent
-    ];
-    const amendActions = [
-      { id: 'amend', text: 'Amend', onClick: amendNow }
-    ];
-    picker9.actionButtons = bookActions;            // start in "Book" mode
-
-    document.getElementById('btn-lock-partial-9').addEventListener('click', () => {
-      picker9.lock(['selection', 'actions']);     // range + buttons frozen, < > still work
-      refresh9();
-    });
-    document.getElementById('btn-unlock-9').addEventListener('click', amendNow); // full reset (also clears a booking)
-
-    refresh9();
-
-    // Section 8: Confirm & close — validate before dismissing (floating)
-    const pickerConfirm = document.getElementById('picker-confirm');
-    const confirmState = document.getElementById('confirm-state');
-    const CONFIRM_MIN_NIGHTS = 3;
-    const fmtLocal = (d) =>
-      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-    pickerConfirm.actionButtons = [
-      { action: 'clear', text: 'Clear' },
-      {
-        id: 'confirm',
-        text: 'Confirm',
-        cssClass: 'drp__button--apply',          // reuse the primary-action accent
-        onClick: async ({ element, controller }) => {
-          const start = element.selectedStartDate;
-          const end = element.selectedEndDate;
-
-          // 1) nothing / half a range → warn, stay open
-          if (!start || !end) {
-            controller.showMessage('Please select a full date range first.', { variant: 'danger' });
-            return;
-          }
-          // 2) business rule (min nights) → warn, stay open
-          const nights = Math.round((end - start) / 86400000);
-          if (nights < CONFIRM_MIN_NIGHTS) {
-            controller.showMessage(`Minimum ${CONFIRM_MIN_NIGHTS} nights — you picked ${nights}.`, { variant: 'warning' });
-            return;
-          }
-          // 3) valid → reflect it, then commit AND close
-          controller.hideMessage();
-          confirmState.textContent = `confirmed ${fmtLocal(start)} → ${fmtLocal(end)} (${nights} nights)`;
-          controller.commit();
-        }
-      }
-    ];
-  </script>
-
-  <!-- Advanced basic-example demos (web component instances) -->
-  <script type="module">
-
-    // Date helpers — keep example data anchored to today so the demos never go stale.
-    const _today = new Date(); _today.setHours(0, 0, 0, 0);
-    const yearFirstISO = () => `${_today.getFullYear()}-01-01`;
-    const yearLastISO = () => `${_today.getFullYear()}-12-31`;
-
-    customElements.whenDefined('web-daterangepicker').then(() => {
-      // Apply dynamic dates to the rolling-selector demos that previously had hardcoded values
-      const setIfPresent = (id, attrs) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-      };
-      setIfPresent('year-limit-demo', { 'min-date': yearFirstISO(), 'max-date': yearLastISO() });
-      setIfPresent('q4-demo', {
-        'rolling-year-range': String(_today.getFullYear()),
-        'min-date': `${_today.getFullYear()}-10-01`,
-        'max-date': `${_today.getFullYear()}-12-31`,
-      });
-
-      // Log all change events (for demo observability)
-      document.querySelectorAll('web-daterangepicker').forEach(picker => {
-        picker.addEventListener('change', (e) => {
-          console.log('Date selected:', e.detail);
-        });
-      });
-
-      // Range Selection Modes (over disabled dates)
-      const modeAllow = document.getElementById('mode-allow');
-      if (modeAllow) {
-        modeAllow.addEventListener('change', (e) => {
-          const output = document.getElementById('mode-allow-output');
-          if (output && e.detail.enabledDates && e.detail.disabledDates) {
-            output.innerHTML = `
-              <strong>Enabled:</strong> ${e.detail.enabledDates.length} days<br>
-              <strong>Disabled:</strong> ${e.detail.disabledDates.length} days<br>
-              <strong>Total:</strong> ${e.detail.getTotalDays()} days
-            `;
-          }
-        });
-      }
-
-      const modeBlock = document.getElementById('mode-block');
-      if (modeBlock) {
-        modeBlock.addEventListener('change', (e) => {
-          const output = document.getElementById('mode-block-output');
-          if (output && e.detail.dates) {
-            output.innerHTML = `
-              <strong>Selected:</strong> ${e.detail.dates.length} enabled days<br>
-              <strong>Range:</strong> ${e.detail.formattedValue}
-            `;
-          }
-        });
-      }
-
-      const modeSplit = document.getElementById('mode-split');
-      if (modeSplit) {
-        // Customize the calendar summary to show disabled day count
-        modeSplit.renderSummaryCallback = (data) => {
-          if (data.dateRanges && data.dateRanges.length > 1) {
-            // Calculate disabled days
-            const totalDaysInRange = Math.floor(
-              (data.endDate - data.startDate) / (1000 * 60 * 60 * 24)
-            ) + 1;
-            const disabledCount = totalDaysInRange - data.days;
-
-            const prefix = data.isPreview ? `<span style="opacity: 0.7;">${data.labels.html('labels.preview')}: </span>` : '';
-
-            return `
-              ${prefix}
-              <div style="font-size: 0.9em;">
-                <div><strong>${data.dateRanges.length}</strong> separate periods</div>
-                <div style="opacity: 0.7; font-size: 0.85em;">${data.labels.html('labels.days', { ctx: { ...data, count: data.days } })} total (${disabledCount} disabled)</div>
-              </div>
-            `;
-          } else if (data.dateRanges && data.dateRanges.length === 1) {
-            return `${data.labels.html('labels.days', { ctx: { ...data, count: data.days } })}, ${data.labels.html('labels.nights', { ctx: { ...data, count: data.nights } })}`;
-          }
-          return '';
-        };
-
-        modeSplit.addEventListener('change', (e) => {
-          const output = document.getElementById('mode-split-output');
-          if (output && e.detail.dateRanges && e.detail.dateRanges.length > 0) {
-            // Build individual range details
-            let rangeDetails = '';
-            e.detail.dateRanges.forEach((range, index) => {
-              const startStr = range.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-              const endStr = range.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-              const msPerDay = 1000 * 60 * 60 * 24;
-              const dayCount = Math.floor((range.end.getTime() - range.start.getTime()) / msPerDay) + 1;
-              rangeDetails += `<div>Range ${index + 1}: ${startStr} - ${endStr} (${dayCount} day${dayCount !== 1 ? 's' : ''})</div>`;
-            });
-
-            // Calculate total days in the original selection span
-            const firstRange = e.detail.dateRanges[0];
-            const lastRange = e.detail.dateRanges[e.detail.dateRanges.length - 1];
-            const msPerDay = 1000 * 60 * 60 * 24;
-            const totalSpanDays = Math.floor((lastRange.end.getTime() - firstRange.start.getTime()) / msPerDay) + 1;
-            const disabledDays = totalSpanDays - e.detail.dates.length;
-
-            output.innerHTML = `
-              <strong>Summary:</strong>
-              <div style="margin-left: 16px; margin-top: 4px;">
-                ${rangeDetails}
-                <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--kmwc-border-color);">
-                  <strong>Total:</strong> ${e.detail.dates.length} enabled day${e.detail.dates.length !== 1 ? 's' : ''}, ${disabledDays} disabled day${disabledDays !== 1 ? 's' : ''} excluded
-                </div>
-              </div>
-            `;
-          }
-        });
-      }
-
-      const modeIndividual = document.getElementById('mode-individual');
-      if (modeIndividual) {
-        // Customize the calendar summary to show disabled day count
-        modeIndividual.renderSummaryCallback = (data) => {
-          if (data.dates && data.dates.length > 0) {
-            // Calculate disabled days
-            const totalDaysInRange = Math.floor(
-              (data.endDate - data.startDate) / (1000 * 60 * 60 * 24)
-            ) + 1;
-            const disabledCount = totalDaysInRange - data.days;
-
-            const prefix = data.isPreview ? `<span style="opacity: 0.7;">${data.labels.html('labels.preview')}: </span>` : '';
-
-            return `
-              ${prefix}
-              <div style="font-size: 0.9em;">
-                <div><strong>${data.dates.length}</strong> individual dates</div>
-                <div style="opacity: 0.7; font-size: 0.85em;">${disabledCount} disabled day${disabledCount !== 1 ? 's' : ''} excluded</div>
-              </div>
-            `;
-          }
-          return '';
-        };
-
-        modeIndividual.addEventListener('change', (e) => {
-          const output = document.getElementById('mode-individual-output');
-          if (output && e.detail.dates) {
-            output.innerHTML = `
-              <strong>Individual dates:</strong> ${e.detail.dates.length}<br>
-              <strong>First 5:</strong> ${e.detail.dates.slice(0, 5).map(d => d.toLocaleDateString()).join(', ')}${e.detail.dates.length > 5 ? '...' : ''}
-            `;
-          }
-        });
-      }
-
-      // Week-snapping selection — beforeSelectCallback returns a DateRange[]:
-      //   count selected work days (Mon–Fri) per week →
-      //     >= 2  ⇒ select the whole week (Mon–Sun)
-      //     <  2  ⇒ drop that week
-      const weekSnap = document.getElementById('week-snap');
-      if (weekSnap) {
-        const MS_DAY = 1000 * 60 * 60 * 24;
-        const atMidnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-        // Monday of the week containing d (getDay: 0=Sun..6=Sat)
-        const mondayOf = (d) => {
-          const x = atMidnight(d);
-          const dow = x.getDay();
-          x.setDate(x.getDate() + (dow === 0 ? -6 : 1 - dow));
-          return x;
-        };
-        const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-        const isWorkday = (d) => d.getDay() >= 1 && d.getDay() <= 5;
-
-        weekSnap.beforeSelectCallback = (ctx) => {
-          if (!ctx.range) return; // nothing returned = accept
-          const start = atMidnight(ctx.range.start);
-          const end = atMidnight(ctx.range.end);
-
-          const weeks = [];
-          for (let mon = mondayOf(start); mon <= end; mon = addDays(mon, 7)) {
-            const sun = addDays(mon, 6);
-            // Count the week's work days that fall inside the raw selection.
-            let workDaysSelected = 0;
-            for (let i = 0; i < 5; i++) {           // Mon..Fri
-              const day = addDays(mon, i);
-              if (isWorkday(day) && day >= start && day <= end) workDaysSelected++;
-            }
-            if (workDaysSelected >= 2) {
-              weeks.push({ start: new Date(mon), end: sun, workDaysSelected });
-            }
-          }
-
-          if (weeks.length === 0) {
-            // No week qualified — nothing gets selected (null clears).
-            ctx.controller.showMessage('Fewer than 2 work days in every week — nothing selected', { variant: 'warning' });
-            return null;
-          }
-
-          // A DateRange[] replaces the proposal with these N ranges.
-          ctx.controller.showMessage(`${weeks.length} full week${weeks.length !== 1 ? 's' : ''} selected`, { variant: 'info' });
-          return weeks.map(w => ({ start: w.start, end: w.end }));
-        };
-
-        weekSnap.addEventListener('change', () => {
-          const output = document.getElementById('week-snap-output');
-          if (!output) return;
-          const ranges = weekSnap.selectedRanges;
-          if (!ranges.length) { output.innerHTML = '<em>0 days selected</em>'; return; }
-          const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-          const totalDays = ranges.reduce(
-            (n, r) => n + Math.floor((r.end - r.start) / MS_DAY) + 1, 0);
-          output.innerHTML = `
-            <strong>${ranges.length} week${ranges.length !== 1 ? 's' : ''} selected</strong> (${totalDays} days):<br>
-            ${ranges.map((r, i) => `Week ${i + 1}: ${fmt(r.start)} – ${fmt(r.end)}`).join('<br>')}
-          `;
-        });
-      }
-
-      // Setup custom summary formatting examples
-      const summaryPricing = document.getElementById('summary-pricing');
-      if (summaryPricing) {
-        summaryPricing.renderSummaryCallback = (data) => {
-          const pricePerNight = 150;
-          const total = data.nights * pricePerNight;
-          const prefix = data.isPreview ? `<span style="opacity: 0.7;">${data.labels.html('labels.preview')}: </span>` : '';
-
-          return `
-            ${prefix}
-            <div style="display: flex; justify-content: space-between; width: 100%; gap: 1rem;">
-              <span>${data.labels.html('labels.nights', { ctx: { ...data, count: data.nights } })}</span>
-              <span style="font-weight: bold; color: var(--kmwc-success-color);">${total}</span>
-            </div>
-          `;
-        };
-      }
-
-      const summaryWeekdays = document.getElementById('summary-weekdays');
-      if (summaryWeekdays) {
-        summaryWeekdays.renderSummaryCallback = (data) => {
-          if (data.enabledDates && data.disabledDates) {
-            const prefix = data.isPreview ? `<span style="opacity: 0.7;">${data.labels.html('labels.preview')}: </span>` : '';
-
-            return `
-              ${prefix}
-              <div style="font-size: 0.9em;">
-                <div><strong>${data.enabledDates.length}</strong> weekdays</div>
-                <div style="opacity: 0.7; font-size: 0.85em;">${data.disabledDates.length} weekends (excluded)</div>
-              </div>
-            `;
-          }
-          return `${data.labels.html('labels.days', { ctx: { ...data, count: data.days } })}`;
-        };
-      }
-
-      const summarySplit = document.getElementById('summary-split');
-      if (summarySplit) {
-        summarySplit.renderSummaryCallback = (data) => {
-          if (data.dateRanges && data.dateRanges.length > 1) {
-            const prefix = data.isPreview ? `<span style="opacity: 0.7;">${data.labels.html('labels.preview')}: </span>` : '';
-
-            return `
-              ${prefix}
-              <div style="font-size: 0.9em;">
-                <div><strong>${data.dateRanges.length}</strong> separate periods</div>
-                <div style="opacity: 0.7; font-size: 0.85em;">${data.labels.html('labels.days', { ctx: { ...data, count: data.days } })} total</div>
-              </div>
-            `;
-          } else {
-            return `${data.labels.html('labels.days', { ctx: { ...data, count: data.days } })}, ${data.labels.html('labels.nights', { ctx: { ...data, count: data.nights } })}`;
-          }
-        };
-      }
-
-      const summaryNights = document.getElementById('summary-nights');
-      if (summaryNights) {
-        summaryNights.renderSummaryCallback = (data) => {
-          const prefix = data.isPreview ? `<span style="opacity: 0.7;">${data.labels.html('labels.preview')}: </span>` : '';
-
-          return `
-            ${prefix}
-            <strong style="font-size: 1.1em; color: var(--kmwc-info-color);">${data.labels.html('labels.nights', { ctx: { ...data, count: data.nights } })}</strong>
-          `;
-        };
-      }
-    });
-  </script>
-
-  <!-- DA27 · Required + validation -->
-  <script type="module">
-    import './src/index.ts';
-
-    const form = document.getElementById('required-form');
-    const pickers = [document.getElementById('required-range'), document.getElementById('required-single')];
-    const output = document.getElementById('required-output');
-    const FLAGS = ['valueMissing', 'rangeUnderflow', 'rangeOverflow', 'customError'];
-
-    const line = (text) => Object.assign(document.createElement('div'), { textContent: text });
-    const render = async (submitted) => {
-      await Promise.all(pickers.map((el) => el.whenSettled()));
-      output.replaceChildren(...pickers.map((el) => {
-        const set = FLAGS.filter((flag) => el.validity[flag]);
-        return line(`${el.getAttribute('name')} — validity: ${set.length ? set.join(' / ') : 'valid'}`
-          + (el.validationMessage ? ` · validationMessage: "${el.validationMessage}"` : ''));
-      }), ...(submitted ? [line(`Submitted: ${submitted}`)] : []));
-    };
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      render([...new FormData(form)].map(([k, v]) => `${k}=${v}`).join('&'));
-    });
-    form.addEventListener('reset', () => setTimeout(() => render()));
-    form.addEventListener('invalid', () => render(), true);
-    for (const el of pickers) el.addEventListener('change', () => render());
-    document.getElementById('required-toggle-readonly').addEventListener('click', () => {
-      for (const el of pickers) el.isReadonly = !el.isReadonly;
-      render();
-    });
-    customElements.whenDefined('web-daterangepicker').then(() => render());
-  </script>
+</div>
