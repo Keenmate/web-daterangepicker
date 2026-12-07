@@ -3,103 +3,231 @@
 
 <link rel="stylesheet" href="examples-local.css">
 
+<style>
+    /* Live registry inspector — box from the kit's `.log-panel--dark` (a console, dark in
+       both themes); this is the two-column dt/dd grid and its chips on top of it. */
+    .registry {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0.4rem 1rem;
+    }
+    .registry dt { color: var(--kmwc-console-info-color); white-space: nowrap; }
+    .registry dd { margin: 0; color: var(--kmwc-console-text-color); word-break: break-word; }
+    .registry .chip {
+        display: inline-block;
+        background: color-mix(in srgb, var(--kmwc-console-text-color) 8%, transparent);
+        color: var(--kmwc-console-info-color);
+        border: 1px solid color-mix(in srgb, var(--kmwc-console-text-color) 22%, transparent);
+        border-radius: 999px;
+        padding: 0.05rem 0.5rem;
+        margin: 0 0.2rem 0.2rem 0;
+        font-size: 0.78rem;
+    }
+    .registry .chip--on {
+        color: var(--kmwc-console-ok-color);
+        border-color: color-mix(in srgb, var(--kmwc-console-ok-color) 45%, transparent);
+        background: color-mix(in srgb, var(--kmwc-console-ok-color) 12%, transparent);
+    }
+    #lg-dynamic-hosts { display: flex; flex-direction: column; gap: 0.75rem; }
+</style>
+
+<div class="note warning">
+    <strong>Open the DevTools Console (F12).</strong> The date picker logs through
+    <strong>@keenmate/web-components-core</strong>: colour-coded <code>DRP:*</code> categories, easy to filter.
+    On load the component registers itself on <code>window.components['web-daterangepicker']</code> — LG01 drives
+    its logging — pick <code>debug</code> there, then use the pickers. Levels are kept in localStorage, so a level set
+    here holds on the other pages too until you reset it. Debug logging is for development only: never
+    ship a page that turns it on in production.
+</div>
+
+<!-- ── The registry, its logging and its instances ─────────────────── -->
 <div class="card">
-  <h2>LG01 · Overview: Built-in Logging System</h2>
-  <div class="note info">
-    <strong>Built-in categorized logging</strong><br><br>
-    The date picker includes a comprehensive logging system provided by
-    <strong>@keenmate/web-components-core</strong>. Logs are grouped into colour-coded
-    <code>DRP:*</code> categories and easy to filter for troubleshooting.
-  </div>
-  <div class="note warning">
-    <strong>⚠️ Development Only</strong><br>
-    Debug logging is for development only. Never ship a page that turns it on in production!
-  </div>
+    <h2>LG01 · The registry entry, live</h2>
+    <p>
+        Every Keenmate component publishes one entry via core's <code>registerComponent()</code>:
+        <code>window.components['web-daterangepicker']</code>. Its <code>.logging</code> is the logger bundle — set the
+        level of every <code>DRP:*</code> category (<code>setLogLevel</code>, <code>resetLogging</code>) or of one
+        (<code>setCategoryLevel('VALIDATION', 'debug')</code>) and use the pickers on this page to produce logs.
+        <code>getInstances()</code> lists the connected elements: add and remove pickers and watch the panel below.
+        Levels are written, never read back (the bundle has no getter), so the panel shows what these switches set — a
+        level set from the console shows up only in the console.
+    </p>
+
+    <kmwc-demo>
+        <div class="control-panel">
+            <div class="control-panel__header">
+                <h3 class="control-panel__title">Logging — <code>.logging</code></h3>
+                <div class="control-actions">
+                    <button type="button" class="btn-secondary btn-sm" data-kmwc-reset>Reset levels</button>
+                </div>
+            </div>
+            <div class="control-row">
+                <fieldset class="control-group">
+                    <legend>Every category</legend>
+                    <label><code>setLogLevel</code> / <code>resetLogging</code>
+                        <select id="lg-type-level" class="lg-level">
+                            <option value="">follow the page (default: warn)</option>
+                            <option value="trace">trace</option>
+                            <option value="debug">debug</option>
+                            <option value="info">info</option>
+                            <option value="warn">warn</option>
+                            <option value="error">error</option>
+                            <option value="silent">silent</option>
+                        </select>
+                    </label>
+                </fieldset>
+                <fieldset class="control-group">
+                    <legend>One category — <code>setCategoryLevel</code></legend>
+                    <label><code>GENERAL</code> <select id="lg-level-general" class="lg-level" data-category="GENERAL"></select></label>
+                    <label><code>RENDERING</code> <select id="lg-level-rendering" class="lg-level" data-category="RENDERING"></select></label>
+                    <label><code>INTERACTION</code> <select id="lg-level-interaction" class="lg-level" data-category="INTERACTION"></select></label>
+                    <label><code>SELECTION</code> <select id="lg-level-selection" class="lg-level" data-category="SELECTION"></select></label>
+                </fieldset>
+                <fieldset class="control-group">
+                    <legend>&nbsp;</legend>
+                    <label><code>NAVIGATION</code> <select id="lg-level-navigation" class="lg-level" data-category="NAVIGATION"></select></label>
+                    <label><code>UI</code> <select id="lg-level-ui" class="lg-level" data-category="UI"></select></label>
+                    <label><code>VALIDATION</code> <select id="lg-level-validation" class="lg-level" data-category="VALIDATION"></select></label>
+                    <label><code>DRAG</code> <select id="lg-level-drag" class="lg-level" data-category="DRAG"></select></label>
+                </fieldset>
+            </div>
+        </div>
+        <div class="controls">
+            <button type="button" id="lg-add">Add a picker</button>
+            <button type="button" class="btn-secondary" id="lg-remove">Remove the last</button>
+            <button type="button" class="btn-outline" id="lg-values"><code>console.table</code> every instance's value</button>
+            <button type="button" class="btn-outline" id="lg-dump"><code>console.log</code> the entry</button>
+        </div>
+        <div class="form-group">
+            <label for="lg-picker">A picker to produce logs</label>
+            <web-daterangepicker id="lg-picker" selection-mode="range" placeholder="Click to see logs"></web-daterangepicker>
+        </div>
+        <div id="lg-dynamic-hosts"></div>
+        <div class="output">
+            <div class="output-label">window.components['web-daterangepicker']</div>
+            <dl class="log-panel log-panel--dark registry" id="registry-view"></dl>
+        </div>
+        <script type="module" data-kmwc-show>
+            const entry = window.components['web-daterangepicker'];
+
+            // ── The registry panel ─────────────────────────────────────────────────
+            const view = document.getElementById('registry-view');
+            const typeLevel = document.getElementById('lg-type-level');
+            const categorySelects = [...document.querySelectorAll('select.lg-level[data-category]')];
+            const createChip = (text, isOn = false) => Object.assign(document.createElement('span'), { className: `chip${isOn ? ' chip--on' : ''}`, textContent: text });
+            const renderRegistry = () => {
+                const instances = entry.getInstances();
+                const rows = [
+                    ['version()', entry.version()],
+                    ['config.name', entry.config?.name ?? '—'],
+                    ['config.license', entry.config?.license ?? '—'],
+                    ['logging', categorySelects.map((select) => {
+                        const level = select.value || typeLevel.value;   // its own, else every category's
+                        return createChip(level ? `DRP:${select.dataset.category} · ${level}` : `DRP:${select.dataset.category}`, Boolean(level));
+                    })],
+                    ['getInstances()', [`${instances.length}  `, ...instances.map((element, index) => createChip(element.id || `#${index}`))]],
+                ];
+                view.replaceChildren(...rows.flatMap(([name, value]) => {
+                    const cell = document.createElement('dd');
+                    cell.append(...[value].flat());
+                    return [Object.assign(document.createElement('dt'), { textContent: name }), cell];
+                }));
+            };
+
+            // ── Levels: the switches are the state (written, never read back) ─────
+            // setLogLevel sets every category's own level; a category's switch overrides it, and
+            // its empty choice puts it back to the "every category" one.
+            const levelOptions = typeLevel.innerHTML.replace('follow the page (default: warn)', 'as every category');
+            categorySelects.forEach((select) => { select.innerHTML = levelOptions; });
+            const applyTypeLevel = () => {
+                if (typeLevel.value) entry.logging.setLogLevel(typeLevel.value);
+                else entry.logging.resetLogging();
+            };
+            const applyCategoryLevel = (select) =>
+                entry.logging.setCategoryLevel(select.dataset.category, select.value || typeLevel.value || null);
+            typeLevel.addEventListener('change', () => {
+                applyTypeLevel();
+                categorySelects.filter((select) => select.value).forEach(applyCategoryLevel);   // overrides stay
+                renderRegistry();
+            });
+            categorySelects.forEach((select) => select.addEventListener('change', () => {
+                applyCategoryLevel(select);
+                renderRegistry();
+            }));
+
+            // ── Instances ─────────────────────────────────────────────────────────
+            const hosts = document.getElementById('lg-dynamic-hosts');
+            let addedCount = 0;
+            document.getElementById('lg-add').addEventListener('click', () => {
+                const picker = document.createElement('web-daterangepicker');
+                picker.id = `dynamic-${++addedCount}`;
+                const field = document.createElement('div');
+                field.className = 'form-group';
+                field.append(Object.assign(document.createElement('label'), { textContent: `Dynamic picker #${addedCount}` }), picker);
+                hosts.append(field);
+                console.log(`＋ connected ${picker.id} — getInstances(): ${entry.getInstances().length}`);
+                renderRegistry();
+            });
+            document.getElementById('lg-remove').addEventListener('click', () => {
+                hosts.lastElementChild?.remove();
+                console.log(`－ disconnected — getInstances(): ${entry.getInstances().length}`);
+                renderRegistry();
+            });
+            document.getElementById('lg-values').addEventListener('click', () => {
+                console.table(entry.getInstances().map((element) => ({ id: element.id, value: element.value })));
+            });
+            document.getElementById('lg-dump').addEventListener('click', () => {
+                console.log("window.components['web-daterangepicker']", entry, entry.config, entry.getInstances());
+            });
+
+            renderRegistry();
+            // Instances connected from the console too.
+            setInterval(renderRegistry, 5000);
+        </script>
+    </kmwc-demo>
 </div>
 
 <div class="card">
-  <h2>LG02 · Log Categories</h2>
-  <p>The logging system organizes output into 8 categories. In the console each line is prefixed with the full category name — <code>DRP:GENERAL</code>, <code>DRP:UI</code>, etc. (the short badge below is just the suffix):</p>
-  <table class="reference-table">
-    <thead>
-      <tr>
-        <th>Category</th>
-        <th>Badge</th>
-        <th>What It Logs</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><code>DRP:GENERAL</code></td>
-        <td><span class="pill">GENERAL</span></td>
-        <td>General/initialization, option parsing, setup</td>
-      </tr>
-      <tr>
-        <td><code>DRP:NAVIGATION</code></td>
-        <td><span class="pill">NAVIGATION</span></td>
-        <td>Month navigation, keyboard navigation</td>
-      </tr>
-      <tr>
-        <td><code>DRP:UI</code></td>
-        <td><span class="pill">UI</span></td>
-        <td>Show/hide calendar, positioning, visibility changes</td>
-      </tr>
-      <tr>
-        <td><code>DRP:RENDERING</code></td>
-        <td><span class="pill">RENDERING</span></td>
-        <td>Calendar rendering, day cell updates, DOM operations</td>
-      </tr>
-      <tr>
-        <td><code>DRP:SELECTION</code></td>
-        <td><span class="pill">SELECTION</span></td>
-        <td>Date selection, range selection, value changes</td>
-      </tr>
-      <tr>
-        <td><code>DRP:VALIDATION</code></td>
-        <td><span class="pill">VALIDATION</span></td>
-        <td>Date validation, disabled date handling, range validation</td>
-      </tr>
-      <tr>
-        <td><code>DRP:DRAG</code></td>
-        <td><span class="pill">DRAG</span></td>
-        <td>Drag-to-adjust functionality, drag previews</td>
-      </tr>
-      <tr>
-        <td><code>DRP:INTERACTION</code></td>
-        <td><span class="pill">INTERACTION</span></td>
-        <td>User interactions, clicks, hover events</td>
-      </tr>
-    </tbody>
-  </table>
+    <h2>LG02 · Log Categories</h2>
+    <p>The logging system organizes output into 8 categories. In the console each line is prefixed with the full category name — <code>DRP:GENERAL</code>, <code>DRP:UI</code>, etc. (the short badge below is just the suffix):</p>
+    <table class="reference-table">
+        <thead>
+            <tr><th>Category</th><th>Badge</th><th>What It Logs</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>DRP:GENERAL</code></td><td><span class="pill">GENERAL</span></td><td>General/initialization, option parsing, setup</td></tr>
+            <tr><td><code>DRP:NAVIGATION</code></td><td><span class="pill">NAVIGATION</span></td><td>Month navigation, keyboard navigation</td></tr>
+            <tr><td><code>DRP:UI</code></td><td><span class="pill">UI</span></td><td>Show/hide calendar, positioning, visibility changes</td></tr>
+            <tr><td><code>DRP:RENDERING</code></td><td><span class="pill">RENDERING</span></td><td>Calendar rendering, day cell updates, DOM operations</td></tr>
+            <tr><td><code>DRP:SELECTION</code></td><td><span class="pill">SELECTION</span></td><td>Date selection, range selection, value changes</td></tr>
+            <tr><td><code>DRP:VALIDATION</code></td><td><span class="pill">VALIDATION</span></td><td>Date validation, disabled date handling, range validation</td></tr>
+            <tr><td><code>DRP:DRAG</code></td><td><span class="pill">DRAG</span></td><td>Drag-to-adjust functionality, drag previews</td></tr>
+            <tr><td><code>DRP:INTERACTION</code></td><td><span class="pill">INTERACTION</span></td><td>User interactions, clicks, hover events</td></tr>
+        </tbody>
+    </table>
 </div>
 
 <div class="card">
-  <h2>LG03 · Basic Logging</h2>
-  <p>Turn debug logging on through the component's logging bundle (all pickers on the page), the
-     page-wide switch for every Keenmate component, or one element's instance loggers. This page
-     calls the first one on load.</p>
-  <div class="code-block" data-language="js"><pre><code>// every DRP:* category of every picker on the page
+    <h2>LG03 · Basic Logging</h2>
+    <p>Turn debug logging on through the component's logging bundle (all pickers on the page), the
+       page-wide switch for every Keenmate component, or one element's instance loggers. LG01's
+       "Every category" switch is the first one.</p>
+    <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>// every DRP:* category of every picker on the page
 window.components['web-daterangepicker'].logging.enableLogging();
 // every Keenmate component on the page
 window.components.logging.enableLogging();
 // just this element's own (instance) loggers
 document.querySelector('web-daterangepicker').enableLogging();</code></pre></div>
 
-  <div class="form-group">
-    <label>Try it - Open console (F12) and interact:</label>
-    <web-daterangepicker
-      id="basic-debug"
-      selection-mode="single"
-      placeholder="Click to see logs">
-    </web-daterangepicker>
-  </div>
+    <kmwc-demo>
+        <div class="form-group">
+            <label for="basic-debug">Try it - Open console (F12) and interact:</label>
+            <web-daterangepicker id="basic-debug" selection-mode="single" placeholder="Click to see logs"></web-daterangepicker>
+        </div>
+    </kmwc-demo>
 
-  <div class="note success">
-    ✅ Open your browser console (F12) and click the input to see initialization and UI logs
-  </div>
-
-  <p><strong>Expected console output:</strong></p>
-  <div class="code-block"><pre><code>[DRP:GENERAL] Week starts on day: 1
+    <p><strong>Expected console output</strong> (click the input — initialization and UI logs):</p>
+    <div class="code-block"><pre><code>[DRP:GENERAL] Week starts on day: 1
 [DRP:GENERAL] Creating calendar
 [DRP:RENDERING] renderCalendar() called
 [DRP:UI] open() - adding visible class
@@ -108,50 +236,35 @@ document.querySelector('web-daterangepicker').enableLogging();</code></pre></div
 </div>
 
 <div class="card">
-  <h2>LG04 · Range Selection with Validation Logs</h2>
-  <p>See validation logs when selecting date ranges with disabled dates:</p>
-  <div class="form-group">
-    <label>Range picker with disabled weekends:</label>
-    <web-daterangepicker
-      id="range-debug"
-      selection-mode="range"
-      visible-month-count="2"
-      disabled-weekdays="0,6"
-      disabled-dates-handling="block"
-      placeholder="Select a range">
-    </web-daterangepicker>
-  </div>
+    <h2>LG04 · Range Selection with Validation Logs</h2>
+    <p>Select a range that crosses a weekend: the <strong>VALIDATION</strong> logs show how <code>disabled-dates-handling="block"</code> adjusts it.</p>
+    <kmwc-demo>
+        <div class="form-group">
+            <label for="range-debug">Range picker with disabled weekends:</label>
+            <web-daterangepicker id="range-debug" selection-mode="range" visible-month-count="2"
+                disabled-weekdays="0,6" disabled-dates-handling="block" placeholder="Select a range"></web-daterangepicker>
+        </div>
+    </kmwc-demo>
 
-  <div class="note info">
-    💡 Try selecting a range that crosses weekends. Watch the console for <strong>VALIDATION</strong> logs showing how the component adjusts the range.
-  </div>
-
-  <p><strong>Expected validation logs:</strong></p>
-  <div class="code-block"><pre><code>[DRP:VALIDATION] validateRangeAsync called - mode: block
+    <p><strong>Expected validation logs:</strong></p>
+    <div class="code-block"><pre><code>[DRP:VALIDATION] validateRangeAsync called - mode: block
 [DRP:VALIDATION] BLOCK mode - adjusted end: Fri Jan 05 2025
 [DRP:SELECTION] Range selected: 2025-01-02 to 2025-01-05
 [DRP:VALIDATION] Validating 4 enabled dates</code></pre></div>
 </div>
 
 <div class="card">
-  <h2>LG05 · Navigation & Rendering Logs</h2>
-  <p>Track calendar navigation and rendering:</p>
-  <div class="form-group">
-    <label>Multi-month picker:</label>
-    <web-daterangepicker
-      id="nav-debug"
-      selection-mode="single"
-      visible-month-count="3"
-      placeholder="Navigate months">
-    </web-daterangepicker>
-  </div>
+    <h2>LG05 · Navigation &amp; Rendering Logs</h2>
+    <p>Click the navigation arrows to switch months: watch for <strong>NAVIGATION</strong> and <strong>RENDERING</strong> logs.</p>
+    <kmwc-demo>
+        <div class="form-group">
+            <label for="nav-debug">Multi-month picker:</label>
+            <web-daterangepicker id="nav-debug" selection-mode="single" visible-month-count="3" placeholder="Navigate months"></web-daterangepicker>
+        </div>
+    </kmwc-demo>
 
-  <div class="note info">
-    💡 Click the navigation arrows to switch months. Watch for <strong>NAVIGATION</strong> and <strong>RENDERING</strong> logs.
-  </div>
-
-  <p><strong>Expected navigation logs:</strong></p>
-  <div class="code-block"><pre><code>[DRP:NAVIGATION] Next month clicked for index 0
+    <p><strong>Expected navigation logs:</strong></p>
+    <div class="code-block"><pre><code>[DRP:NAVIGATION] Next month clicked for index 0
 [DRP:NAVIGATION] New month: December 2025
 [DRP:RENDERING] renderCalendar() called
 [DRP:RENDERING] Rendering month 0: December 2025
@@ -160,24 +273,22 @@ document.querySelector('web-daterangepicker').enableLogging();</code></pre></div
 </div>
 
 <div class="card">
-  <h2>LG06 · Drag-to-Adjust Logs</h2>
-  <p>Track drag interactions in range mode:</p>
-  <div class="form-group">
-    <label>Range picker with drag support:</label>
-    <web-daterangepicker
-      id="drag-debug"
-      selection-mode="range"
-      visible-month-count="2"
-      placeholder="Select and drag">
-    </web-daterangepicker>
-  </div>
+    <h2>LG06 · Drag-to-Adjust Logs</h2>
+    <p>Drag the start or end of the range: <strong>DRAG</strong> logs show drag start, preview and end.</p>
+    <kmwc-demo>
+        <div class="form-group">
+            <label for="drag-debug">Range picker with drag support:</label>
+            <web-daterangepicker id="drag-debug" selection-mode="range" visible-month-count="2" placeholder="Select and drag"></web-daterangepicker>
+        </div>
+        <script type="module" data-kmwc-show>
+            import { getIsoDateFromToday } from './examples-data/dates.js';
 
-  <div class="note info">
-    💡 Select a range, then drag the start or end dates. Watch for <strong>DRAG</strong> logs showing drag start, preview, and end.
-  </div>
+            document.getElementById('drag-debug').setAttribute('value', `${getIsoDateFromToday(-5)}/${getIsoDateFromToday(5)}`);
+        </script>
+    </kmwc-demo>
 
-  <p><strong>Expected drag logs:</strong></p>
-  <div class="code-block"><pre><code>[DRP:DRAG] Drag started - type: start
+    <p><strong>Expected drag logs:</strong></p>
+    <div class="code-block"><pre><code>[DRP:DRAG] Drag started - type: start
 [DRP:DRAG] Dragging over: 2025-11-08
 [DRP:DRAG] Preview range: 2025-11-08 to 2025-11-20
 [DRP:DRAG] Drag ended
@@ -185,41 +296,42 @@ document.querySelector('web-daterangepicker').enableLogging();</code></pre></div
 </div>
 
 <div class="card">
-  <h2>LG07 · Filtering Console Logs</h2>
-  <p>Use browser console filters to focus on specific categories:</p>
+    <h2>LG07 · Filtering Console Logs</h2>
+    <p>Use browser console filters to focus on specific categories:</p>
 
-  <h3 class="subsection">Filter by Category</h3>
-  <div class="code-block" data-language="js"><pre><code>// In browser console filter box:
+    <h3 class="subsection">Filter by Category</h3>
+    <div class="code-block" data-language="js"><pre><code>// In browser console filter box:
 DRP:GENERAL      // Only general/initialization logs
 DRP:VALIDATION   // Only validation logs
 DRP:SELECTION    // Only selection logs
 DRP:DRAG         // Only drag logs
 DRP:             // All categories</code></pre></div>
 
-  <h3 class="subsection">Filter by Function</h3>
-  <div class="code-block" data-language="js"><pre><code>// Filter by function name:
+    <h3 class="subsection">Filter by Function</h3>
+    <div class="code-block" data-language="js"><pre><code>// Filter by function name:
 renderCalendar  // Only calendar rendering
 validateRange   // Only range validation
 selectDay       // Only date selection</code></pre></div>
 
-  <h3 class="subsection">Programmatic Control</h3>
-  <div class="code-block" data-language="js"><pre><code>// Logging is controlled globally (not per-element), via the component's
-// entry on window.components — or the named module exports.
+    <h3 class="subsection">Programmatic Control</h3>
+    <div class="code-block" data-language="js"><pre><code>// Type-wide logging lives on the component's entry on window.components —
+// or the named module exports.
 const { logging } = window.components['web-daterangepicker'];
 
 logging.enableLogging();              // all categories → debug
 logging.setLogLevel('error');         // all categories → errors only
 logging.disableLogging();             // silence everything
-logging.setCategoryLevel('DRP:UI', 'debug');   // one category (bare 'UI' also works)
+logging.setCategoryLevel('UI', 'debug');   // one category
+logging.resetLogging();               // no type level: follow the page level
 
-// Equivalent named imports:
+// Equivalent named imports (they take 'DRP:UI' or 'UI'):
 // import { enableLogging, setLogLevel, setCategoryLevel } from '@keenmate/web-daterangepicker';</code></pre></div>
 </div>
 
 <div class="card">
-  <h2>LG08 · Log Message Format</h2>
-  <p>Each log line is prefixed with its colour-coded category, followed by the message:</p>
-  <div class="code-block"><pre><code>[DRP:CATEGORY] Message with context
+    <h2>LG08 · Log Message Format</h2>
+    <p>Each log line is prefixed with its colour-coded category, followed by the message:</p>
+    <div class="code-block"><pre><code>[DRP:CATEGORY] Message with context
 
 Example:
 [DRP:GENERAL] Week starts on day: 1
@@ -229,19 +341,19 @@ Example:
 </div>
 
 <div class="card">
-  <h2>LG09 · Best Practices</h2>
-  <ul>
-    <li><strong>Development:</strong> Call <code>window.components['web-daterangepicker'].logging.enableLogging()</code> (or <code>el.enableLogging()</code> for one element) when troubleshooting</li>
-    <li><strong>Production:</strong> Leave logging at its default (<code>warn</code>)</li>
-    <li><strong>Performance:</strong> Logs are minimal overhead when disabled</li>
-    <li><strong>Filtering:</strong> Use console filters to reduce noise</li>
-    <li><strong>Categories:</strong> Focus on specific categories for targeted debugging (filter on <code>DRP:</code>)</li>
-  </ul>
+    <h2>LG09 · Best Practices</h2>
+    <ul>
+        <li><strong>Development:</strong> Call <code>window.components['web-daterangepicker'].logging.enableLogging()</code> (or <code>el.enableLogging()</code> for one element) when troubleshooting</li>
+        <li><strong>Production:</strong> Leave logging at its default (<code>warn</code>)</li>
+        <li><strong>Performance:</strong> Logs are minimal overhead when disabled</li>
+        <li><strong>Filtering:</strong> Use console filters to reduce noise</li>
+        <li><strong>Categories:</strong> Focus on specific categories for targeted debugging (filter on <code>DRP:</code>)</li>
+    </ul>
 </div>
 
 <div class="card">
-  <h2>LG10 · Complete Example</h2>
-  <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>&lt;!-- HTML with debug enabled --&gt;
+    <h2>LG10 · Complete Example</h2>
+    <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>&lt;!-- HTML with debug enabled --&gt;
 &lt;web-daterangepicker
 selection-mode="range"
 visible-month-count="2"
@@ -269,39 +381,9 @@ setTimeout(() => {
 &lt;/script&gt;</code></pre></div>
 </div>
 
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    // Turn the DRP:* loggers up to debug for the whole page (index.ts has run by now).
-    customElements.whenDefined('web-daterangepicker').then(() => {
-      window.components?.['web-daterangepicker']?.logging?.enableLogging();
-    });
-    // Set the drag-debug picker's pre-fill value relative to today.
-    const dragDebug = document.getElementById('drag-debug');
-    if (dragDebug) {
-      const _today = new Date(); _today.setHours(0, 0, 0, 0);
-      const off = (n) => {
-        const d = new Date(_today); d.setDate(d.getDate() + n);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      };
-      dragDebug.setAttribute('value', `${off(-5)}/${off(5)}`);
-    }
-    console.log('🐛 Debug & Logging Examples Loaded');
-    console.log('');
-    console.log('📋 Instructions:');
-    console.log('1. Keep this console open (F12)');
-    console.log('2. Interact with the date pickers above');
-    console.log('3. Watch the categorized log output');
-    console.log('4. Try filtering logs by category: DRP:GENERAL, DRP:SELECTION, DRP:VALIDATION, etc.');
-    console.log('');
-    console.log('💡 Debug logging is enabled for every picker on this page');
-    console.log('');
+<script type="module">
+    import { attachControlsPersistence } from '@keenmate/web-components-devkit/examples';
 
-    // Add event listeners for demonstrations
-    const pickers = document.querySelectorAll('web-daterangepicker');
-    pickers.forEach((picker, index) => {
-      picker.addEventListener('change', (e) => {
-        console.log(`%c[DEMO] Picker ${index + 1} selected:`, 'color: #10b981; font-weight: bold', e.detail);
-      });
-    });
-  });
+    // Last, so its replayed change events reach the demo's own listeners.
+    attachControlsPersistence('logging');
 </script>
