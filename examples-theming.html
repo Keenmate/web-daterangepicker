@@ -149,9 +149,8 @@
   /* A 150% / 200% inline calendar is wider than a phone by design — it scrolls in its
      own row instead of widening the page. */
   .form-group:has(> .scale-lg, > .scale-xl) { overflow-x: auto; }
-  /* The inline calendar in the typography demo sits three boxes deep — on a 320px phone it
-     scrolls in its demo area. */
-  .demo-card .demo-area:has(> web-daterangepicker[positioning-mode="inline"]) { overflow-x: auto; }
+  /* The typography demo's inline calendar scrolls in its column on a 320px phone. */
+  .form-group:has(> #inlinePicker) { overflow-x: auto; }
 
   /* Spacing-token overrides applied per demo instance. */
   .spacing-compact {
@@ -209,13 +208,8 @@
     }
   }
 
-  /* Slider panel: shared `.controls` gives the flex row; these bits (range
-     width + monospace output pill) are page-unique. */
-  .demo-controls input[type="range"] {
-    width: 150px;
-  }
-
-  .demo-controls output {
+  /* The scale slider's value pill. */
+  #remValue {
     font-family: var(--kmwc-mono-font-family);
     background: var(--kmwc-inline-code-bg);
     color: var(--kmwc-inline-code-color);
@@ -224,11 +218,7 @@
     font-size: 0.875rem;
   }
 
-  /* ---- Typography-controls panel (merged from the Base Variables page) ---- */
-
-  /* .controls-header / .control-section / .section-desc come from the kit. */
-
-  /* Fixed input widths for the typography controls (text vs number vs URL). */
+  /* Input widths for the typography controls (text vs number vs URL). */
   .control-group input[type="text"] {
     width: 250px;
   }
@@ -241,21 +231,12 @@
     width: min(500px, 100%) !important;
   }
 
-  /* Current values dump — box from shared `.log-panel--dark`; kept green +
-     preformatted for the terminal-style values readout. */
-  .current-values {
+  /* The typography read-out: green, preformatted. */
+  #currentValues {
     --log-max-height: 300px;
     color: var(--kmwc-console-highlight-color);
-    margin-top: 2rem;
     font-size: 0.75rem;
     line-height: 1.6;
-    white-space: pre-wrap;
-  }
-
-  .current-values-header {
-    color: var(--kmwc-console-info-color);
-    font-weight: bold;
-    margin-bottom: 0.5rem;
   }
 </style>
 
@@ -280,20 +261,26 @@ web-daterangepicker.theme-green {
     <strong>🎬 Shared rich demo:</strong> Every calendar picker in the theming sections renders the
     <em>same</em> set of demo data &mdash; emoji badges for events 🎂&nbsp;☕&nbsp;🎉&nbsp;🎤&nbsp;🎬, disabled holidays 🎄&nbsp;🥳,
     dynamic weekend / weekday price badges, and rich HTML tooltips on hover. Open any picker to compare how
-    identical content renders under each theme. Time-picker examples intentionally show no calendar data.
+    identical content renders under each theme (<code>examples-data/rich-demo.js</code>, attached by each demo's script;
+    the range pickers use <code>commit-mode="apply"</code> so the days / nights summary stays in view). Time-picker
+    examples intentionally show no calendar data.
   </div>
 </div>
 
 <div class="card">
   <h2>TH02 · Default Theme (Blue)</h2>
-  <p>Uses component's default CSS variables</p>
-  <label>Select a date range:</label>
-  <web-daterangepicker
-    class="default"
-    selection-mode="range"
-    visible-month-count="2" data-rich-demo
-    placeholder="Default theme">
-  </web-daterangepicker>
+  <p>Uses component's default CSS variables.</p>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="th02-default">Select a date range:</label>
+      <web-daterangepicker id="th02-default" class="default" selection-mode="range" visible-month-count="2" commit-mode="apply" placeholder="Default theme"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { attachRichDemo } from './examples-data/rich-demo.js';
+
+      for (const id of ['th02-default']) attachRichDemo(document.getElementById(id));
+    </script>
+  </kmwc-demo>
   <div class="note success">
     ✓ If this picker appears with blue accent color, defaults are working
   </div>
@@ -301,40 +288,31 @@ web-daterangepicker.theme-green {
 
 <div class="card">
   <h2>TH03 · Color Theme Overrides</h2>
-  <p>Override --drp-accent-color to change the theme color</p>
+  <p>Override <code>--drp-accent-color</code> to change the theme color — each class below sets it (this page's
+    <code>&lt;style&gt;</code>: <code>web-daterangepicker.theme-green { --drp-accent-color: #10b981; … }</code>).</p>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="th03-green">Green Theme:</label>
+      <web-daterangepicker id="th03-green" class="theme-green" selection-mode="range" visible-month-count="2" commit-mode="apply" placeholder="Green theme"></web-daterangepicker>
+    </div>
+    <div class="form-group">
+      <label for="th03-purple">Purple Theme:</label>
+      <web-daterangepicker id="th03-purple" class="theme-purple" selection-mode="range" visible-month-count="2" commit-mode="apply" placeholder="Purple theme"></web-daterangepicker>
+    </div>
+    <div class="form-group">
+      <label for="th03-red">Red Theme:</label>
+      <web-daterangepicker id="th03-red" class="theme-red" selection-mode="range" visible-month-count="2" commit-mode="apply" placeholder="Red theme"></web-daterangepicker>
+    </div>
+    <div class="form-group">
+      <label for="th03-orange">Orange Theme:</label>
+      <web-daterangepicker id="th03-orange" class="theme-orange" selection-mode="range" visible-month-count="2" commit-mode="apply" placeholder="Orange theme"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { attachRichDemo } from './examples-data/rich-demo.js';
 
-  <label>Green Theme:</label>
-  <web-daterangepicker
-    class="theme-green"
-    selection-mode="range"
-    visible-month-count="2" data-rich-demo
-    placeholder="Green theme">
-  </web-daterangepicker>
-
-  <label class="mt-1">Purple Theme:</label>
-  <web-daterangepicker
-    class="theme-purple"
-    selection-mode="range"
-    visible-month-count="2" data-rich-demo
-    placeholder="Purple theme">
-  </web-daterangepicker>
-
-  <label class="mt-1">Red Theme:</label>
-  <web-daterangepicker
-    class="theme-red"
-    selection-mode="range"
-    visible-month-count="2" data-rich-demo
-    placeholder="Red theme">
-  </web-daterangepicker>
-
-  <label class="mt-1">Orange Theme:</label>
-  <web-daterangepicker
-    class="theme-orange"
-    selection-mode="range"
-    visible-month-count="2" data-rich-demo
-    placeholder="Orange theme">
-  </web-daterangepicker>
-
+      for (const id of ['th03-green', 'th03-purple', 'th03-red', 'th03-orange']) attachRichDemo(document.getElementById(id));
+    </script>
+  </kmwc-demo>
   <div class="note success">
     ✓ If selected dates appear in different colors, CSS variable override is working!
   </div>
@@ -342,14 +320,18 @@ web-daterangepicker.theme-green {
 
 <div class="card">
   <h2>TH04 · Dark Theme (Multiple Variables)</h2>
-  <p>Overrides multiple variables for complete dark mode</p>
-  <label>Select a date range:</label>
-  <web-daterangepicker
-    class="theme-dark"
-    selection-mode="range"
-    visible-month-count="2" data-rich-demo
-    placeholder="Dark theme">
-  </web-daterangepicker>
+  <p>Overrides multiple variables for complete dark mode.</p>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="th04-dark">Select a date range:</label>
+      <web-daterangepicker id="th04-dark" class="theme-dark" selection-mode="range" visible-month-count="2" commit-mode="apply" placeholder="Dark theme"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { attachRichDemo } from './examples-data/rich-demo.js';
+
+      for (const id of ['th04-dark']) attachRichDemo(document.getElementById(id));
+    </script>
+  </kmwc-demo>
   <div class="note success">
     ✓ If calendar has dark background and light text, multiple variable override is working!
   </div>
@@ -369,24 +351,22 @@ web-daterangepicker.theme-green {
 
 <div class="card">
   <h2>TH05 · Range Mode with Themes</h2>
-  <p>Range selection works with all themes</p>
+  <p>Range selection works with all themes.</p>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="th05-green">Green theme range:</label>
+      <web-daterangepicker id="th05-green" class="theme-green" selection-mode="range" visible-month-count="2" commit-mode="apply" placeholder="Range with green theme"></web-daterangepicker>
+    </div>
+    <div class="form-group">
+      <label for="th05-dark">Dark theme range:</label>
+      <web-daterangepicker id="th05-dark" class="theme-dark" selection-mode="range" visible-month-count="2" commit-mode="apply" placeholder="Range with dark theme"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { attachRichDemo } from './examples-data/rich-demo.js';
 
-  <label>Green theme range:</label>
-  <web-daterangepicker
-    class="theme-green"
-    selection-mode="range"
-    visible-month-count="2" data-rich-demo
-    placeholder="Range with green theme">
-  </web-daterangepicker>
-
-  <label class="mt-1">Dark theme range:</label>
-  <web-daterangepicker
-    class="theme-dark"
-    selection-mode="range"
-    visible-month-count="2" data-rich-demo
-    placeholder="Range with dark theme">
-  </web-daterangepicker>
-
+      for (const id of ['th05-green', 'th05-dark']) attachRichDemo(document.getElementById(id));
+    </script>
+  </kmwc-demo>
   <div class="note success">
     ✓ If range selections appear in themed colors, CSS variables work in range mode too!
   </div>
@@ -394,32 +374,26 @@ web-daterangepicker.theme-green {
 
 <div class="card">
   <h2>TH06 · Selection Hover States</h2>
-  <p>Override hover colors for selected days and range start/end independently from the generic day hover</p>
+  <p>Override hover colors for selected days and range start/end independently from the generic day hover.</p>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="th06-hover-range">Black selection with gray hover (range):</label>
+      <web-daterangepicker id="th06-hover-range" class="theme-selection-hover" selection-mode="range" visible-month-count="2" commit-mode="apply" placeholder="Select a range and hover over start/end"></web-daterangepicker>
+    </div>
+    <div class="form-group">
+      <label for="th06-hover-single">Black selection with gray hover (single):</label>
+      <web-daterangepicker id="th06-hover-single" class="theme-selection-hover" selection-mode="single" placeholder="Select a date and hover over it"></web-daterangepicker>
+    </div>
+    <div class="form-group">
+      <label for="th06-contrast">Red selection with light-red hover (range):</label>
+      <web-daterangepicker id="th06-contrast" class="theme-selection-contrast" selection-mode="range" visible-month-count="2" commit-mode="apply" placeholder="Select a range and hover over start/end"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { attachRichDemo } from './examples-data/rich-demo.js';
 
-  <label>Black selection with gray hover (range):</label>
-  <web-daterangepicker
-    class="theme-selection-hover"
-    selection-mode="range"
-    visible-month-count="2" data-rich-demo
-    placeholder="Select a range and hover over start/end">
-  </web-daterangepicker>
-
-  <label class="mt-1">Black selection with gray hover (single):</label>
-  <web-daterangepicker
-    class="theme-selection-hover"
-    selection-mode="single"
-    data-rich-demo
-    placeholder="Select a date and hover over it">
-  </web-daterangepicker>
-
-  <label class="mt-1">Red selection with light-red hover (range):</label>
-  <web-daterangepicker
-    class="theme-selection-contrast"
-    selection-mode="range"
-    visible-month-count="2" data-rich-demo
-    placeholder="Select a range and hover over start/end">
-  </web-daterangepicker>
-
+      for (const id of ['th06-hover-range', 'th06-hover-single', 'th06-contrast']) attachRichDemo(document.getElementById(id));
+    </script>
+  </kmwc-demo>
   <div class="note success">
     ✓ Hover over the range start/end days - they should change to the hover color, NOT the generic day hover
   </div>
@@ -452,14 +426,18 @@ web-daterangepicker.theme-selection-hover {
 
 <div class="card">
   <h2>TH07 · Pastel Theme (Custom Background)</h2>
-  <p>Completely custom color scheme</p>
-  <label>Pastel theme:</label>
-  <web-daterangepicker
-    class="theme-pastel"
-    selection-mode="range"
-    visible-month-count="2" data-rich-demo
-    placeholder="Pastel theme">
-  </web-daterangepicker>
+  <p>Completely custom color scheme.</p>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="th07-pastel">Pastel theme:</label>
+      <web-daterangepicker id="th07-pastel" class="theme-pastel" selection-mode="range" visible-month-count="2" commit-mode="apply" placeholder="Pastel theme"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { attachRichDemo } from './examples-data/rich-demo.js';
+
+      for (const id of ['th07-pastel']) attachRichDemo(document.getElementById(id));
+    </script>
+  </kmwc-demo>
   <div class="note success">
     ✓ Background, borders, and accents all customized
   </div>
@@ -475,28 +453,37 @@ web-daterangepicker.theme-selection-hover {
     No <code>getCustomStylesCallback</code> required &mdash; the rules already exist in shipped CSS.
   </p>
 
-  <label>Default (red holidays, green events):</label>
-  <web-daterangepicker
-    id="classifier-default"
-    visible-month-count="2"
-    placeholder="Default classifier theme">
-  </web-daterangepicker>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="classifier-default">Default (red holidays, green events):</label>
+      <web-daterangepicker id="classifier-default" visible-month-count="2" placeholder="Default classifier theme"></web-daterangepicker>
+    </div>
+    <div class="form-group">
+      <label for="classifier-corporate">Corporate (slate holidays, sky-blue events):</label>
+      <web-daterangepicker id="classifier-corporate" class="theme-classifier-corporate" visible-month-count="2" placeholder="Corporate classifier theme"></web-daterangepicker>
+    </div>
+    <div class="form-group">
+      <label for="classifier-festival">Festival (fuchsia + amber, stronger tints):</label>
+      <web-daterangepicker id="classifier-festival" class="theme-classifier-festival" visible-month-count="2" placeholder="Festival classifier theme"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { getIsoDateFromToday } from './examples-data/dates.js';
 
-  <label class="mt-1">Corporate (slate holidays, sky-blue events):</label>
-  <web-daterangepicker
-    id="classifier-corporate"
-    class="theme-classifier-corporate"
-    visible-month-count="2"
-    placeholder="Corporate classifier theme">
-  </web-daterangepicker>
-
-  <label class="mt-1">Festival (fuchsia + amber, stronger tints):</label>
-  <web-daterangepicker
-    id="classifier-festival"
-    class="theme-classifier-festival"
-    visible-month-count="2"
-    placeholder="Festival classifier theme">
-  </web-daterangepicker>
+      // Same data, three pickers — only the host variable overrides differ. dayClass 'holiday' / 'event'
+      // fires the shipped .drp__day.holiday / .event rules, badgeClass 'badge-number' / 'badge-count' /
+      // 'badge-text' the shipped .drp__badge-cell.badge-* rules.
+      const specialDates = [
+        { date: getIsoDateFromToday(-7), dayClass: 'holiday', badgeClass: 'badge-text', badgeText: 'OFF', badgeTooltip: 'Office closed' },
+        { date: getIsoDateFromToday(-3), dayClass: 'event', badgeClass: 'badge-number', badgeText: '12', badgeTooltip: 'Slot 12' },
+        { date: getIsoDateFromToday(2), dayClass: 'event', badgeClass: 'badge-count', badgeText: '3', badgeTooltip: '3 attendees' },
+        { date: getIsoDateFromToday(7), dayClass: 'holiday', badgeClass: 'badge-text', badgeText: 'OFF', badgeTooltip: 'Public holiday' },
+        { date: getIsoDateFromToday(11), dayClass: 'event', badgeClass: 'badge-number', badgeText: '7', badgeTooltip: 'Slot 7' },
+      ];
+      for (const id of ['classifier-default', 'classifier-corporate', 'classifier-festival']) {
+        document.getElementById(id).specialDates = specialDates;
+      }
+    </script>
+  </kmwc-demo>
 
   <div class="note success">
     &check; All three pickers receive the same <code>specialDates</code> data; only the variable overrides differ.
@@ -533,130 +520,131 @@ web-daterangepicker.theme-classifier-corporate {
     backgrounds and focus ring &mdash; all follow it automatically. No
     display-specific overrides needed for color theming.</p>
 
-  <div class="card-grid mt-1" style="--grid-gap: 1rem">
-    <div>
-      <label>Rolls &mdash; default (blue)</label>
-      <web-daterangepicker
-        picker-mode="time"
-        positioning-mode="inline"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="card-grid mt-1" style="--grid-gap: 1rem">
+      <div>
+        <label>Rolls &mdash; default (blue)</label>
+        <web-daterangepicker
+          picker-mode="time"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+      <div>
+        <label>Rolls &mdash; green theme</label>
+        <web-daterangepicker
+          class="theme-green"
+          picker-mode="time"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+      <div>
+        <label>Rolls &mdash; purple theme</label>
+        <web-daterangepicker
+          class="theme-purple"
+          picker-mode="time"
+          time-format-mask="hh:mm a"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
     </div>
-    <div>
-      <label>Rolls &mdash; green theme</label>
-      <web-daterangepicker
-        class="theme-green"
-        picker-mode="time"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-    <div>
-      <label>Rolls &mdash; purple theme</label>
-      <web-daterangepicker
-        class="theme-purple"
-        picker-mode="time"
-        time-format-mask="hh:mm a"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-  </div>
 
-  <div class="card-grid mt-1" style="--grid-gap: 1rem">
-    <div>
-      <label>Clock &mdash; default (blue)</label>
+    <div class="card-grid mt-1" style="--grid-gap: 1rem">
+      <div>
+        <label>Clock &mdash; default (blue)</label>
+        <web-daterangepicker
+          picker-mode="time"
+          time-display="clock"
+          time-format-mask="hh:mm a"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+      <div>
+        <label>Clock &mdash; green theme</label>
+        <web-daterangepicker
+          class="theme-green"
+          picker-mode="time"
+          time-display="clock"
+          time-format-mask="hh:mm a"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+      <div>
+        <label>Clock &mdash; red theme (h24 dual ring)</label>
+        <web-daterangepicker
+          class="theme-red"
+          picker-mode="time"
+          time-display="clock"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+    </div>
+
+    <div class="mt-1">
+      <label>Dark theme &mdash; rolls + datetime side by side</label>
       <web-daterangepicker
-        picker-mode="time"
+        class="theme-dark"
+        picker-mode="datetime"
+        positioning-mode="inline"></web-daterangepicker>
+    </div>
+
+    <div class="mt-1">
+      <label>Pastel theme &mdash; clock + datetime</label>
+      <web-daterangepicker
+        class="theme-pastel"
+        picker-mode="datetime"
         time-display="clock"
         time-format-mask="hh:mm a"
         positioning-mode="inline"></web-daterangepicker>
     </div>
-    <div>
-      <label>Clock &mdash; green theme</label>
-      <web-daterangepicker
-        class="theme-green"
-        picker-mode="time"
-        time-display="clock"
-        time-format-mask="hh:mm a"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-    <div>
-      <label>Clock &mdash; red theme (h24 dual ring)</label>
-      <web-daterangepicker
-        class="theme-red"
-        picker-mode="time"
-        time-display="clock"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-  </div>
 
-  <div class="mt-1">
-    <label>Dark theme &mdash; rolls + datetime side by side</label>
-    <web-daterangepicker
-      class="theme-dark"
-      picker-mode="datetime"
-      positioning-mode="inline"></web-daterangepicker>
-  </div>
+    <div class="card-grid mt-1" style="--grid-gap: 1rem">
+      <div>
+        <label>Wheel &mdash; default (blue)</label>
+        <web-daterangepicker
+          picker-mode="time"
+          time-display="wheel"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+      <div>
+        <label>Wheel &mdash; green theme (h12)</label>
+        <web-daterangepicker
+          class="theme-green"
+          picker-mode="time"
+          time-display="wheel"
+          time-format-mask="hh:mm a"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+      <div>
+        <label>Wheel &mdash; red theme</label>
+        <web-daterangepicker
+          class="theme-red"
+          picker-mode="time"
+          time-display="wheel"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+    </div>
 
-  <div class="mt-1">
-    <label>Pastel theme &mdash; clock + datetime</label>
-    <web-daterangepicker
-      class="theme-pastel"
-      picker-mode="datetime"
-      time-display="clock"
-      time-format-mask="hh:mm a"
-      positioning-mode="inline"></web-daterangepicker>
-  </div>
-
-  <div class="card-grid mt-1" style="--grid-gap: 1rem">
-    <div>
-      <label>Wheel &mdash; default (blue)</label>
-      <web-daterangepicker
-        picker-mode="time"
-        time-display="wheel"
-        positioning-mode="inline"></web-daterangepicker>
+    <div class="card-grid mt-1" style="--grid-gap: 1rem">
+      <div>
+        <label>Compact &mdash; default (blue)</label>
+        <web-daterangepicker
+          picker-mode="time"
+          time-display="compact"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+      <div>
+        <label>Compact &mdash; green theme (h12)</label>
+        <web-daterangepicker
+          class="theme-green"
+          picker-mode="time"
+          time-display="compact"
+          time-format-mask="hh:mm a"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+      <div>
+        <label>Compact &mdash; purple theme</label>
+        <web-daterangepicker
+          class="theme-purple"
+          picker-mode="time"
+          time-display="compact"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
     </div>
-    <div>
-      <label>Wheel &mdash; green theme (h12)</label>
-      <web-daterangepicker
-        class="theme-green"
-        picker-mode="time"
-        time-display="wheel"
-        time-format-mask="hh:mm a"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-    <div>
-      <label>Wheel &mdash; red theme</label>
-      <web-daterangepicker
-        class="theme-red"
-        picker-mode="time"
-        time-display="wheel"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-  </div>
-
-  <div class="card-grid mt-1" style="--grid-gap: 1rem">
-    <div>
-      <label>Compact &mdash; default (blue)</label>
-      <web-daterangepicker
-        picker-mode="time"
-        time-display="compact"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-    <div>
-      <label>Compact &mdash; green theme (h12)</label>
-      <web-daterangepicker
-        class="theme-green"
-        picker-mode="time"
-        time-display="compact"
-        time-format-mask="hh:mm a"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-    <div>
-      <label>Compact &mdash; purple theme</label>
-      <web-daterangepicker
-        class="theme-purple"
-        picker-mode="time"
-        time-display="compact"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-  </div>
-
+  </kmwc-demo>
   <div class="note success">
     &check; Accent, background, border, and text-on-accent tokens cascade into all four time pickers without extra overrides.
   </div>
@@ -685,51 +673,52 @@ web-daterangepicker.theme-classifier-corporate {
   <h2>TH10 · Global Scaling via --drp-rem</h2>
   <p>Scale the entire calendar by setting <code>--drp-rem</code> directly on the element. Default is 10px.</p>
 
-  <div class="form-group">
-    <label>Extra Small (--drp-rem: 6px) - 60%</label>
-    <web-daterangepicker
-      class="scale-xs"
-      selection-mode="single"
-      positioning-mode="inline"></web-daterangepicker>
-    <small>Perfect for dense dashboards</small>
-  </div>
+  <kmwc-demo>
+    <div class="form-group">
+      <label>Extra Small (--drp-rem: 6px) - 60%</label>
+      <web-daterangepicker
+        class="scale-xs"
+        selection-mode="single"
+        positioning-mode="inline"></web-daterangepicker>
+      <small>Perfect for dense dashboards</small>
+    </div>
 
-  <div class="form-group">
-    <label>Small (--drp-rem: 8px) - 80%</label>
-    <web-daterangepicker
-      class="scale-sm"
-      selection-mode="single"
-      positioning-mode="inline"></web-daterangepicker>
-    <small>Good for compact layouts</small>
-  </div>
+    <div class="form-group">
+      <label>Small (--drp-rem: 8px) - 80%</label>
+      <web-daterangepicker
+        class="scale-sm"
+        selection-mode="single"
+        positioning-mode="inline"></web-daterangepicker>
+      <small>Good for compact layouts</small>
+    </div>
 
-  <div class="form-group">
-    <label>Medium (--drp-rem: 10px) - 100% (default)</label>
-    <web-daterangepicker
-      class="scale-md"
-      selection-mode="single"
-      positioning-mode="inline"></web-daterangepicker>
-    <small>Standard size</small>
-  </div>
+    <div class="form-group">
+      <label>Medium (--drp-rem: 10px) - 100% (default)</label>
+      <web-daterangepicker
+        class="scale-md"
+        selection-mode="single"
+        positioning-mode="inline"></web-daterangepicker>
+      <small>Standard size</small>
+    </div>
 
-  <div class="form-group">
-    <label>Large (--drp-rem: 15px) - 150%</label>
-    <web-daterangepicker
-      class="scale-lg"
-      selection-mode="single"
-      positioning-mode="inline"></web-daterangepicker>
-    <small>Spacious desktop layouts</small>
-  </div>
+    <div class="form-group">
+      <label>Large (--drp-rem: 15px) - 150%</label>
+      <web-daterangepicker
+        class="scale-lg"
+        selection-mode="single"
+        positioning-mode="inline"></web-daterangepicker>
+      <small>Spacious desktop layouts</small>
+    </div>
 
-  <div class="form-group">
-    <label>Extra Large (--drp-rem: 20px) - 200%</label>
-    <web-daterangepicker
-      class="scale-xl"
-      selection-mode="single"
-      positioning-mode="inline"></web-daterangepicker>
-    <small>Touch-friendly, accessibility, kiosks</small>
-  </div>
-
+    <div class="form-group">
+      <label>Extra Large (--drp-rem: 20px) - 200%</label>
+      <web-daterangepicker
+        class="scale-xl"
+        selection-mode="single"
+        positioning-mode="inline"></web-daterangepicker>
+      <small>Touch-friendly, accessibility, kiosks</small>
+    </div>
+  </kmwc-demo>
   <div class="code-block" data-language="css"><pre><code>/* Option 1: CSS class targeting the element */
 web-daterangepicker.scale-sm {
 --drp-rem: 8px;
@@ -800,49 +789,50 @@ web-daterangepicker.scale-sm {
     <code>calc(1.4 * var(--drp-rem))</code>; the calendar icon is <code>1em</code> of that font and the ✕ matches it.
     For Pure Admin, set <code>--drp-rem: 1rem</code> (with <code>html { font-size: 10px }</code>).</small></p>
 
-  <div class="grid">
-    <div class="form-group">
-      <label>Extra Small (xs) — <code>--drp-rem: 8px</code></label>
-      <web-daterangepicker
-        style="--drp-rem: 8px"
-        selection-mode="range"
-        value="2026-06-10 - 2026-06-24"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="grid">
+      <div class="form-group">
+        <label>Extra Small (xs) — <code>--drp-rem: 8px</code></label>
+        <web-daterangepicker
+          style="--drp-rem: 8px"
+          selection-mode="range"
+          value="2026-06-10 - 2026-06-24"></web-daterangepicker>
+      </div>
+
+      <div class="form-group">
+        <label>Small (sm) — <code>--drp-rem: 9px</code></label>
+        <web-daterangepicker
+          style="--drp-rem: 9px"
+          selection-mode="range"
+          value="2026-06-10 - 2026-06-24"></web-daterangepicker>
+      </div>
+
+      <div class="form-group">
+        <label>Medium (md, default) — <code>--drp-rem: 10px</code></label>
+        <web-daterangepicker
+          style="--drp-rem: 10px"
+          selection-mode="range"
+          value="2026-06-10 - 2026-06-24"></web-daterangepicker>
+      </div>
+
+      <div class="form-group">
+        <label>Large (lg) — <code>--drp-rem: 12px</code></label>
+        <web-daterangepicker
+          style="--drp-rem: 12px"
+          selection-mode="range"
+          value="2026-06-10 - 2026-06-24"></web-daterangepicker>
+      </div>
+
+      <div class="form-group">
+        <label>Extra Large (xl) — <code>--drp-rem: 14px</code></label>
+        <web-daterangepicker
+          style="--drp-rem: 14px"
+          selection-mode="range"
+          value="2026-06-10 - 2026-06-24"></web-daterangepicker>
+      </div>
+
     </div>
-
-    <div class="form-group">
-      <label>Small (sm) — <code>--drp-rem: 9px</code></label>
-      <web-daterangepicker
-        style="--drp-rem: 9px"
-        selection-mode="range"
-        value="2026-06-10 - 2026-06-24"></web-daterangepicker>
-    </div>
-
-    <div class="form-group">
-      <label>Medium (md, default) — <code>--drp-rem: 10px</code></label>
-      <web-daterangepicker
-        style="--drp-rem: 10px"
-        selection-mode="range"
-        value="2026-06-10 - 2026-06-24"></web-daterangepicker>
-    </div>
-
-    <div class="form-group">
-      <label>Large (lg) — <code>--drp-rem: 12px</code></label>
-      <web-daterangepicker
-        style="--drp-rem: 12px"
-        selection-mode="range"
-        value="2026-06-10 - 2026-06-24"></web-daterangepicker>
-    </div>
-
-    <div class="form-group">
-      <label>Extra Large (xl) — <code>--drp-rem: 14px</code></label>
-      <web-daterangepicker
-        style="--drp-rem: 14px"
-        selection-mode="range"
-        value="2026-06-10 - 2026-06-24"></web-daterangepicker>
-    </div>
-
-  </div>
-
+  </kmwc-demo>
   <div class="code-block" data-language="html"><pre><code>&lt;!-- lg preset --&gt;
 &lt;web-daterangepicker style="--drp-rem: 12px"&gt;&lt;/web-daterangepicker&gt;
 
@@ -855,26 +845,27 @@ web-daterangepicker.scale-sm {
   <h2>TH12 · Custom Spacing</h2>
   <p>Override spacing variables for fine-grained control over gaps and padding:</p>
 
-  <div class="card-grid" style="--grid-min: 400px; --grid-gap: 1.5rem;">
-    <div class="form-group">
-      <label>Compact Spacing</label>
-      <web-daterangepicker
-        class="spacing-compact"
-        selection-mode="single"
-        positioning-mode="inline"></web-daterangepicker>
-      <small>Tighter gaps between elements</small>
-    </div>
+  <kmwc-demo>
+    <div class="card-grid" style="--grid-min: 400px; --grid-gap: 1.5rem;">
+      <div class="form-group">
+        <label>Compact Spacing</label>
+        <web-daterangepicker
+          class="spacing-compact"
+          selection-mode="single"
+          positioning-mode="inline"></web-daterangepicker>
+        <small>Tighter gaps between elements</small>
+      </div>
 
-    <div class="form-group">
-      <label>Spacious Layout</label>
-      <web-daterangepicker
-        class="spacing-spacious"
-        selection-mode="single"
-        positioning-mode="inline"></web-daterangepicker>
-      <small>More breathing room</small>
+      <div class="form-group">
+        <label>Spacious Layout</label>
+        <web-daterangepicker
+          class="spacing-spacious"
+          selection-mode="single"
+          positioning-mode="inline"></web-daterangepicker>
+        <small>More breathing room</small>
+      </div>
     </div>
-  </div>
-
+  </kmwc-demo>
   <div class="code-block" data-language="css" data-kmwc-snippet><pre><code>/* Target the element directly */
 web-daterangepicker.compact {
 --drp-spacing-xs: 1px;
@@ -898,26 +889,27 @@ web-daterangepicker.spacious {
   <h2>TH13 · Custom Font Sizes</h2>
   <p>Override font size variables independently from the overall scale:</p>
 
-  <div class="card-grid" style="--grid-min: 400px; --grid-gap: 1.5rem;">
-    <div class="form-group">
-      <label>Small Fonts</label>
-      <web-daterangepicker
-        class="fonts-small"
-        selection-mode="single"
-        positioning-mode="inline"></web-daterangepicker>
-      <small>Smaller text for compact UIs</small>
-    </div>
+  <kmwc-demo>
+    <div class="card-grid" style="--grid-min: 400px; --grid-gap: 1.5rem;">
+      <div class="form-group">
+        <label>Small Fonts</label>
+        <web-daterangepicker
+          class="fonts-small"
+          selection-mode="single"
+          positioning-mode="inline"></web-daterangepicker>
+        <small>Smaller text for compact UIs</small>
+      </div>
 
-    <div class="form-group">
-      <label>Large Fonts</label>
-      <web-daterangepicker
-        class="fonts-large"
-        selection-mode="single"
-        positioning-mode="inline"></web-daterangepicker>
-      <small>Larger text for readability</small>
+      <div class="form-group">
+        <label>Large Fonts</label>
+        <web-daterangepicker
+          class="fonts-large"
+          selection-mode="single"
+          positioning-mode="inline"></web-daterangepicker>
+        <small>Larger text for readability</small>
+      </div>
     </div>
-  </div>
-
+  </kmwc-demo>
   <div class="code-block" data-language="css" data-kmwc-snippet><pre><code>/* Custom font sizes */
 web-daterangepicker.large-fonts {
 --drp-font-size-2xs: 12px;
@@ -931,148 +923,84 @@ web-daterangepicker.large-fonts {
 
 <!-- Typography Controls (from Base Variables) -->
 <div class="card">
-  <div class="controls-header">
-    <h2>TH14 · Typography Controls</h2>
-    <button type="button" class="btn-secondary" id="resetBtn" data-kmwc-css-variables-reset>Reset All</button>
-  </div>
-
-  <!-- Font Link -->
-  <div class="control-section">
-    <h3>Font Link (Google Fonts, etc.)</h3>
-    <div class="control-row">
-      <div class="control-group">
-        <label for="fontLink">Paste &lt;link&gt; tag or URL</label>
-        <input type="text" id="fontLink" class="font-link-input" data-kmwc-font-link="fontFamily" placeholder="e.g., https://fonts.googleapis.com/css2?family=Lexend...">
+  <h2>TH14 · Typography Controls</h2>
+  <p>The shared <code>--base-*</code> typography tokens, set on <code>:root</code>: load a web font, then change the
+    family, the size multipliers, weights and line heights — both pickers follow. The read-out below is the CSS to
+    copy. <strong>Sizes:</strong> 2xs badges · xs weekday headers, tooltips · sm day numbers, summary text · base
+    month/year labels, input text · lg navigation arrows.</p>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__header">
+        <h3 class="control-panel__title">Typography — <code>--base-*</code></h3>
+        <div class="control-actions">
+          <button type="button" class="btn-secondary btn-sm" id="resetBtn" data-kmwc-css-variables-reset>Reset</button>
+        </div>
       </div>
-      <button type="button" id="loadFontBtn" class="btn-outline" data-kmwc-font-link-load="fontLink">Load Font</button>
-    </div>
-  </div>
-
-  <!-- Font Family -->
-  <div class="control-section">
-    <h3>Font Family</h3>
-    <div class="control-row">
-      <div class="control-group">
-        <label for="fontFamily">--base-font-family</label>
-        <input type="text" id="fontFamily" data-kmwc-css-variable="--base-font-family" placeholder="e.g., 'Lexend', sans-serif">
-      </div>
-    </div>
-  </div>
-
-  <!-- Font Sizes -->
-  <div class="control-section">
-    <h3>Font Sizes (multipliers)</h3>
-    <p class="section-desc">
-      <strong>2xs:</strong> badges &bull;
-      <strong>xs:</strong> weekday headers, tooltips &bull;
-      <strong>sm:</strong> day numbers, summary text &bull;
-      <strong>base:</strong> month/year labels, input text &bull;
-      <strong>lg:</strong> navigation arrows
-    </p>
-    <div class="control-row">
-      <div class="control-group">
-        <label for="fontSize2xs">2xs</label>
-        <input type="number" id="fontSize2xs" data-kmwc-css-variable="--base-font-size-2xs" value="1" step="0.1">
-      </div>
-      <div class="control-group">
-        <label for="fontSizeXs">xs</label>
-        <input type="number" id="fontSizeXs" data-kmwc-css-variable="--base-font-size-xs" value="1.2" step="0.1">
-      </div>
-      <div class="control-group">
-        <label for="fontSizeSm">sm</label>
-        <input type="number" id="fontSizeSm" data-kmwc-css-variable="--base-font-size-sm" value="1.4" step="0.1">
-      </div>
-      <div class="control-group">
-        <label for="fontSizeBase">base</label>
-        <input type="number" id="fontSizeBase" data-kmwc-css-variable="--base-font-size-base" value="1.6" step="0.1">
-      </div>
-      <div class="control-group">
-        <label for="fontSizeLg">lg</label>
-        <input type="number" id="fontSizeLg" data-kmwc-css-variable="--base-font-size-lg" value="1.8" step="0.1">
-      </div>
-      <div class="control-group">
-        <label for="fontSizeXl">xl</label>
-        <input type="number" id="fontSizeXl" data-kmwc-css-variable="--base-font-size-xl" value="2" step="0.1">
-      </div>
-      <div class="control-group">
-        <label for="fontSize2xl">2xl</label>
-        <input type="number" id="fontSize2xl" data-kmwc-css-variable="--base-font-size-2xl" value="2.4" step="0.1">
+      <div class="control-row">
+        <fieldset class="control-group">
+          <legend>Font</legend>
+          <label>link (Google Fonts, …) <input type="text" id="fontLink" class="font-link-input" data-kmwc-font-link="fontFamily" placeholder="e.g., https://fonts.googleapis.com/css2?family=Lexend..."></label>
+          <button type="button" id="loadFontBtn" class="btn-outline btn-sm" data-kmwc-font-link-load="fontLink">Load Font</button>
+          <label><code>--base-font-family</code> <input type="text" id="fontFamily" data-kmwc-css-variable="--base-font-family" placeholder="e.g., 'Lexend', sans-serif"></label>
+        </fieldset>
+        <fieldset class="control-group">
+          <legend>Font sizes (multipliers)</legend>
+          <label>2xs <input type="number" id="fontSize2xs" data-kmwc-css-variable="--base-font-size-2xs" value="1" step="0.1"></label>
+          <label>xs <input type="number" id="fontSizeXs" data-kmwc-css-variable="--base-font-size-xs" value="1.2" step="0.1"></label>
+          <label>sm <input type="number" id="fontSizeSm" data-kmwc-css-variable="--base-font-size-sm" value="1.4" step="0.1"></label>
+          <label>base <input type="number" id="fontSizeBase" data-kmwc-css-variable="--base-font-size-base" value="1.6" step="0.1"></label>
+          <label>lg <input type="number" id="fontSizeLg" data-kmwc-css-variable="--base-font-size-lg" value="1.8" step="0.1"></label>
+          <label>xl <input type="number" id="fontSizeXl" data-kmwc-css-variable="--base-font-size-xl" value="2" step="0.1"></label>
+          <label>2xl <input type="number" id="fontSize2xl" data-kmwc-css-variable="--base-font-size-2xl" value="2.4" step="0.1"></label>
+        </fieldset>
+        <fieldset class="control-group">
+          <legend>Font weights</legend>
+          <label>normal <input type="number" id="fontWeightNormal" data-kmwc-css-variable="--base-font-weight-normal" value="400" step="100" min="100" max="900"></label>
+          <label>medium <input type="number" id="fontWeightMedium" data-kmwc-css-variable="--base-font-weight-medium" value="500" step="100" min="100" max="900"></label>
+          <label>semibold <input type="number" id="fontWeightSemibold" data-kmwc-css-variable="--base-font-weight-semibold" value="600" step="100" min="100" max="900"></label>
+        </fieldset>
+        <fieldset class="control-group">
+          <legend>Line heights</legend>
+          <label>tight <input type="number" id="lineHeightTight" data-kmwc-css-variable="--base-line-height-tight" value="1.25" step="0.05" min="1" max="3"></label>
+          <label>normal <input type="number" id="lineHeightNormal" data-kmwc-css-variable="--base-line-height-normal" value="1.5" step="0.05" min="1" max="3"></label>
+          <label>relaxed <input type="number" id="lineHeightRelaxed" data-kmwc-css-variable="--base-line-height-relaxed" value="1.75" step="0.05" min="1" max="3"></label>
+        </fieldset>
       </div>
     </div>
-  </div>
-
-  <!-- Font Weights -->
-  <div class="control-section">
-    <h3>Font Weights</h3>
-    <div class="control-row">
-      <div class="control-group">
-        <label for="fontWeightNormal">normal</label>
-        <input type="number" id="fontWeightNormal" data-kmwc-css-variable="--base-font-weight-normal" value="400" step="100" min="100" max="900">
+    <div class="grid">
+      <div class="form-group">
+        <label for="floatingPicker">Floating mode (range) — the input and the calendar popup</label>
+        <web-daterangepicker id="floatingPicker" selection-mode="range" placeholder="Select date range..." date-format-mask="YYYY-MM-DD"></web-daterangepicker>
       </div>
-      <div class="control-group">
-        <label for="fontWeightMedium">medium</label>
-        <input type="number" id="fontWeightMedium" data-kmwc-css-variable="--base-font-weight-medium" value="500" step="100" min="100" max="900">
-      </div>
-      <div class="control-group">
-        <label for="fontWeightSemibold">semibold</label>
-        <input type="number" id="fontWeightSemibold" data-kmwc-css-variable="--base-font-weight-semibold" value="600" step="100" min="100" max="900">
+      <div class="form-group">
+        <label for="inlinePicker">Inline calendar (range) — the calendar typography directly</label>
+        <web-daterangepicker id="inlinePicker" selection-mode="range" positioning-mode="inline" date-format-mask="YYYY-MM-DD"></web-daterangepicker>
       </div>
     </div>
-  </div>
-
-  <!-- Line Heights -->
-  <div class="control-section">
-    <h3>Line Heights</h3>
-    <div class="control-row">
-      <div class="control-group">
-        <label for="lineHeightTight">tight</label>
-        <input type="number" id="lineHeightTight" data-kmwc-css-variable="--base-line-height-tight" value="1.25" step="0.05" min="1" max="3">
-      </div>
-      <div class="control-group">
-        <label for="lineHeightNormal">normal</label>
-        <input type="number" id="lineHeightNormal" data-kmwc-css-variable="--base-line-height-normal" value="1.5" step="0.05" min="1" max="3">
-      </div>
-      <div class="control-group">
-        <label for="lineHeightRelaxed">relaxed</label>
-        <input type="number" id="lineHeightRelaxed" data-kmwc-css-variable="--base-line-height-relaxed" value="1.75" step="0.05" min="1" max="3">
-      </div>
-    </div>
-  </div>
-
-  <!-- Demo Cards -->
-  <div class="grid-2 mt-1">
-    <!-- Floating Mode (Range) -->
-    <div class="demo-card">
-      <h3>Floating Mode (Range)</h3>
-      <p>Click the input to open the calendar popup. Tests input styling + calendar typography.</p>
-      <web-daterangepicker
-        id="floatingPicker"
-        selection-mode="range"
-        placeholder="Select date range..."
-        date-format-mask="YYYY-MM-DD"
-      ></web-daterangepicker>
-    </div>
-
-    <!-- Inline Calendar Mode -->
-    <div class="demo-card">
-      <h3>Inline Calendar Mode (Range)</h3>
-      <p>Standalone calendar with range selection. Tests calendar typography directly.</p>
-      <div class="demo-area">
-        <web-daterangepicker
-          id="inlinePicker"
-          selection-mode="range"
-          positioning-mode="inline"
-          date-format-mask="YYYY-MM-DD"
-        ></web-daterangepicker>
-      </div>
-    </div>
-  </div>
-
-  <!-- Current Values Display -->
-  <div class="log-panel log-panel--dark current-values">
-    <div class="current-values-header">/* Current --base-* CSS Variables */</div>
-    <div id="currentValues" data-kmwc-css-variables-readout></div>
-  </div>
+    <pre class="log-panel log-panel--dark" id="currentValues" data-kmwc-css-variables-readout></pre>
+    <script type="module" data-kmwc-show>
+      // Badges with text, so the badge size multiplier (2xs) shows too.
+      const today = new Date();
+      const specialDates = [
+        { date: new Date(today.getFullYear(), today.getMonth(), 10), badgeText: '3', badgeClass: 'drp-badge--info' },
+        { date: new Date(today.getFullYear(), today.getMonth(), 15), badgeText: '!', badgeClass: 'drp-badge--warning' },
+        { date: new Date(today.getFullYear(), today.getMonth(), 20), badgeText: '5', badgeClass: 'drp-badge--success' },
+        { date: new Date(today.getFullYear(), today.getMonth(), 25), badgeText: '2', badgeClass: 'drp-badge--danger' },
+        { date: new Date(today.getFullYear(), today.getMonth() + 1, 5), badgeText: '1', badgeClass: 'drp-badge--info' },
+      ];
+      const badgeStyles = `
+        .drp-badge--info { background-color: var(--drp-message-info-color); color: var(--drp-message-info-bg); }
+        .drp-badge--warning { background-color: var(--drp-message-warning-color); color: var(--drp-message-warning-bg); }
+        .drp-badge--success { background-color: var(--drp-message-success-color); color: var(--drp-message-success-bg); }
+        .drp-badge--danger { background-color: var(--drp-message-danger-color); color: var(--drp-message-danger-bg); }
+      `;
+      for (const id of ['floatingPicker', 'inlinePicker']) {
+        const picker = document.getElementById(id);
+        picker.specialDates = specialDates;
+        picker.getCustomStylesCallback = () => badgeStyles;
+      }
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- Time Picker Scaling -->
@@ -1082,57 +1010,60 @@ web-daterangepicker.large-fonts {
     and font size from <code>--drp-rem</code> (and the spacing/font tokens it drives). Change <code>--drp-rem</code>
     and the whole time picker scales.</p>
 
-  <div class="card-grid" style="--grid-min: 400px; --grid-gap: 1.5rem;">
-    <div class="form-group">
-      <label>Extra Small (--drp-rem: 6px)</label>
-      <web-daterangepicker
-        class="scale-xs"
-        picker-mode="time"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
+  <kmwc-demo>
+    <div class="card-grid" style="--grid-min: 400px; --grid-gap: 1.5rem;">
+      <div class="form-group">
+        <label>Extra Small (--drp-rem: 6px)</label>
+        <web-daterangepicker
+          class="scale-xs"
+          picker-mode="time"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
 
-    <div class="form-group">
-      <label>Small (--drp-rem: 8px)</label>
-      <web-daterangepicker
-        class="scale-sm"
-        picker-mode="time"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
+      <div class="form-group">
+        <label>Small (--drp-rem: 8px)</label>
+        <web-daterangepicker
+          class="scale-sm"
+          picker-mode="time"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
 
-    <div class="form-group">
-      <label>Medium (--drp-rem: 10px, default)</label>
-      <web-daterangepicker
-        class="scale-md"
-        picker-mode="time"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
+      <div class="form-group">
+        <label>Medium (--drp-rem: 10px, default)</label>
+        <web-daterangepicker
+          class="scale-md"
+          picker-mode="time"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
 
-    <div class="form-group">
-      <label>Large (--drp-rem: 15px)</label>
-      <web-daterangepicker
-        class="scale-lg"
-        picker-mode="time"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
+      <div class="form-group">
+        <label>Large (--drp-rem: 15px)</label>
+        <web-daterangepicker
+          class="scale-lg"
+          picker-mode="time"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
 
-    <div class="form-group">
-      <label>Extra Large (--drp-rem: 20px)</label>
-      <web-daterangepicker
-        class="scale-xl"
-        picker-mode="time"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
+      <div class="form-group">
+        <label>Extra Large (--drp-rem: 20px)</label>
+        <web-daterangepicker
+          class="scale-xl"
+          picker-mode="time"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
 
-    <div class="form-group">
-      <label>12-hour with seconds @ Large</label>
-      <web-daterangepicker
-        class="scale-lg"
-        picker-mode="time"
-        time-format-mask="hh:mm:ss a"
-        positioning-mode="inline"></web-daterangepicker>
-      <small>4 columns (H, M, S, AM/PM) scale together</small>
+      <div class="form-group">
+        <label>12-hour with seconds @ Large</label>
+        <web-daterangepicker
+          class="scale-lg"
+          picker-mode="time"
+          time-format-mask="hh:mm:ss a"
+          positioning-mode="inline"></web-daterangepicker>
+        <small>4 columns (H, M, S, AM/PM) scale together</small>
+      </div>
     </div>
-  </div>
+  </kmwc-demo>
+
 </div>
 
 <!-- Datetime Picker Scaling -->
@@ -1142,38 +1073,41 @@ web-daterangepicker.large-fonts {
     (<code>--drp-datetime-min-width</code>, default <code>calc(56 * var(--drp-rem))</code>) scales with <code>--drp-rem</code>
     so the side-by-side layout holds at any scale. Inline mode skips the floor and sizes to content.</p>
 
-  <div class="form-group">
-    <label>Small (--drp-rem: 8px)</label>
-    <web-daterangepicker
-      class="scale-sm"
-      picker-mode="datetime"
-      positioning-mode="inline"></web-daterangepicker>
-  </div>
+  <kmwc-demo>
+    <div class="form-group">
+      <label>Small (--drp-rem: 8px)</label>
+      <web-daterangepicker
+        class="scale-sm"
+        picker-mode="datetime"
+        positioning-mode="inline"></web-daterangepicker>
+    </div>
 
-  <div class="form-group">
-    <label>Medium (--drp-rem: 10px, default)</label>
-    <web-daterangepicker
-      class="scale-md"
-      picker-mode="datetime"
-      positioning-mode="inline"></web-daterangepicker>
-  </div>
+    <div class="form-group">
+      <label>Medium (--drp-rem: 10px, default)</label>
+      <web-daterangepicker
+        class="scale-md"
+        picker-mode="datetime"
+        positioning-mode="inline"></web-daterangepicker>
+    </div>
 
-  <div class="form-group">
-    <label>Large (--drp-rem: 15px)</label>
-    <web-daterangepicker
-      class="scale-lg"
-      picker-mode="datetime"
-      positioning-mode="inline"></web-daterangepicker>
-  </div>
+    <div class="form-group">
+      <label>Large (--drp-rem: 15px)</label>
+      <web-daterangepicker
+        class="scale-lg"
+        picker-mode="datetime"
+        positioning-mode="inline"></web-daterangepicker>
+    </div>
 
-  <div class="form-group">
-    <label>Spacious tokens + large fonts @ Medium</label>
-    <web-daterangepicker
-      class="scale-md spacing-spacious fonts-large"
-      picker-mode="datetime"
-      positioning-mode="inline"></web-daterangepicker>
-    <small>Spacing and font overrides flow through to the time rolls too</small>
-  </div>
+    <div class="form-group">
+      <label>Spacious tokens + large fonts @ Medium</label>
+      <web-daterangepicker
+        class="scale-md spacing-spacious fonts-large"
+        picker-mode="datetime"
+        positioning-mode="inline"></web-daterangepicker>
+      <small>Spacing and font overrides flow through to the time rolls too</small>
+    </div>
+  </kmwc-demo>
+
 </div>
 
 <!-- Clock Picker Scaling -->
@@ -1184,45 +1118,48 @@ web-daterangepicker.large-fonts {
     <code>--drp-rem</code> via <code>calc()</code>, so the whole face scales
     proportionally without breaking the angle math.</p>
 
-  <div class="card-grid" style="--grid-min: 400px; --grid-gap: 1.5rem;">
-    <div class="form-group">
-      <label>Small (--drp-rem: 8px) &mdash; h12</label>
-      <web-daterangepicker
-        class="scale-sm"
-        picker-mode="time"
-        time-display="clock"
-        time-format-mask="hh:mm a"
-        positioning-mode="inline"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="card-grid" style="--grid-min: 400px; --grid-gap: 1.5rem;">
+      <div class="form-group">
+        <label>Small (--drp-rem: 8px) &mdash; h12</label>
+        <web-daterangepicker
+          class="scale-sm"
+          picker-mode="time"
+          time-display="clock"
+          time-format-mask="hh:mm a"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+
+      <div class="form-group">
+        <label>Medium (--drp-rem: 10px, default) &mdash; h24 dual ring</label>
+        <web-daterangepicker
+          class="scale-md"
+          picker-mode="time"
+          time-display="clock"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+
+      <div class="form-group">
+        <label>Large (--drp-rem: 15px) &mdash; h24 dual ring</label>
+        <web-daterangepicker
+          class="scale-lg"
+          picker-mode="time"
+          time-display="clock"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
     </div>
 
     <div class="form-group">
-      <label>Medium (--drp-rem: 10px, default) &mdash; h24 dual ring</label>
-      <web-daterangepicker
-        class="scale-md"
-        picker-mode="time"
-        time-display="clock"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-
-    <div class="form-group">
-      <label>Large (--drp-rem: 15px) &mdash; h24 dual ring</label>
+      <label>Datetime + clock @ Large &mdash; h24</label>
       <web-daterangepicker
         class="scale-lg"
-        picker-mode="time"
+        picker-mode="datetime"
         time-display="clock"
         positioning-mode="inline"></web-daterangepicker>
+      <small>Calendar + clock side by side, both scaled together</small>
     </div>
-  </div>
+  </kmwc-demo>
 
-  <div class="form-group">
-    <label>Datetime + clock @ Large &mdash; h24</label>
-    <web-daterangepicker
-      class="scale-lg"
-      picker-mode="datetime"
-      time-display="clock"
-      positioning-mode="inline"></web-daterangepicker>
-    <small>Calendar + clock side by side, both scaled together</small>
-  </div>
 </div>
 
 <!-- Wheel Picker Scaling -->
@@ -1233,46 +1170,49 @@ web-daterangepicker.large-fonts {
     from <code>--drp-rem</code>, so all three sizes feel identical at their
     respective scales.</p>
 
-  <div class="card-grid" style="--grid-min: 400px; --grid-gap: 1.5rem;">
-    <div class="form-group">
-      <label>Small (--drp-rem: 8px) &mdash; h12</label>
-      <web-daterangepicker
-        class="scale-sm"
-        picker-mode="time"
-        time-display="wheel"
-        time-format-mask="hh:mm a"
-        positioning-mode="inline"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="card-grid" style="--grid-min: 400px; --grid-gap: 1.5rem;">
+      <div class="form-group">
+        <label>Small (--drp-rem: 8px) &mdash; h12</label>
+        <web-daterangepicker
+          class="scale-sm"
+          picker-mode="time"
+          time-display="wheel"
+          time-format-mask="hh:mm a"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+
+      <div class="form-group">
+        <label>Medium (--drp-rem: 10px, default) &mdash; h24</label>
+        <web-daterangepicker
+          class="scale-md"
+          picker-mode="time"
+          time-display="wheel"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+
+      <div class="form-group">
+        <label>Large (--drp-rem: 15px) &mdash; h24 with seconds</label>
+        <web-daterangepicker
+          class="scale-lg"
+          picker-mode="time"
+          time-display="wheel"
+          time-format-mask="HH:mm:ss"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
     </div>
 
     <div class="form-group">
-      <label>Medium (--drp-rem: 10px, default) &mdash; h24</label>
+      <label>Datetime + wheel @ Medium &mdash; h24</label>
       <web-daterangepicker
         class="scale-md"
-        picker-mode="time"
+        picker-mode="datetime"
         time-display="wheel"
         positioning-mode="inline"></web-daterangepicker>
+      <small>Calendar + wheel barrel side by side</small>
     </div>
+  </kmwc-demo>
 
-    <div class="form-group">
-      <label>Large (--drp-rem: 15px) &mdash; h24 with seconds</label>
-      <web-daterangepicker
-        class="scale-lg"
-        picker-mode="time"
-        time-display="wheel"
-        time-format-mask="HH:mm:ss"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-  </div>
-
-  <div class="form-group">
-    <label>Datetime + wheel @ Medium &mdash; h24</label>
-    <web-daterangepicker
-      class="scale-md"
-      picker-mode="datetime"
-      time-display="wheel"
-      positioning-mode="inline"></web-daterangepicker>
-    <small>Calendar + wheel barrel side by side</small>
-  </div>
 </div>
 
 <!-- Compact Picker Scaling -->
@@ -1282,73 +1222,74 @@ web-daterangepicker.large-fonts {
     padding, and AM/PM toggle scale with <code>--drp-rem</code> so the row
     stays proportionate to the surrounding input.</p>
 
-  <div class="card-grid" style="--grid-min: 400px; --grid-gap: 1.5rem;">
-    <div class="form-group">
-      <label>Small (--drp-rem: 8px) &mdash; h12</label>
-      <web-daterangepicker
-        class="scale-sm"
-        picker-mode="time"
-        time-display="compact"
-        time-format-mask="hh:mm a"
-        positioning-mode="inline"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="card-grid" style="--grid-min: 400px; --grid-gap: 1.5rem;">
+      <div class="form-group">
+        <label>Small (--drp-rem: 8px) &mdash; h12</label>
+        <web-daterangepicker
+          class="scale-sm"
+          picker-mode="time"
+          time-display="compact"
+          time-format-mask="hh:mm a"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+
+      <div class="form-group">
+        <label>Medium (--drp-rem: 10px, default) &mdash; h24</label>
+        <web-daterangepicker
+          class="scale-md"
+          picker-mode="time"
+          time-display="compact"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
+
+      <div class="form-group">
+        <label>Large (--drp-rem: 15px) &mdash; h24 with seconds</label>
+        <web-daterangepicker
+          class="scale-lg"
+          picker-mode="time"
+          time-display="compact"
+          time-format-mask="HH:mm:ss"
+          positioning-mode="inline"></web-daterangepicker>
+      </div>
     </div>
 
     <div class="form-group">
-      <label>Medium (--drp-rem: 10px, default) &mdash; h24</label>
-      <web-daterangepicker
-        class="scale-md"
-        picker-mode="time"
-        time-display="compact"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-
-    <div class="form-group">
-      <label>Large (--drp-rem: 15px) &mdash; h24 with seconds</label>
+      <label>Datetime + compact @ Large &mdash; h12</label>
       <web-daterangepicker
         class="scale-lg"
-        picker-mode="time"
+        picker-mode="datetime"
         time-display="compact"
-        time-format-mask="HH:mm:ss"
+        hour-cycle="h12"
         positioning-mode="inline"></web-daterangepicker>
+      <small>Calendar + compact pills side by side</small>
     </div>
-  </div>
+  </kmwc-demo>
 
-  <div class="form-group">
-    <label>Datetime + compact @ Large &mdash; h12</label>
-    <web-daterangepicker
-      class="scale-lg"
-      picker-mode="datetime"
-      time-display="compact"
-      hour-cycle="h12"
-      positioning-mode="inline"></web-daterangepicker>
-    <small>Calendar + compact pills side by side</small>
-  </div>
 </div>
 
 <!-- Interactive Demo -->
 <div class="card">
   <h2>TH20 · Interactive Scale Demo</h2>
-  <p>Drag the slider to see live scaling:</p>
-
-  <div class="controls demo-controls">
-    <label>
-      --drp-rem:
-      <input type="range" id="remSlider" min="5" max="25" value="10" step="1" data-kmwc-css-variable="--drp-rem" data-kmwc-css-unit="px" data-kmwc-css-target="#interactive-demo">
-      <output id="remValue" for="remSlider">10px</output>
-    </label>
-  </div>
-
-  <web-daterangepicker
-    id="interactive-demo"
-    style="--drp-rem: 10px;"
-    selection-mode="range"
-    positioning-mode="inline"
-    visible-month-count="2"></web-daterangepicker>
-
-  <div class="code-block"><span class="comment">/* The CSS variable being changed: */</span>
-<span class="keyword">#interactive-demo</span> {
-<span class="property">--drp-rem</span>: <output class="string" id="codeRemValue" for="remSlider">10px</output>;
-}</div>
+  <p>Drag the slider to see live scaling: it sets <code>--drp-rem</code> on the picker.</p>
+  <kmwc-demo>
+    <div class="control-panel">
+      <div class="control-panel__header">
+        <h3 class="control-panel__title">Scale</h3>
+      </div>
+      <div class="controls">
+        <label>--drp-rem
+          <input type="range" id="remSlider" min="5" max="25" value="10" step="1" data-kmwc-css-variable="--drp-rem" data-kmwc-css-unit="px" data-kmwc-css-target="#interactive-demo">
+        </label>
+        <output id="remValue" for="remSlider">10px</output>
+      </div>
+    </div>
+    <web-daterangepicker id="interactive-demo" style="--drp-rem: 10px;" selection-mode="range" positioning-mode="inline" visible-month-count="2"></web-daterangepicker>
+  </kmwc-demo>
+  <div class="code-block"><pre><code>/* The CSS variable being changed: */
+#interactive-demo {
+  --drp-rem: <output id="codeRemValue" for="remSlider">10px</output>;
+}</code></pre></div>
 </div>
 
 <!-- Combined Example -->
@@ -1356,16 +1297,17 @@ web-daterangepicker.large-fonts {
   <h2>TH21 · Combined: Scale + Spacing + Fonts</h2>
   <p>Mix and match different customizations using multiple classes:</p>
 
-  <div class="form-group">
-    <label>Large Scale + Compact Spacing + Large Fonts</label>
-    <web-daterangepicker
-      class="scale-lg spacing-compact fonts-large"
-      selection-mode="range"
-      positioning-mode="inline"
-      visible-month-count="2"></web-daterangepicker>
-    <small>Big cells but tight layout with readable text</small>
-  </div>
-
+  <kmwc-demo>
+    <div class="form-group">
+      <label>Large Scale + Compact Spacing + Large Fonts</label>
+      <web-daterangepicker
+        class="scale-lg spacing-compact fonts-large"
+        selection-mode="range"
+        positioning-mode="inline"
+        visible-month-count="2"></web-daterangepicker>
+      <small>Big cells but tight layout with readable text</small>
+    </div>
+  </kmwc-demo>
   <div class="code-block" data-language="html"><pre><code>/* Combine multiple classes */
 &lt;web-daterangepicker class="scale-lg spacing-compact fonts-large"&gt;
 
@@ -1378,16 +1320,17 @@ web-daterangepicker.large-fonts {
   <h2>TH22 · Responsive Sizing</h2>
   <p>Use media queries targeting the element to scale based on viewport:</p>
 
-  <div class="form-group">
-    <label>Responsive Calendar (resize browser to see effect)</label>
-    <web-daterangepicker
-      class="responsive-calendar"
-      selection-mode="range"
-      positioning-mode="inline"
-      visible-month-count="2"></web-daterangepicker>
-    <small>8px on mobile, 10px on tablet, 12px on desktop</small>
-  </div>
-
+  <kmwc-demo>
+    <div class="form-group">
+      <label>Responsive Calendar (resize browser to see effect)</label>
+      <web-daterangepicker
+        class="responsive-calendar"
+        selection-mode="range"
+        positioning-mode="inline"
+        visible-month-count="2"></web-daterangepicker>
+      <small>8px on mobile, 10px on tablet, 12px on desktop</small>
+    </div>
+  </kmwc-demo>
   <div class="code-block" data-language="css" data-kmwc-snippet><pre><code>/* Responsive scaling with media queries */
 @media (max-width: 768px) {
 web-daterangepicker.responsive-calendar {
@@ -1413,31 +1356,34 @@ web-daterangepicker.responsive-calendar {
   <h2>TH23 · Scaled Grid Layouts</h2>
   <p>Multi-month grids at different scales:</p>
 
-  <div class="form-group">
-    <label>6-Month Grid at 60% Scale</label>
-    <web-daterangepicker
-      class="scale-xs"
-      selection-mode="range"
-      positioning-mode="inline"
-      visible-month-count="6"
-      month-layout="grid"
-      grid-rows="2"
-      grid-columns="3"></web-daterangepicker>
-    <small>Dense dashboard view - perfect for year-at-a-glance</small>
-  </div>
+  <kmwc-demo>
+    <div class="form-group">
+      <label>6-Month Grid at 60% Scale</label>
+      <web-daterangepicker
+        class="scale-xs"
+        selection-mode="range"
+        positioning-mode="inline"
+        visible-month-count="6"
+        month-layout="grid"
+        grid-rows="2"
+        grid-columns="3"></web-daterangepicker>
+      <small>Dense dashboard view - perfect for year-at-a-glance</small>
+    </div>
 
-  <div class="form-group">
-    <label>6-Month Grid at 100% Scale</label>
-    <web-daterangepicker
-      class="scale-md"
-      selection-mode="range"
-      positioning-mode="inline"
-      visible-month-count="6"
-      month-layout="grid"
-      grid-rows="2"
-      grid-columns="3"></web-daterangepicker>
-    <small>Normal size for standard displays</small>
-  </div>
+    <div class="form-group">
+      <label>6-Month Grid at 100% Scale</label>
+      <web-daterangepicker
+        class="scale-md"
+        selection-mode="range"
+        positioning-mode="inline"
+        visible-month-count="6"
+        month-layout="grid"
+        grid-rows="2"
+        grid-columns="3"></web-daterangepicker>
+      <small>Normal size for standard displays</small>
+    </div>
+  </kmwc-demo>
+
 </div>
 
 <div class="card">
@@ -1569,22 +1515,26 @@ web-daterangepicker.responsive-calendar {
 
 <div class="card">
   <h2>TH25 · Dynamic Theme Switching</h2>
-  <p>Change themes at runtime with JavaScript</p>
-  <label>Dynamic theme picker:</label>
-  <web-daterangepicker
-    id="dynamic-picker"
-    class="theme-green"
-    selection-mode="range"
-    visible-month-count="2" data-rich-demo
-    placeholder="Dynamic theme">
-  </web-daterangepicker>
-  <div class="controls">
-    <button onclick="switchTheme('default')" class="swatch--blue">Blue</button>
-    <button onclick="switchTheme('theme-green')" class="swatch--green">Green</button>
-    <button onclick="switchTheme('theme-purple')" class="swatch--purple">Purple</button>
-    <button onclick="switchTheme('theme-red')" class="swatch--red">Red</button>
-    <button onclick="switchTheme('theme-dark')" class="swatch--dark">Dark</button>
-  </div>
+  <p>Change themes at runtime: each swatch sets the picker's <code>className</code> (a theme class from this page's
+    <code>&lt;style&gt;</code>).</p>
+  <kmwc-demo>
+    <div class="controls">
+      <button type="button" class="swatch--blue" data-kmwc-call="dynamic-picker: className = 'default'">Blue</button>
+      <button type="button" class="swatch--green" data-kmwc-call="dynamic-picker: className = 'theme-green'">Green</button>
+      <button type="button" class="swatch--purple" data-kmwc-call="dynamic-picker: className = 'theme-purple'">Purple</button>
+      <button type="button" class="swatch--red" data-kmwc-call="dynamic-picker: className = 'theme-red'">Red</button>
+      <button type="button" class="swatch--dark" data-kmwc-call="dynamic-picker: className = 'theme-dark'">Dark</button>
+    </div>
+    <div class="form-group">
+      <label for="dynamic-picker">Dynamic theme picker:</label>
+      <web-daterangepicker id="dynamic-picker" class="theme-green" selection-mode="range" visible-month-count="2" commit-mode="apply" placeholder="Dynamic theme"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { attachRichDemo } from './examples-data/rich-demo.js';
+
+      for (const id of ['dynamic-picker']) attachRichDemo(document.getElementById(id));
+    </script>
+  </kmwc-demo>
   <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>// Switch theme dynamically
 const picker = document.getElementById('dynamic-picker');
 
@@ -1605,30 +1555,31 @@ picker.className = newTheme;
     directional chevron rotated per direction, so there's a single glyph to swap.
   </p>
 
-  <div class="card-grid mt-1" style="--grid-min: 320px; --grid-gap: 1.5rem;">
-    <div class="form-group">
-      <label>Default (Lucide) — compare the nav arrows ›</label>
-      <web-daterangepicker
-        selection-mode="range"
-        positioning-mode="inline"
-        visible-month-count="1"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="card-grid mt-1" style="--grid-min: 320px; --grid-gap: 1.5rem;">
+      <div class="form-group">
+        <label>Default (Lucide) — compare the nav arrows ›</label>
+        <web-daterangepicker
+          selection-mode="range"
+          positioning-mode="inline"
+          visible-month-count="1"></web-daterangepicker>
+      </div>
+      <div class="form-group">
+        <label>Icon swap (<code>--base-icon-*</code> overridden) — double-chevron nav »</label>
+        <web-daterangepicker
+          class="icons-alt"
+          selection-mode="range"
+          positioning-mode="inline"
+          visible-month-count="1"></web-daterangepicker>
+      </div>
     </div>
+  </kmwc-demo>
+  <kmwc-demo>
     <div class="form-group">
-      <label>Icon swap (<code>--base-icon-*</code> overridden) — double-chevron nav »</label>
-      <web-daterangepicker
-        class="icons-alt"
-        selection-mode="range"
-        positioning-mode="inline"
-        visible-month-count="1"></web-daterangepicker>
+      <label for="th26-floating">Floating input — the calendar affordance (and the clear ✕ once a date is picked) follow the same base tokens:</label>
+      <web-daterangepicker id="th26-floating" class="icons-alt" selection-mode="single" initial-date="2026-06-15" placeholder="Icon-swapped floating picker"></web-daterangepicker>
     </div>
-  </div>
-
-  <label class="mt-1">Floating input — the calendar affordance (and the clear ✕ once a date is picked) follow the same base tokens:</label>
-  <web-daterangepicker
-    class="icons-alt"
-    selection-mode="single"
-    initial-date="2026-06-15"
-    placeholder="Icon-swapped floating picker"></web-daterangepicker>
+  </kmwc-demo>
 
   <div class="note success">
     ✓ The swapped picker shows double-chevron nav arrows, a circled ✕ clear, and a
@@ -1655,24 +1606,36 @@ web-daterangepicker.icons-alt {
     <code>getCustomStylesCallback</code>, which comes later and wins. Never pass untrusted CSS.
   </p>
 
-  <div class="card-grid mt-1" style="--grid-min: 300px; --grid-gap: 1.5rem;">
-    <div class="form-group">
-      <label>Page layer only</label>
-      <web-daterangepicker id="th27-a" positioning-mode="inline" visible-month-count="1"
-        initial-date="2026-06-15"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="controls">
+      <button type="button" class="btn-outline" id="th27-page-on">Set the page layer (weekends red, today outlined)</button>
+      <button type="button" class="btn-secondary" id="th27-page-off">Clear the page layer</button>
     </div>
-    <div class="form-group">
-      <label>Page layer + its own <code>custom-styles</code> (wins)</label>
-      <web-daterangepicker id="th27-b" positioning-mode="inline" visible-month-count="1"
-        initial-date="2026-06-15"
-        custom-styles=".drp__day--weekend { background: color-mix(in srgb, var(--drp-accent-color) 18%, transparent); }"></web-daterangepicker>
+    <div class="card-grid" style="--grid-min: 300px; --grid-gap: 1.5rem;">
+      <div class="form-group">
+        <label for="th27-a">Page layer only</label>
+        <web-daterangepicker id="th27-a" positioning-mode="inline" visible-month-count="1" initial-date="2026-06-15"></web-daterangepicker>
+      </div>
+      <div class="form-group">
+        <label for="th27-b">Page layer + its own <code>custom-styles</code> (wins)</label>
+        <web-daterangepicker id="th27-b" positioning-mode="inline" visible-month-count="1" initial-date="2026-06-15"
+          custom-styles=".drp__day--weekend { background: color-mix(in srgb, var(--drp-accent-color) 18%, transparent); }"></web-daterangepicker>
+      </div>
     </div>
-  </div>
-
-  <div class="controls mt-1">
-    <button type="button" class="btn-outline" id="th27-page-on">Set the page layer (weekends red, today outlined)</button>
-    <button type="button" class="btn-secondary" id="th27-page-off">Clear the page layer</button>
-  </div>
+    <script type="module" data-kmwc-show>
+      // The page layer: every picker on the page.
+      const pageCss = `
+        .drp__day--weekend { color: var(--base-danger-color, #dc2626); }
+        .drp__day--today { outline: 2px solid var(--drp-accent-color); outline-offset: -2px; }
+      `;
+      document.getElementById('th27-page-on').addEventListener('click', () => {
+        window.components['web-daterangepicker'].customStyles = pageCss;
+      });
+      document.getElementById('th27-page-off').addEventListener('click', () => {
+        window.components['web-daterangepicker'].customStyles = null;
+      });
+    </script>
+  </kmwc-demo>
 
   <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>// Every picker on the page — set it before or after the pickers exist.
 window.components['web-daterangepicker'].customStyles = `
@@ -1686,189 +1649,7 @@ window.components['web-daterangepicker'].customStyles = `
 </div>
 
 <script type="module">
-  // Wait for the web component to be registered before assigning properties.
-  await customElements.whenDefined('web-daterangepicker');
+  import { attachControlsPersistence } from '@keenmate/web-components-devkit/examples';
 
-  // ----- Anchor all demo data to today so the page never goes stale -----
-  const _today = new Date(); _today.setHours(0, 0, 0, 0);
-  const toLocalISO = (d) =>
-    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const dayOffset = (days) => {
-    const d = new Date(_today); d.setDate(d.getDate() + days);
-    return toLocalISO(d);
-  };
-
-  // Curated mix: events stay clickable (badgeClass 'event'); holidays are disabled (badgeClass 'holiday')
-  const SPECIAL_DATES = [
-    { date: dayOffset(-7),  badgeText: '🎂', badgeClass: 'event',   badgeTooltip: 'Birthday' },
-    { date: dayOffset(-3),  badgeText: '☕', badgeClass: 'event',   badgeTooltip: 'Coffee meeting' },
-    { date: dayOffset(2),   badgeText: '🎉', badgeClass: 'event',   badgeTooltip: 'Team celebration' },
-    { date: dayOffset(5),   badgeText: '🎄', badgeClass: 'holiday', badgeTooltip: 'Public holiday (office closed)', isDayDisabled: true },
-    { date: dayOffset(11),  badgeText: '🎤', badgeClass: 'event',   badgeTooltip: 'Karaoke night' },
-    { date: dayOffset(17),  badgeText: '🥳', badgeClass: 'holiday', badgeTooltip: 'Company off-day',                isDayDisabled: true },
-    { date: dayOffset(23),  badgeText: '🎬', badgeClass: 'event',   badgeTooltip: 'Movie screening' }
-  ];
-  const SPECIAL_KEYS = new Set(SPECIAL_DATES.map(d => d.date));
-
-  // Rich HTML day tooltips for the event dates (holidays use the plain badge tooltip)
-  const RICH_TOOLTIPS = {
-    [dayOffset(-7)]: '<strong>Birthday 🎂</strong><br>🎁 Bring cake<br>📍 Kitchen<br>👥 Whole team',
-    [dayOffset(-3)]: '<strong>Coffee Meeting ☕</strong><br>⏰ 10:00 – 11:00 AM<br>📍 Stairwell Café<br>👥 With marketing',
-    [dayOffset(2)]:  '<strong>Team Celebration 🎉</strong><br>⏰ 4:00 – 6:00 PM<br>📍 Rooftop<br>🍕 Pizza & drinks',
-    [dayOffset(11)]: '<strong>Karaoke Night 🎤</strong><br>⏰ 7:00 PM onwards<br>📍 Sound Garden<br>🎶 BYO playlist',
-    [dayOffset(23)]: '<strong>Movie Screening 🎬</strong><br>⏰ 8:00 PM<br>📍 Auditorium B<br>🍿 Snacks provided'
-  };
-
-  // Inject styles into each picker's Shadow DOM. color-mix keeps badges readable on
-  // light AND dark theme backgrounds without per-theme overrides.
-  const richDemoStyles = () => `
-    .drp__badge-cell.event {
-      background-color: var(--drp-message-info-border) !important;
-      color: var(--drp-message-info-color) !important;
-      font-weight: 600;
-    }
-    .drp__badge-cell.holiday {
-      background-color: var(--drp-message-danger-border) !important;
-      color: var(--drp-message-danger-color) !important;
-      font-weight: 600;
-    }
-    .drp__badge-cell.price-high {
-      background-color: var(--drp-message-danger-border) !important;
-      color: var(--drp-message-danger-color) !important;
-      font-size: 0.65rem;
-      font-weight: 600;
-    }
-    .drp__badge-cell.price-mid {
-      background-color: var(--drp-message-warning-border) !important;
-      color: var(--drp-message-warning-color) !important;
-      font-size: 0.65rem;
-      font-weight: 600;
-    }
-    .drp__badge-cell.price-low {
-      background-color: var(--drp-message-success-border) !important;
-      color: var(--drp-message-success-color) !important;
-      font-size: 0.65rem;
-      font-weight: 600;
-    }
-  `;
-
-  function setupRichDemo(picker) {
-    // Keep the popover open after the end click so the days/nights summary
-    // block stays visible — default 'selection' snaps it shut too fast to see.
-    // Setting the attribute (not the property) lets the component pick it up
-    // on first init alongside the other observed attributes.
-    if (picker.getAttribute('selection-mode') === 'range') {
-      picker.setAttribute('commit-mode', 'apply');
-    }
-
-    picker.getCustomStylesCallback = richDemoStyles;
-    picker.specialDates = SPECIAL_DATES;
-
-    // Dynamic weekday/weekend pricing for every non-special date.
-    // specialDates take priority so we just skip those keys here.
-    picker.getDateMetadataCallback = ({ date }) => {
-      const iso = toLocalISO(date);
-      if (SPECIAL_KEYS.has(iso)) return null;
-      const dow = date.getDay();
-      const isWeekend = (dow === 0 || dow === 6);
-      const price = isWeekend ? 220 : 150;
-      const cls = price >= 220 ? 'price-high' : (price >= 180 ? 'price-mid' : 'price-low');
-      return {
-        badgeText: `$${price}`,
-        badgeClass: cls,
-        badgeTooltip: `${isWeekend ? 'Weekend' : 'Weekday'} rate: $${price}/night`
-      };
-    };
-
-    // Rich HTML tooltip when an event date is hovered.
-    picker.getDayTooltipCallback = (data) => RICH_TOOLTIPS[data.dateString] || null;
-  }
-
-  document.querySelectorAll('web-daterangepicker[data-rich-demo]').forEach(setupRichDemo);
-
-  // ----- Classifier retheming -----
-  // Same data, three pickers — only the host variable overrides differ.
-  // dayClass: 'holiday' / 'event' fires the shipped .drp__day.{holiday,event} rules
-  // (consume --drp-holiday-color / --drp-event-color).
-  // badgeClass: 'badge-number' / 'badge-count' / 'badge-text' fires the shipped
-  // .drp__badge-cell.badge-* rules (consume --drp-badge-*-bg / -color).
-  const CLASSIFIER_SPECIAL_DATES = [
-    { date: dayOffset(-7), dayClass: 'holiday', badgeClass: 'badge-text',   badgeText: 'OFF',  badgeTooltip: 'Office closed' },
-    { date: dayOffset(-3), dayClass: 'event',   badgeClass: 'badge-number', badgeText: '12',   badgeTooltip: 'Slot 12' },
-    { date: dayOffset(2),  dayClass: 'event',   badgeClass: 'badge-count',  badgeText: '3',    badgeTooltip: '3 attendees' },
-    { date: dayOffset(7),  dayClass: 'holiday', badgeClass: 'badge-text',   badgeText: 'OFF',  badgeTooltip: 'Public holiday' },
-    { date: dayOffset(11), dayClass: 'event',   badgeClass: 'badge-number', badgeText: '7',    badgeTooltip: 'Slot 7' },
-  ];
-  ['classifier-default', 'classifier-corporate', 'classifier-festival'].forEach((id) => {
-    const picker = document.getElementById(id);
-    if (picker) picker.specialDates = CLASSIFIER_SPECIAL_DATES;
-  });
-
-  // switchTheme is referenced from inline onclick attrs, so it must live on window.
-  // Re-applying setupRichDemo after the class swap is cheap insurance — class changes
-  // re-flow CSS only (no rebuild), so the existing setup survives, but this keeps the
-  // function self-contained in case the dynamic picker is recreated.
-  window.switchTheme = (newTheme) => {
-    const picker = document.getElementById('dynamic-picker');
-    picker.className = newTheme;
-    setupRichDemo(picker);
-    console.log('Theme switched to:', newTheme);
-  };
-
-  console.log('✅ Theming examples loaded — same rich demo applied to every themed picker');
-</script>
-
-<!-- Interactive scale demo: the --drp-rem slider is the devkit's (data-kmwc-css-variable on #interactive-demo, <output for>). -->
-
-<script type="module">
-  // Typography-controls panel: the inputs, readout, Reset and font link are the devkit's
-  // (data-kmwc-css-variable …); this script only feeds the two pickers.
-
-  // Set up special dates for both typography-panel pickers
-  const today = new Date();
-  const specialDates = [
-    { date: new Date(today.getFullYear(), today.getMonth(), 10), badgeText: '3', badgeClass: 'drp-badge--info' },
-    { date: new Date(today.getFullYear(), today.getMonth(), 15), badgeText: '!', badgeClass: 'drp-badge--warning' },
-    { date: new Date(today.getFullYear(), today.getMonth(), 20), badgeText: '5', badgeClass: 'drp-badge--success' },
-    { date: new Date(today.getFullYear(), today.getMonth(), 25), badgeText: '2', badgeClass: 'drp-badge--danger' },
-    { date: new Date(today.getFullYear(), today.getMonth() + 1, 5), badgeText: '1', badgeClass: 'drp-badge--info' },
-  ];
-
-  // Custom styles for badge classes (injected into shadow DOM)
-  const customStyles = () => `
-    .drp-badge--info { background-color: var(--drp-message-info-color); color: var(--drp-message-info-bg); }
-    .drp-badge--warning { background-color: var(--drp-message-warning-color); color: var(--drp-message-warning-bg); }
-    .drp-badge--success { background-color: var(--drp-message-success-color); color: var(--drp-message-success-bg); }
-    .drp-badge--danger { background-color: var(--drp-message-danger-color); color: var(--drp-message-danger-bg); }
-  `;
-
-  // Wait for custom elements to be defined
-  customElements.whenDefined('web-daterangepicker').then(() => {
-    const floatingPicker = document.getElementById('floatingPicker');
-    const inlinePicker = document.getElementById('inlinePicker');
-
-    if (floatingPicker) {
-      floatingPicker.specialDates = specialDates;
-      floatingPicker.getCustomStylesCallback = customStyles;
-    }
-    if (inlinePicker) {
-      inlinePicker.specialDates = specialDates;
-      inlinePicker.getCustomStylesCallback = customStyles;
-    }
-  });
-</script>
-
-<script type="module">
-  // TH27 — page-wide custom CSS (core createCustomStyles page layer)
-  await customElements.whenDefined('web-daterangepicker');
-  const TH27_CSS = `
-    .drp__day--weekend { color: var(--base-danger-color, #dc2626); }
-    .drp__day--today { outline: 2px solid var(--drp-accent-color); outline-offset: -2px; }
-  `;
-  document.getElementById('th27-page-on').addEventListener('click', () => {
-    window.components['web-daterangepicker'].customStyles = TH27_CSS;
-  });
-  document.getElementById('th27-page-off').addEventListener('click', () => {
-    window.components['web-daterangepicker'].customStyles = null;
-  });
+  attachControlsPersistence('theming');
 </script>
