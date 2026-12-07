@@ -40,13 +40,16 @@ import {
   getEnvironment,
   observeTextInput,
   resolvePresentation,
+  OPEN_TRIGGERS,
+  PRESENTATIONS,
+  VALUE_FORMATS,
   type InputDef,
   type CustomStylesHandle,
   type EnvironmentSnapshot,
   type Presentation,
 } from '@keenmate/web-components-core';
 import { DateRangePickerEngine } from './date-picker';
-import { createTooltip, type TooltipHandle } from '@keenmate/web-components-core/positioning';
+import { createTooltip, PLACEMENTS, type TooltipHandle } from '@keenmate/web-components-core/positioning';
 import { DEFAULT_LABELS } from './date-picker-locales';
 import { createLabels, isLabels, resolveLocaleSettings } from '@keenmate/web-components-core/locale';
 import { toWeekStartDay, toDisabledWeekdays, toDisabledDates, toPipeList, toYearRange } from './converters';
@@ -69,20 +72,13 @@ declare const __VERSION__: string;
 
 // ── enum value sets (shared with the CEM manifest via toEnum introspection) ──
 const SELECTION_MODES = ['single', 'range', 'multiple'] as const;
-const TRIGGERS = ['focus', 'typing', 'manual'] as const;
 const MONTH_LAYOUTS = ['horizontal', 'grid'] as const;
 const POSITIONING_MODES = ['inline', 'floating'] as const;
-const PRESENTATIONS = ['auto', 'floating', 'modal', 'fullscreen'] as const;
 const DISABLED_HANDLING = ['allow', 'prevent', 'block', 'split', 'individual'] as const;
 const COMMIT_MODE = ['selection', 'apply', 'manual'] as const;
 const PICKER_MODES = ['date', 'time', 'datetime'] as const;
 const HOUR_CYCLES = ['h12', 'h24'] as const;
 const TIME_DISPLAYS = ['rolls', 'clock', 'wheel', 'compact'] as const;
-const VALUE_FORMATS = ['text', 'json', 'array'] as const;
-const PLACEMENTS = [
-  'top', 'top-start', 'top-end', 'right', 'right-start', 'right-end',
-  'bottom', 'bottom-start', 'bottom-end', 'left', 'left-start', 'left-end',
-] as const;
 
 /** Any callback input. */
 const cb = (): ReturnType<typeof toFunction> => toFunction();
@@ -94,7 +90,7 @@ const INPUTS: readonly InputDef[] = [
   // ── Structural (→ reinit): a change here rebuilds the picker ──────────────
   { configKey: 'selectionMode',                attribute: 'selection-mode',                converter: toEnum(SELECTION_MODES, { default: 'single' }), on: 'reinit', description: 'Selection behavior: `single` day, `range`, or `multiple` days/ranges.' },
   { configKey: 'positioningMode',              attribute: 'positioning-mode',              converter: toEnum(POSITIONING_MODES, { default: 'floating' }), on: 'reinit', description: 'Where the calendar lives: `inline` (always visible, no input) or `floating` (opens from an input). How a floating picker opens — popover, centered modal or phone full-screen sheet — is `presentation`.' },
-  { configKey: 'openTrigger',                  attribute: 'open-trigger',                  converter: toEnum(TRIGGERS, { default: 'focus' }), on: 'reinit', description: 'What opens the floating calendar (the same values as web-multiselect): `focus` (input focus, a label click, a press on the input or its calendar icon), `typing` (typing into the input, or a click on the calendar icon — an explicit gesture; a press on the input does not), or `manual` (only deliberate acts: `open()` / `toggle()` and ↓ / Alt+↓ in the input — click, focus and typing do not open; the calendar icon is hidden). ↓ / Alt+↓ opens in every mode. The icon is never a tab stop.' },
+  { configKey: 'openTrigger',                  attribute: 'open-trigger',                  converter: toEnum(OPEN_TRIGGERS, { default: 'focus' }), on: 'reinit', description: 'What opens the floating calendar (the same values as web-multiselect): `focus` (input focus, a label click, a press on the input or its calendar icon), `typing` (typing into the input, or a click on the calendar icon — an explicit gesture; a press on the input does not), or `manual` (only deliberate acts: `open()` / `toggle()` and ↓ / Alt+↓ in the input — click, focus and typing do not open; the calendar icon is hidden). ↓ / Alt+↓ opens in every mode. The icon is never a tab stop.' },
   { configKey: 'overlayGroup',                 attribute: 'overlay-group',                 converter: toText({ isNullable: true }), on: 'reinit', description: 'Scope the "one overlay open at a time" coordination to a named group. Overlays (datepickers, multiselects, external popovers) sharing a group dismiss each other when one opens; different groups are independent. Unset = the default (ungrouped) group.' },
   { configKey: 'visibleMonthCount',            attribute: 'visible-month-count',           converter: toInt({ min: 1 }), on: 'reinit', description: 'Number of month columns shown side-by-side.' },
   { configKey: 'monthLayout',                  attribute: 'month-layout',                  converter: toEnum(MONTH_LAYOUTS), on: 'reinit', description: 'Multi-month arrangement: a horizontal row or a `grid` (see grid-rows/grid-columns).' },
