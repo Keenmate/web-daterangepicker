@@ -183,17 +183,17 @@ el.translateCallback = ({ key }) =&gt; (key === 'web-daterangepicker.buttons.tod
     submitted value stays ISO), the <code>Intl</code> <strong>month / weekday names</strong>, the <strong>week start</strong>
     under <code>week-start-day="auto"</code> and the numbers in <code>{ctx.count}</code> labels.</p>
   <div class="controls"><strong class="muted">page locale</strong>
-    <label><input type="radio" name="lo11-locale" value="" checked> unset (browser)</label>
-    <label><input type="radio" name="lo11-locale" value="cs-CZ"> cs-CZ</label>
-    <label><input type="radio" name="lo11-locale" value="de-DE"> de-DE</label>
-    <label><input type="radio" name="lo11-locale" value="en-US"> en-US</label>
-    <label><input type="radio" name="lo11-locale" value="en-GB"> en-GB</label>
+    <label><input type="radio" name="lo11-locale" id="lo11-locale-unset" value="" checked> unset (browser)</label>
+    <label><input type="radio" name="lo11-locale" id="lo11-locale-cs-CZ" value="cs-CZ"> cs-CZ</label>
+    <label><input type="radio" name="lo11-locale" id="lo11-locale-de-DE" value="de-DE"> de-DE</label>
+    <label><input type="radio" name="lo11-locale" id="lo11-locale-en-US" value="en-US"> en-US</label>
+    <label><input type="radio" name="lo11-locale" id="lo11-locale-en-GB" value="en-GB"> en-GB</label>
   </div>
   <div class="controls"><strong class="muted">element <code>locale</code> (left)</strong>
-    <label><input type="radio" name="lo11-element" value="fr" checked> fr</label>
-    <label><input type="radio" name="lo11-element" value="de"> de</label>
-    <label><input type="radio" name="lo11-element" value="cs"> cs</label>
-    <label><input type="radio" name="lo11-element" value=""> unset (follows the page)</label>
+    <label><input type="radio" name="lo11-element" id="lo11-element-fr" value="fr" checked> fr</label>
+    <label><input type="radio" name="lo11-element" id="lo11-element-de" value="de"> de</label>
+    <label><input type="radio" name="lo11-element" id="lo11-element-cs" value="cs"> cs</label>
+    <label><input type="radio" name="lo11-element" id="lo11-element-unset" value=""> unset (follows the page)</label>
   </div>
   <div class="demo-area">
     <div class="grid grid-2">
@@ -257,9 +257,9 @@ window.components.security = { shouldEscapeLabels: true };
     "1 vybraný termín / 3 vybrané termíny / 5 vybraných termínů". No i18n library needed; with i18next it is the generic
     bridge of LO09 (<code>labels.days_one</code> / <code>_few</code> / <code>_other</code> in the app's JSON).</p>
   <div class="controls"><strong class="muted">count</strong>
-    <label><input type="radio" name="lo13-count" value="1" checked> 1</label>
-    <label><input type="radio" name="lo13-count" value="3"> 3</label>
-    <label><input type="radio" name="lo13-count" value="5"> 5</label>
+    <label><input type="radio" name="lo13-count" id="lo13-count-1" value="1" checked> 1</label>
+    <label><input type="radio" name="lo13-count" id="lo13-count-3" value="3"> 3</label>
+    <label><input type="radio" name="lo13-count" id="lo13-count-5" value="5"> 5</label>
   </div>
   <div class="demo-area">
     <div class="grid grid-2">
@@ -314,23 +314,25 @@ el.translateCallback = ({ key, params }) =&gt; {
     (<code>0</code>=Sunday … <code>6</code>=Saturday). It rotates which day column comes first — the
     day cells underneath stay aligned.</p>
 
-  <div class="grid" style="--grid-min: 320px; --grid-gap: 1.5rem">
-    <div class="form-group">
-      <label>Sunday first (week-start-day="0")</label>
-      <web-daterangepicker selection-mode="single" initial-date="2026-06-15"
-        week-start-day="0" positioning-mode="inline"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="grid" style="--grid-min: 320px; --grid-gap: 1.5rem">
+      <div class="form-group">
+        <label for="lo02-sunday">Sunday first (week-start-day="0")</label>
+        <web-daterangepicker id="lo02-sunday" selection-mode="single" initial-date="2026-06-15"
+          week-start-day="0" positioning-mode="inline"></web-daterangepicker>
+      </div>
+      <div class="form-group">
+        <label for="lo02-monday">Monday first (week-start-day="1")</label>
+        <web-daterangepicker id="lo02-monday" selection-mode="single" initial-date="2026-06-15"
+          week-start-day="1" positioning-mode="inline"></web-daterangepicker>
+      </div>
+      <div class="form-group">
+        <label for="lo02-wednesday">Wednesday first (week-start-day="3")</label>
+        <web-daterangepicker id="lo02-wednesday" selection-mode="single" initial-date="2026-06-15"
+          week-start-day="3" positioning-mode="inline"></web-daterangepicker>
+      </div>
     </div>
-    <div class="form-group">
-      <label>Monday first (week-start-day="1")</label>
-      <web-daterangepicker selection-mode="single" initial-date="2026-06-15"
-        week-start-day="1" positioning-mode="inline"></web-daterangepicker>
-    </div>
-    <div class="form-group">
-      <label>Wednesday first (week-start-day="3")</label>
-      <web-daterangepicker selection-mode="single" initial-date="2026-06-15"
-        week-start-day="3" positioning-mode="inline"></web-daterangepicker>
-    </div>
-  </div>
+  </kmwc-demo>
 </div>
 
 <!-- weekday-names attribute -->
@@ -341,29 +343,25 @@ el.translateCallback = ({ key, params }) =&gt; {
     <code>Ne|Po|Út|St|Čt|Pá|So</code> is reused across three different start days — note you
     <strong>never re-order the list</strong>; the component rotates it and the labels stay glued to the right days.</p>
 
-  <div class="grid" style="--grid-min: 320px; --grid-gap: 1.5rem">
-    <div class="form-group">
-      <label>Czech + Sunday first → Ne Po Út St Čt Pá So</label>
-      <web-daterangepicker selection-mode="single" initial-date="2026-06-15"
-        week-start-day="0"
-        weekday-names="Ne|Po|Út|St|Čt|Pá|So"
-        positioning-mode="inline"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="grid" style="--grid-min: 320px; --grid-gap: 1.5rem">
+      <div class="form-group">
+        <label for="lo03-sunday">Czech + Sunday first → Ne Po Út St Čt Pá So</label>
+        <web-daterangepicker id="lo03-sunday" selection-mode="single" initial-date="2026-06-15"
+          week-start-day="0" weekday-names="Ne|Po|Út|St|Čt|Pá|So" positioning-mode="inline"></web-daterangepicker>
+      </div>
+      <div class="form-group">
+        <label for="lo03-monday">Czech + Monday first → Po Út St Čt Pá So Ne</label>
+        <web-daterangepicker id="lo03-monday" selection-mode="single" initial-date="2026-06-15"
+          week-start-day="1" weekday-names="Ne|Po|Út|St|Čt|Pá|So" positioning-mode="inline"></web-daterangepicker>
+      </div>
+      <div class="form-group">
+        <label for="lo03-wednesday">Czech + Wednesday first → St Čt Pá So Ne Po Út</label>
+        <web-daterangepicker id="lo03-wednesday" selection-mode="single" initial-date="2026-06-15"
+          week-start-day="3" weekday-names="Ne|Po|Út|St|Čt|Pá|So" positioning-mode="inline"></web-daterangepicker>
+      </div>
     </div>
-    <div class="form-group">
-      <label>Czech + Monday first → Po Út St Čt Pá So Ne</label>
-      <web-daterangepicker selection-mode="single" initial-date="2026-06-15"
-        week-start-day="1"
-        weekday-names="Ne|Po|Út|St|Čt|Pá|So"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-    <div class="form-group">
-      <label>Czech + Wednesday first → St Čt Pá So Ne Po Út</label>
-      <web-daterangepicker selection-mode="single" initial-date="2026-06-15"
-        week-start-day="3"
-        weekday-names="Ne|Po|Út|St|Čt|Pá|So"
-        positioning-mode="inline"></web-daterangepicker>
-    </div>
-  </div>
+  </kmwc-demo>
 
   <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>&lt;!-- Always Sunday-first: [0]=Sun … [6]=Sat. week-start-day rotates the display. --&gt;
 &lt;web-daterangepicker
@@ -388,25 +386,23 @@ weekday-names="Ne|Po|Út|St|Čt|Pá|So"&gt;&lt;/web-daterangepicker&gt;</code></
     entries, in calendar order (<code>[0]</code>=January … <code>[11]</code>=December). No rotation —
     the list is always January → December.</p>
 
-  <div class="grid" style="--grid-min: 320px; --grid-gap: 1.5rem">
-    <div class="form-group">
-      <label>Czech month names</label>
-      <web-daterangepicker selection-mode="single" initial-date="2026-06-15"
-        month-names="Leden|Únor|Březen|Duben|Květen|Červen|Červenec|Srpen|Září|Říjen|Listopad|Prosinec"
-        positioning-mode="inline"></web-daterangepicker>
-      <small>June → "Červen"</small>
+  <kmwc-demo>
+    <div class="grid" style="--grid-min: 320px; --grid-gap: 1.5rem">
+      <div class="form-group">
+        <label for="lo04-czech">Czech month names</label>
+        <web-daterangepicker id="lo04-czech" selection-mode="single" initial-date="2026-06-15"
+          month-names="Leden|Únor|Březen|Duben|Květen|Červen|Červenec|Srpen|Září|Říjen|Listopad|Prosinec"
+          positioning-mode="inline"></web-daterangepicker>
+        <small>June → "Červen"</small>
+      </div>
+      <div class="form-group">
+        <label for="lo04-numeric">Numeric month names</label>
+        <web-daterangepicker id="lo04-numeric" selection-mode="single" initial-date="2026-06-15"
+          month-names="01|02|03|04|05|06|07|08|09|10|11|12" positioning-mode="inline"></web-daterangepicker>
+        <small>June → "06"</small>
+      </div>
     </div>
-    <div class="form-group">
-      <label>Numeric month names</label>
-      <web-daterangepicker selection-mode="single" initial-date="2026-06-15"
-        month-names="01|02|03|04|05|06|07|08|09|10|11|12"
-        positioning-mode="inline"></web-daterangepicker>
-      <small>June → "06"</small>
-    </div>
-  </div>
-
-  <div class="code-block" data-language="html"><pre><code>&lt;web-daterangepicker
-month-names="Leden|Únor|Březen|Duben|Květen|Červen|Červenec|Srpen|Září|Říjen|Listopad|Prosinec"&gt;&lt;/web-daterangepicker&gt;</code></pre></div>
+  </kmwc-demo>
 </div>
 
 <!-- Combined full Czech -->
@@ -415,9 +411,10 @@ month-names="Leden|Únor|Březen|Duben|Květen|Červen|Červenec|Srpen|Září|�
   <p>Combine <code>labels</code>, <code>week-start-day</code>, <code>month-names</code>, and
     <code>weekday-names</code> for a fully localized picker (or just <code>locale="cs"</code> for the names). Czech convention starts the week on Monday.</p>
 
+  <kmwc-demo>
   <div class="form-group">
-    <label>locale + Monday start + Czech month &amp; weekday names</label>
-    <web-daterangepicker
+    <label for="lo05">locale + Monday start + Czech month &amp; weekday names</label>
+    <web-daterangepicker id="lo05"
       selection-mode="range"
       visible-month-count="2"
       initial-date="2026-06-15"
@@ -428,6 +425,7 @@ month-names="Leden|Únor|Březen|Duben|Květen|Červen|Červenec|Srpen|Září|�
       labels='{"buttons.today":"Dnes","buttons.clear":"Vymazat","labels.days":"Dní: {ctx.count}","labels.nights":"Nocí: {ctx.count}"}'
       positioning-mode="inline"></web-daterangepicker>
   </div>
+  </kmwc-demo>
 </div>
 
 <!-- JS property equivalents -->
@@ -436,21 +434,23 @@ month-names="Leden|Únor|Březen|Duben|Květen|Červen|Červenec|Srpen|Září|�
   <p>The same overrides are available as array properties — useful when the names come from a translation
     bundle at runtime. The property wins if an attribute is also present.</p>
 
-  <div class="form-group">
-    <label>Configured in script with <code>monthNames</code> / <code>weekdayNames</code> arrays</label>
-    <web-daterangepicker id="js-names"
-      selection-mode="single" initial-date="2026-06-15"
-      week-start-day="1" positioning-mode="inline"></web-daterangepicker>
-  </div>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="js-names">Configured in script with <code>monthNames</code> / <code>weekdayNames</code> arrays</label>
+      <web-daterangepicker id="js-names" selection-mode="single" initial-date="2026-06-15"
+        week-start-day="1" positioning-mode="inline"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      const element = document.getElementById('js-names');
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const el = document.getElementById('js-names');
+      // [0]=January … [11]=December
+      element.monthNames = ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec',
+        'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'];
 
-// [0]=January … [11]=December
-el.monthNames = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec',
-               'Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
-
-// [0]=Sunday … [6]=Saturday
-el.weekdayNames = ['Nd','Pn','Wt','Śr','Cz','Pt','So'];</code></pre></div>
+      // [0]=Sunday … [6]=Saturday
+      element.weekdayNames = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So'];
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- Validation -->
@@ -460,29 +460,21 @@ el.weekdayNames = ['Nd','Pn','Wt','Śr','Cz','Pt','So'];</code></pre></div>
     A wrong count or an empty segment is <strong>ignored</strong> — the picker falls back to locale
     names and emits a <code>console.warn</code> naming the attribute. Open your DevTools console to see it.</p>
 
-  <div class="form-group">
-    <label>Only 3 weekday segments → ignored, English fallback (check console)</label>
-    <web-daterangepicker selection-mode="single" initial-date="2026-06-15"
-      week-start-day="0"
-      weekday-names="Po|Út|St"
-      positioning-mode="inline"></web-daterangepicker>
-  </div>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="lo07">Only 3 weekday segments → ignored, English fallback (check console)</label>
+      <web-daterangepicker id="lo07" selection-mode="single" initial-date="2026-06-15"
+        week-start-day="0" weekday-names="Po|Út|St" positioning-mode="inline"></web-daterangepicker>
+    </div>
+  </kmwc-demo>
 
-  <div class="code-block" data-language="js"><pre><code>// Console output:
-// [web-daterangepicker] "weekday-names" ignored: expected exactly 7
-//   pipe-delimited segments, got 3. Falling back to locale names.</code></pre></div>
+  <div class="code-block" data-language="js"><pre><code>// Console output (a warning):
+// [DRP:GENERAL] #lo07 rejected invalid value for attribute weekday-names="Po|Út|St"
+//   (expected exactly 7 pipe-delimited names, got 3); keeping previous value</code></pre></div>
 </div>
 
 <script type="module">
   const $ = (id) => document.getElementById(id);
-
-  // No whenDefined() needed — pre-upgrade properties are lifted on connect.
-  const jsNames = $('js-names');
-  jsNames.monthNames = [
-    'Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec',
-    'Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'
-  ];
-  jsNames.weekdayNames = ['Nd','Pn','Wt','Śr','Cz','Pt','So'];
 
   // ── Page-wide state: window.components.locale is ONE object (assigning replaces it), so every
   //    page-wide toggle (LO08 dictionary, LO09 callback, LO11 locale) composes it from here.
