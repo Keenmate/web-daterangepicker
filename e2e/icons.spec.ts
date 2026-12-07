@@ -161,7 +161,7 @@ test.describe('named icons (icons input, C-CA-42)', () => {
         await p.evaluate((el: any) => { el.icons = { closeMessage: 'fa-solid fa-xmark' }; return el.whenSettled(); });
         await expect(close.locator('[data-drp-icon="closeMessage"] i.drp__icon.fa-xmark')).toHaveCount(1);
         await close.click();
-        await expect(p.locator('.drp__message')).not.toHaveClass(/drp__message--visible/);
+        await expect(p.locator('.drp__message')).toHaveCount(0);
     });
 
     test('the icons JSON attribute replaces a named icon', async ({ page }) => {

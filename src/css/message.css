@@ -5,9 +5,15 @@
    Used for validation errors, warnings, info messages, and success confirmations.
    ============================================================================== */
 
-/* Message container - hidden by default */
+/* The spot in the calendar the strip is appended to (core createMessage, inline). `display: contents`:
+   the strip lays out as a direct calendar child; the slot itself is empty while no message shows. */
+.drp__message-slot {
+  display: contents;
+}
+
+/* The strip — core createMessage creates it per show and removes it when hidden. */
 .drp__message {
-  display: none;
+  display: flex;
   align-items: center;
   gap: var(--drp-spacing-sm);
   padding: var(--drp-spacing-sm) var(--drp-spacing-md);
@@ -16,16 +22,55 @@
   border-radius: var(--drp-border-radius);
   font-size: var(--drp-font-size-sm);
   line-height: var(--drp-line-height-normal);
+  animation: drp-message-in var(--drp-transition-normal) var(--drp-easing-out);
 }
 
-/* Visible state */
-.drp__message--visible {
-  display: flex;
+/* Leaving (core animateOut waits for this; motion off → 0s, removed at once). */
+.drp__message--closing {
+  animation: drp-message-out var(--drp-transition-normal) var(--drp-easing-snappy) forwards;
+  pointer-events: none;
 }
 
 /* Message text - fills available space */
 .drp__message-text {
   flex: 1;
+  min-width: 0;
+}
+
+/* Action buttons (`showMessage(…, { actions })`) — compact, in the variant's colour. */
+.drp__message-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--drp-spacing-xs);
+}
+
+.drp__message-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--drp-spacing-xs);
+  padding: calc(var(--drp-spacing-sm) / 2) var(--drp-spacing-sm);
+  border: 1px solid currentColor;
+  border-radius: var(--drp-border-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--drp-font-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--drp-transition-normal) var(--drp-easing-snappy);
+}
+
+.drp__message-action:hover {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.drp__message-action:disabled {
+  opacity: var(--drp-disabled-opacity);
+  cursor: default;
+}
+
+.drp__message-action--danger {
+  color: var(--drp-message-danger-color);
+  border-color: var(--drp-message-danger-border);
 }
 
 /* Close button */
@@ -101,19 +146,4 @@
 
 .drp__message--success .drp__message-close {
   color: var(--drp-message-success-color);
-}
-
-/* Custom - no styling, full user control via HTML content */
-.drp__message--custom {
-  /* No styling - programmer controls everything via HTML content */
-  background: transparent;
-  border: none;
-  padding: 0;
-  margin: 0;
-  margin-bottom: var(--drp-spacing-sm);
-}
-
-.drp__message--custom .drp__message-close {
-  /* Hide close button for custom messages - user controls everything */
-  display: none;
 }

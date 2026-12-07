@@ -55,6 +55,9 @@
 .drp__summary--loading { position: relative; }
 .drp__summary--loading > :not(.drp__inline-loader) { visibility: hidden; }
 .drp__message--loading .drp__message-text { visibility: hidden; }
+/* A loader-only message (showLoader('message') with no message shown) has no text and no ✕:
+   keep it a close-button tall so the spinner has room. */
+.drp__message--loading .drp__message-text { min-height: calc(2 * var(--drp-rem)); }
 
 /* The loader container stays visible and covers the block; its flex centering puts
    the loader dead-center (no `transform` — that's owned by the rotation). */

@@ -3,7 +3,7 @@ import type {
 } from '@keenmate/web-components-core';
 import type { ActionEventDetail, ActionItem } from '@keenmate/web-components-core/actions';
 import type { LabelsView, TranslateCallback } from '@keenmate/web-components-core/locale';
-import type { Placement } from '@keenmate/web-components-core/positioning';
+import type { MessageVariant, Placement } from '@keenmate/web-components-core/positioning';
 import type { FormValueSelection } from './form-value';
 
 export type { PresentationContext, Presentation };
@@ -38,17 +38,23 @@ export interface PickerRenderContext extends PickerContext {
 }
 
 /**
- * A message's variant — the status roles of the `--base-*` contract (rulebook C-NC-13);
- * each maps to a `.drp__message--{variant}` theming hook.
+ * Options for {@link DateRangePickerController.showMessage} — passed to core `createMessage` (SPEC §12.36).
+ * `MessageVariant` (`info` | `success` | `warning` | `danger`) is core's; each maps to a
+ * `.drp__message--{variant}` theming hook.
  */
-export type MessageVariant = 'info' | 'success' | 'warning' | 'danger';
-
-/** Options for {@link DateRangePickerController.showMessage}. */
 export interface ShowMessageOptions {
-  /** Variant styling; omit for raw-HTML content (custom message). */
+  /** The tone (`.drp__message--<variant>`). Default `info`. */
   variant?: MessageVariant;
   /** Auto-hide after this many ms; omit / 0 to keep it until dismissed. */
   autoHideMs?: number;
+  /**
+   * Buttons after the text (action items, like `action-buttons`; `text` / `tooltip` are plain text). A click
+   * runs the action pipeline (`beforeActionCallback` → item `onClick` → built-in → the `action` event with
+   * `source: 'message'`), then hides the message.
+   */
+  actions?: readonly DateRangePickerActionItem[] | null;
+  /** The user can close it with the ✕. `false` = no ✕: it leaves through `hideMessage()`, `autoHideMs` or an action. Default `true`. */
+  isDismissible?: boolean;
 }
 
 /**
@@ -102,10 +108,11 @@ export interface DateRangePickerController {
 
   // ── feedback ────────────────────────────────────────────────────────────
   /**
-   * Show a message in the calendar. `content` is HTML; a button inside it with
-   * `data-action="custom" data-id="…"` fires the `action` event (`source: 'message'`).
+   * Show a message in the calendar (core `createMessage`). A string is plain TEXT; rich content is an
+   * `HTMLElement` (an element inside it with `data-action="custom" data-id="…"` fires the `action` event,
+   * `source: 'message'`). Buttons go in `opts.actions`. One message at a time — a new one replaces it.
    */
-  showMessage(content: string, opts?: ShowMessageOptions): void;
+  showMessage(content: string | HTMLElement, opts?: ShowMessageOptions): void;
   hideMessage(): void;
   showSummary(content: string): void;
   hideSummary(): void;

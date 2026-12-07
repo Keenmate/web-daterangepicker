@@ -25,7 +25,7 @@ import * as Lock from './date-picker-lock';
 import { DEFAULT_LABELS } from './date-picker-locales';
 import { createLabels, createLabelsView, resolveLocaleSettings, getMonthNames, getWeekdayNames, type Labels, type LabelsView } from '@keenmate/web-components-core/locale';
 import { drpLogger, navigationLogger } from './logger';
-import { createTooltip, type TooltipHandle, type PopoverHandle } from '@keenmate/web-components-core/positioning';
+import { createMessage, createTooltip, type MessageHandle, type TooltipHandle, type PopoverHandle } from '@keenmate/web-components-core/positioning';
 import { createRovingFocus, type RovingFocus } from '@keenmate/web-components-core/a11y';
 import { drpIconSlot, repaintIconSlots } from './icons';
 import { adoptStyles, createAsyncRunner, type PointerDrag, createPresentationContext, deepActiveElement, registerOverlay, type OverlayHandle, escapeHtml, getEnvironment, ICON_CSS, isImeEnter, observeTextInput, renderIcon, withComponentContext, type ModalSession, type PresentationContext } from '@keenmate/web-components-core';
@@ -198,9 +198,14 @@ class DateRangePickerEngine {
      */
     private dayTooltip?: TooltipHandle;
 
-    // Message area
-    private messageElement?: HTMLElement;
-    private messageAutoHideTimeout?: number;
+    /**
+     * The message strip — core `createMessage` (`inline`, SPEC §12.36), one per calendar build. The
+     * element exists only while shown, appended to `messageSlot` (between the months and the summary).
+     */
+    message?: MessageHandle;
+    private messageSlot?: HTMLElement;
+    /** The empty message `showLoader('message')` showed itself (none was shown) — hidden by `hideLoader('message')`. */
+    loaderMessage?: HTMLElement;
 
     // Summary area
     summaryElement?: HTMLElement;
@@ -753,7 +758,7 @@ class DateRangePickerEngine {
         if (isMaskChanged) this.reconcileInputFromSelection();
         this.renderCalendar();
         this.updateSummary();
-        this.calendar.querySelector('.drp__message-close')?.setAttribute('aria-label', this.labels.text('ariaLabels.close'));
+        this.message?.element?.querySelector('.drp__message-close')?.setAttribute('aria-label', this.labels.text('ariaLabels.close'));
         return true;
     }
 
@@ -828,7 +833,7 @@ class DateRangePickerEngine {
         // Labels feed the summary text and the message ✕ (outside the re-rendered grid).
         if (has('labels') || has('translateCallback')) {
             this.updateSummary();
-            this.calendar.querySelector('.drp__message-close')?.setAttribute('aria-label', this.labels.text('ariaLabels.close'));
+            this.message?.element?.querySelector('.drp__message-close')?.setAttribute('aria-label', this.labels.text('ariaLabels.close'));
         }
 
         // A month-data source set (or replaced) after the first paint loads for the
@@ -1413,7 +1418,7 @@ class DateRangePickerEngine {
         if (this.options.shouldCloseOnScroll === false) return false;
         if (this.options.pickerMode === 'time' || this.options.pickerMode === 'datetime') return false;
         if (this.stagesSelection()) return false;
-        if (this.messageElement?.classList.contains('drp__message--visible')) return false;
+        if (this.message?.isShown) return false;
         drpLogger.debug('Scroll moved the input - closing calendar');
         return true;
     }
@@ -1619,14 +1624,30 @@ class DateRangePickerEngine {
             this.calendar.appendChild(monthsContainer);
         }
 
-        // Add message area (for validation feedback, errors, etc.)
-        this.messageElement = document.createElement('div');
-        this.messageElement.className = 'drp__message';
-        this.messageElement.innerHTML = `
-            <span class="drp__message-text"></span>
-            <button class="drp__message-close" data-drp-action="hide-message" aria-label="${escapeHtml(this.labels.text('ariaLabels.close'))}">${this.iconSlot('closeMessage')}</button>
-        `;
-        this.calendar.appendChild(this.messageElement);
+        // Message area (validation feedback, errors, …): core createMessage shows its strip in this
+        // slot (`display: contents`, so the strip lays out as a direct calendar child).
+        this.message?.destroy();
+        this.messageSlot = document.createElement('div');
+        this.messageSlot.className = 'drp__message-slot';
+        this.calendar.appendChild(this.messageSlot);
+        this.message = createMessage(this.options.hostElement ?? this.calendar, {
+            prefix: 'drp',
+            mode: 'inline',
+            container: this.messageSlot,
+            closeButton: {
+                getLabelCallback: () => this.labels.text('ariaLabels.close'),
+                getIconCallback: () => this.iconSlot('closeMessage'),
+            },
+            getActionContextCallback: () => this.ctx({}),
+            // An action button / a `[data-action]` in the content → the picker's runAction pipeline
+            // (`source: 'message'`); the strip hides unless the actions are locked.
+            shouldHideOnAction: false,
+            actionCallback: (trigger, event, item) => {
+                if (this.isAspectLocked('actions')) return;
+                this.message?.hide();
+                void this.activateAction(trigger, event, { item: item as DateRangePickerActionItem | null });
+            },
+        });
 
         // Add selection summary (for range mode)
         if (this.options.selectionMode === 'range' && this.options.isSummaryShown !== false) {
@@ -1775,6 +1796,8 @@ class DateRangePickerEngine {
 
             // Action items: footer buttons and consumer HTML (message / summary / custom
             // renderers) carrying `data-action`. Internal controls use `data-drp-action`.
+            // The message strip handles its own clicks (✕, actions → activateAction) — core createMessage.
+            if (target.closest('.drp__message')) return;
             const actionTrigger = target.closest('[data-action]') as HTMLElement | null;
             if (actionTrigger && this.calendar.contains(actionTrigger)) {
                 await this.activateAction(actionTrigger, e);
@@ -1811,7 +1834,6 @@ class DateRangePickerEngine {
             else if (action === 'unified-next') this.unifiedNextMonth();
             else if (action === 'toggle-rolling') this.toggleRollingSelector(monthIndex);
             else if (action === 'toggle-unified-rolling') this.toggleUnifiedRollingSelector();
-            else if (action === 'hide-message') this.hideMessage();
             else if (target.closest('[data-hour], [data-hour12]')) {
                 const el = target.closest('[data-hour], [data-hour12]') as HTMLElement;
                 if (el.dataset.hour !== undefined) {
@@ -2970,10 +2992,11 @@ class DateRangePickerEngine {
      * `beforeActionCallback` → item `onClick` → built-in behaviour → `action`
      * event (`onAction`) — a notification after the fact. A footer button maps back to its item; consumer HTML
      * (`data-action="custom" data-id="…"` in a message / summary / custom render)
-     * gets a synthetic item. `data-action` may also name a built-in (`today`, …).
+     * gets a synthetic item. `data-action` may also name a built-in (`today`, …). `fromMessage` = a click in
+     * the message strip (core createMessage): `item` = the `showMessage` `actions` entry, `null` for content.
      */
-    private async activateAction(trigger: HTMLElement, sourceEvent?: Event): Promise<void> {
-        const configured = this.actionButtonItems.get(trigger);
+    private async activateAction(trigger: HTMLElement, sourceEvent?: Event, fromMessage?: { item: DateRangePickerActionItem | null }): Promise<void> {
+        const configured = this.actionButtonItems.get(trigger) ?? fromMessage?.item ?? undefined;
         const action = (configured?.action ?? trigger.dataset.action ?? 'custom') as DateRangePickerAction | 'custom';
         // Locks: every action is an 'actions' interaction; the selection built-ins
         // additionally respect the 'selection' lock.
@@ -2982,7 +3005,8 @@ class DateRangePickerEngine {
 
         const id = configured?.id ?? trigger.dataset.id;
         const item: DateRangePickerActionItem = configured ?? { action, id, text: trigger.textContent?.trim() ?? '' };
-        const source: ActionSource = configured ? 'action-buttons'
+        const source: ActionSource = fromMessage ? 'message'
+            : configured ? 'action-buttons'
             : trigger.closest('.drp__message') ? 'message'
             : trigger.closest('.drp__summary') ? 'summary'
             : 'calendar';
@@ -3113,6 +3137,8 @@ class DateRangePickerEngine {
         else UI.cleanupPositioning(this);
         this.isSuspended = false;
 
+        this.message?.destroy();
+        this.message = undefined;
         this.calendar.remove();
         this.dayTooltip?.destroy();
         this.dayTooltip = undefined;
@@ -3251,8 +3277,8 @@ class DateRangePickerEngine {
     get dayTooltipElement(): HTMLElement | undefined { return this.dayTooltip?.element; }
     /** Bumped by every public showMessage — lets beforeSelectCallback detect a message the consumer showed. */
     messageSeq = 0;
-    /** Show a message; `opts.variant` styles it (omit for raw-HTML content), `opts.autoHideMs` hides it after that many ms. */
-    showMessage(content: string, opts?: ShowMessageOptions) { this.messageSeq++; return UI.showMessage(this, content, opts?.variant, opts?.autoHideMs); }
+    /** Show a message (core createMessage): a string is text, an element rich content; `opts` = variant / autoHideMs / actions / isDismissible. */
+    showMessage(content: string | HTMLElement, opts?: ShowMessageOptions) { this.messageSeq++; return UI.showMessage(this, content, opts); }
     hideMessage() { return UI.hideMessage(this); }
     showSummary(content: string) { return UI.showSummary(this, content); }
     hideSummary() { return UI.hideSummary(this); }

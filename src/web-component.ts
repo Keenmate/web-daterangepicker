@@ -211,7 +211,7 @@ type DrpEvents = {
 };
 const EVENTS = [
   { name: 'change', description: 'The selection was committed (the value changed): every completed pick in `commit-mode="selection"`, on Apply / `commit()` in `apply` / `manual`. `detail` carries the date(s)/range(s), the formatted value, and — depending on disabled-dates-handling — enabled/disabled/split breakdowns. Twin: `onChange(detail)`.' },
-  { name: 'action', description: 'An action button or a `data-action` trigger (e.g. a button in `showMessage` HTML) was activated. `detail`: `action` (built-in name or `custom`), `id`, `item`, `source` (`action-buttons` | `message` | `summary` | `calendar`), `sourceEvent`, `triggerElement`, `dataset` (the trigger’s other `data-*`), plus `controller` / `element`. Fires after the item’s `onClick` and the built-in behaviour (a notification after the fact). Twin: `onAction(detail)`.' },
+  { name: 'action', description: 'An action button or a `data-action` trigger (e.g. a `showMessage` `actions` button, or a `data-action` element in its content) was activated. `detail`: `action` (built-in name or `custom`), `id`, `item`, `source` (`action-buttons` | `message` | `summary` | `calendar`), `sourceEvent`, `triggerElement`, `dataset` (the trigger’s other `data-*`), plus `controller` / `element`. Fires after the item’s `onClick` and the built-in behaviour (a notification after the fact). Twin: `onAction(detail)`.' },
   { name: 'month-change', description: 'The visible month(s) changed (any navigation). Not fired when assigning `value` or a form reset moves them (both silent). `detail`: `monthIndex`, `year`, `month` (0-11), `visibleMonths`. Twin: `onMonthChange(detail)`.' },
   { name: 'ready', description: 'The picker was built and is live for the first time (once per element lifetime; core `BlissElement`). Fires right after the first build — synchronously during upgrade for a normal element, or when the `defer` gate is released (`el.release()` / removing `defer`) for a deferred one. The host then has the `ready` attribute and matches `:state(ready)`; `el.whenReady()` resolves. `detail`: `controller` / `element`. Twin: `onReady(detail)`.' },
   { name: 'open', description: 'The calendar popover opened (floating / modal / full-screen; inline never opens). `detail`: `controller` / `element` + the presentation flags. Twin: `onOpen(detail)`.' },
@@ -1186,11 +1186,12 @@ export class WebDaterangepickerElement extends BlissElement<DrpEvents, DateRange
   commit(): void { this.flush(); this.#picker?.commit(); }
 
   /**
-   * Show a message in the calendar. `content` is HTML; `opts.variant`
-   * (`info` | `success` | `warning` | `danger`) styles it (omit for raw-HTML content),
-   * `opts.autoHideMs` hides it after that many ms.
+   * Show a message in the calendar (core `createMessage`, SPEC §12.36). A string is plain TEXT; rich
+   * content is an `HTMLElement`. `opts.variant` (`info` default | `success` | `warning` | `danger`),
+   * `opts.autoHideMs` hides it after that many ms, `opts.actions` adds buttons (→ the `action` event,
+   * `source: 'message'`, then it hides), `opts.isDismissible: false` drops the ✕.
    */
-  showMessage(content: string, opts?: ShowMessageOptions): void {
+  showMessage(content: string | HTMLElement, opts?: ShowMessageOptions): void {
     this.flush(); this.#picker?.showMessage(content, opts);
   }
   /** Hide the current message. */

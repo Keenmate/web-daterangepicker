@@ -76,7 +76,7 @@ test("variant 'danger' is the error style (the contract's role name), styled by 
     expect(colors.bg).not.toBe('rgba(0, 0, 0, 0)');
 });
 
-test('hideMessage removes the --visible modifier', async ({ page }) => {
+test('hideMessage removes the message (core createMessage: the element exists only while shown)', async ({ page }) => {
     const p = pickerById(page, 'messages');
 
     await inputOf(p).click();
@@ -85,7 +85,7 @@ test('hideMessage removes the --visible modifier', async ({ page }) => {
     await expect(msg).toHaveClass(/drp__message--visible/);
 
     await p.evaluate((el: any) => el.hideMessage());
-    await expect(msg).not.toHaveClass(/drp__message--visible/);
+    await expect(msg).toHaveCount(0);
 });
 
 test('showMessage auto-hides after the supplied timeout', async ({ page }) => {
@@ -96,7 +96,7 @@ test('showMessage auto-hides after the supplied timeout', async ({ page }) => {
 
     const msg = p.locator('.drp__message');
     await expect(msg).toHaveClass(/drp__message--visible/);
-    await expect(msg).not.toHaveClass(/drp__message--visible/, { timeout: 2000 });
+    await expect(msg).toHaveCount(0, { timeout: 2000 });
 });
 
 // =============================================================================

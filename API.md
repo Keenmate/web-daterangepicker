@@ -254,7 +254,7 @@ Available on `<web-daterangepicker>` element:
 | `toggle()` | `() => void` | Toggle the calendar open/closed. |
 | `clearSelection()` | `() => void` | Clear the current selection and reset the input. |
 | `commit()` | `() => void` | Commit the staged selection — what the Apply button does, and the app's call in `commit-mode="manual"`. Writes the value, fires `change`, closes the popover. |
-| `showMessage()` | `(content: string, opts?: ShowMessageOptions) => void` | Show a message in the calendar. `content` is HTML; `opts.variant` (`info` \| `success` \| `warning` \| `danger`) styles it (omit for raw-HTML content), `opts.autoHideMs` hides it after that many ms. |
+| `showMessage()` | `(content: string \| HTMLElement, opts?: ShowMessageOptions) => void` | Show a message in the calendar (core `createMessage`, SPEC §12.36). A string is plain TEXT; rich content is an `HTMLElement`. `opts.variant` (`info` default \| `success` \| `warning` \| `danger`), `opts.autoHideMs` hides it after that many ms, `opts.actions` adds buttons (→ the `action` event, `source: 'message'`, then it hides), `opts.isDismissible: false` drops the ✕. |
 | `hideMessage()` | `() => void` | Hide the current message. |
 | `showSummary()` | `(content: string) => void` | Write custom HTML into the summary block (pins until the next selection change). |
 | `hideSummary()` | `() => void` | Drop any summary override and re-derive from selection state. |

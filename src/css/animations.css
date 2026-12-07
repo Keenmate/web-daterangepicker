@@ -11,3 +11,16 @@
     transform: rotate(var(--drp-loader-rotate));
   }
 }
+
+/* The message strip's enter / exit (message.css; core createMessage animateOut waits for the exit). */
+@keyframes drp-message-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drp-message-out {
+  to {
+    opacity: 0;
+  }
+}

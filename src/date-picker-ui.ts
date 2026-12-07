@@ -15,12 +15,12 @@
 // diagnostic). This file keeps only the daterangepicker-branded warning copy (see
 // warnDrift). daterangepicker does not depend on `@floating-ui/dom` directly.
 import { createPopover, type DriftReport, type PopoverCloseReason } from '@keenmate/web-components-core/positioning';
-import { adoptStyles, announce, createSheetHeader, findScrollContainer, readScrollBehavior, renderLoader, runBeforeCallbackSync, scrollIntoContainer, SHEET_CHROME_CSS, startModalSession, type ModalDismissReason, type ModalSessionOptions } from '@keenmate/web-components-core';
+import { adoptStyles, createSheetHeader, findScrollContainer, readScrollBehavior, renderLoader, runBeforeCallbackSync, scrollIntoContainer, SHEET_CHROME_CSS, startModalSession, type ModalDismissReason, type ModalSessionOptions } from '@keenmate/web-components-core';
 import { uiLogger } from './logger';
 import { handleInitialMonthLoad } from './date-picker-navigation';
 import { updateCalendarFromInput } from './date-picker-interaction';
 import { updateSummary } from './date-picker-rendering';
-import type { BeforeScrollContext, DateRangePickerScrollOptions, DateRangePickerScrollSource, LoaderTarget, MessageVariant } from './types';
+import type { BeforeScrollContext, DateRangePickerScrollOptions, DateRangePickerScrollSource, LoaderTarget, ShowMessageOptions } from './types';
 
 /**
  * Surface a daterangepicker-branded, once-per-instance warning when core's drift
@@ -682,8 +682,7 @@ export function hideTooltip(picker: any) {
 function resolveLoaderMount(picker: any, target: LoaderTarget): HTMLElement | null {
     switch (target) {
         case 'message':
-            return (picker.messageElement?.querySelector('.drp__message-text') as HTMLElement | null)
-                || picker.messageElement || null;
+            return (picker.message?.element?.querySelector('.drp__message-text') as HTMLElement | null) ?? null;
         case 'summary':
             return picker.summaryElement
                 || (picker.calendar?.querySelector('.drp__summary') as HTMLElement | null)
@@ -715,7 +714,17 @@ function summaryBlock(picker: any): HTMLElement | null {
  */
 export function showLoader(picker: any, target: LoaderTarget = 'calendar'): void {
     if (!picker.loaders) picker.loaders = {};
+    if (target === 'message' && picker.loaders.message && !picker.message?.element?.contains(picker.loaders.message)) {
+        // A showMessage() replaced the message the loader sat in: drop the stale loader.
+        hideLoader(picker, 'message');
+    }
     if (picker.loaders[target]) return; // already showing for this target
+
+    // No message shown: the loader brings its own (empty, not dismissible), hidden again by hideLoader('message').
+    if (target === 'message' && !picker.message?.isShown && picker.message) {
+        picker.message.show(document.createElement('span'), { autoHideMs: 0, isDismissible: false });
+        picker.loaderMessage = picker.message.element;
+    }
 
     const mount = resolveLoaderMount(picker, target);
     if (!mount) {
@@ -729,8 +738,8 @@ export function showLoader(picker: any, target: LoaderTarget = 'calendar'): void
     } else {
         // In-block loader (message / summary)
         container.className = 'drp__inline-loader';
-        if (target === 'message' && picker.messageElement) {
-            picker.messageElement.classList.add('drp__message--loading', 'drp__message--visible');
+        if (target === 'message') {
+            picker.message?.element?.classList.add('drp__message--loading');
         } else if (target === 'summary') {
             // Force the summary visible so an empty (no-range) block is tall enough for the loader
             summaryBlock(picker)?.classList.add('drp__summary--loading', 'drp__summary--visible');
@@ -762,89 +771,37 @@ export function hideLoader(picker: any, target: LoaderTarget = 'calendar'): void
     picker.loaders[target].remove();
     picker.loaders[target] = undefined;
 
-    if (target === 'message' && picker.messageElement) {
-        picker.messageElement.classList.remove('drp__message--loading');
+    if (target === 'message') {
+        picker.message?.element?.classList.remove('drp__message--loading');
+        // The loader showed the message itself: it leaves with the loader.
+        if (picker.loaderMessage && picker.message?.element === picker.loaderMessage) picker.message.hide();
+        picker.loaderMessage = undefined;
     } else if (target === 'summary') {
         summaryBlock(picker)?.classList.remove('drp__summary--loading');
     }
 }
 
 /**
- * Show a message in the message area
- * @param picker - The date picker instance
- * @param content - Message content (plain text when a variant is given, or full HTML for custom styling)
- * @param variant - Optional `info` | `success` | `warning` | `danger`: the built-in styled alert. Omitted, content is raw HTML.
- * @param autoHide - Optional auto-hide timeout in milliseconds
+ * Show a message in the calendar's message strip (core `createMessage`, inline — SPEC §12.36).
+ * A string is plain TEXT; rich content is an `HTMLElement`. `opts`: `variant` (default `info`),
+ * `autoHideMs`, `actions` (buttons → the `action` event, `source: 'message'`), `isDismissible`.
  */
-export function showMessage(
-    picker: any,
-    content: string,
-    variant?: MessageVariant,
-    autoHide?: number
-): void {
-    if (!picker.messageElement) {
-        uiLogger.warn('showMessage() - messageElement is null/undefined');
+export function showMessage(picker: any, content: string | HTMLElement, opts: ShowMessageOptions = {}): void {
+    if (!picker.message) {
+        uiLogger.warn('showMessage() - the calendar is not built');
         return;
     }
-
-    // Clear any existing auto-hide timeout
-    if (picker.messageAutoHideTimeout) {
-        clearTimeout(picker.messageAutoHideTimeout);
-        picker.messageAutoHideTimeout = undefined;
-    }
-
-    // Remove all variant classes
-    picker.messageElement.classList.remove(
-        'drp__message--danger',
-        'drp__message--warning',
-        'drp__message--info',
-        'drp__message--success',
-        'drp__message--custom'
-    );
-
-    const textElement = picker.messageElement.querySelector('.drp__message-text');
-    if (textElement) {
-        textElement.innerHTML = content;
-    }
-
-    if (variant) {
-        // Variant given: use the built-in styled alert box
-        picker.messageElement.classList.add(`drp__message--${variant}`);
-    } else {
-        // No variant: raw HTML with full user control (minimal wrapper styling)
-        picker.messageElement.classList.add('drp__message--custom');
-    }
-
-    // Show the message
-    picker.messageElement.classList.add('drp__message--visible');
-    // Screen readers hear it too (focus stays where it is): core's page-wide live region,
-    // assertive for an error. The text only — the HTML is for sighted users.
-    const spoken = (textElement?.textContent ?? '').trim();
-    if (spoken) announce(spoken, { politeness: variant === 'danger' ? 'assertive' : 'polite' });
-
-    // Set up auto-hide if specified
-    if (autoHide && autoHide > 0) {
-        picker.messageAutoHideTimeout = setTimeout(() => {
-            hideMessage(picker);
-        }, autoHide);
-    }
+    picker.message.show(content, {
+        variant: opts.variant,
+        autoHideMs: opts.autoHideMs,
+        actions: opts.actions,
+        isDismissible: opts.isDismissible,
+    });
 }
 
-/**
- * Hide the message area
- * @param picker - The date picker instance
- */
+/** Hide the message strip (animated out). */
 export function hideMessage(picker: any): void {
-    if (!picker.messageElement) return;
-
-    // Clear any existing auto-hide timeout
-    if (picker.messageAutoHideTimeout) {
-        clearTimeout(picker.messageAutoHideTimeout);
-        picker.messageAutoHideTimeout = undefined;
-    }
-
-    // Hide the message
-    picker.messageElement.classList.remove('drp__message--visible');
+    picker.message?.hide();
 }
 
 /**

@@ -41,6 +41,8 @@ export type { LoaderRenderContext, RenderLoadingCallback } from '@keenmate/web-c
 export type { IconRenderContext, RenderIconCallback } from '@keenmate/web-components-core';
 // Label translator (translateCallback / window.components.locale.translateCallback)
 export type { LabelTranslateContext, TranslateCallback } from '@keenmate/web-components-core/locale';
+// Message variant of showMessage (core createMessage, SPEC §12.36)
+export type { MessageVariant } from '@keenmate/web-components-core/positioning';
 // Responsive rules context (the map / callback aliases are typed below)
 export type { ResponsiveContext } from '@keenmate/web-components-core';
 
@@ -50,7 +52,7 @@ export type {
     // Element config + responsive rules (core SPEC §6.7)
     DateRangePickerConfig, DateRangePickerResponsiveMap, DateRangePickerResponsiveCallback, Presentation,
     // Shared callback/event context vocabulary
-    PickerContext, PickerRenderContext, DateRangePickerController, ShowMessageOptions, MessageVariant, PresentationContext,
+    PickerContext, PickerRenderContext, DateRangePickerController, ShowMessageOptions, PresentationContext,
     DayContext, MonthHeaderContext, UnifiedHeaderContext, SummaryContext, SummaryLabelContext, SelectionCountContext,
     BeforeSelectContext, BeforeSelectResult, MonthChangeContext, BeforeMonthChangeResult, MonthDataResult,
     BeforeScrollContext, BeforeScrollResult, DateRangePickerScrollSource, DateRangePickerScrollOptions,

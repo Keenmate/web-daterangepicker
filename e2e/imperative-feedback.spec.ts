@@ -1,11 +1,12 @@
-import { test, expect, Page, Locator, pickerById, calendarOf, loadFixture, getRecordedCalls } from './fixtures';
+import { test, expect, Page, Locator, pickerById, calendarOf, loadFixture, getRecordedCalls, attachEventRecorder, getRecordedEvents, expectUnchanged } from './fixtures';
 
 /**
  * v2.0.0 symmetric feedback API — the summary/loader/message imperative methods
  * that previously had no coverage (summary + loader had no public writer at all).
  *
  * Fixture: test/imperative-feedback.html — one inline range picker (#feedback),
- * so .drp__picker, .drp__message and .drp__summary are always rendered.
+ * so .drp__picker and .drp__summary are always rendered (.drp__message only while a message
+ * shows — core createMessage).
  */
 
 const PAGE = 'imperative-feedback';
@@ -96,17 +97,49 @@ test("showLoader('summary') renders an in-block spinner + --loading; hideLoader 
     await expect(summaryOf(p).locator('.drp__inline-loader')).toHaveCount(0);
 });
 
-test("showLoader('message') renders an in-block spinner inside the message block", async ({ page }) => {
+test("showLoader('message') with no message shown brings its own (no close button) and takes it away again", async ({ page }) => {
     const p = pickerById(page, 'feedback');
 
+    await expect(messageOf(p)).toHaveCount(0);
     await p.evaluate((el: any) => el.showLoader('message'));
     await expect(messageOf(p)).toHaveClass(/drp__message--loading/);
-    await expect(messageOf(p)).toHaveClass(/drp__message--visible/);
-    await expect(messageOf(p).locator('.drp__inline-loader')).toHaveCount(1);
+    await expect(messageOf(p).locator('.drp__message-text .drp__inline-loader')).toHaveCount(1);
+    await expect(messageOf(p).locator('.drp__message-close')).toHaveCount(0);
+    // The spinner has room (the empty message keeps a close-button height).
+    expect((await messageOf(p).boundingBox())!.height).toBeGreaterThan(20);
+
+    await p.evaluate((el: any) => el.hideLoader('message'));
+    await expect(messageOf(p)).toHaveCount(0);
+});
+
+test("showLoader('message') over a shown message spins inside it; hideLoader keeps the message", async ({ page }) => {
+    const p = pickerById(page, 'feedback');
+
+    await p.evaluate((el: any) => el.showMessage('Checking prices', { variant: 'info' }));
+    await p.evaluate((el: any) => el.showLoader('message'));
+    await expect(messageOf(p)).toHaveClass(/drp__message--loading/);
+    await expect(messageOf(p).locator('.drp__message-text .drp__inline-loader')).toHaveCount(1);
+    await expect(messageOf(p).locator('.drp__message-text')).toHaveCSS('visibility', 'hidden');
 
     await p.evaluate((el: any) => el.hideLoader('message'));
     await expect(messageOf(p)).not.toHaveClass(/drp__message--loading/);
     await expect(messageOf(p).locator('.drp__inline-loader')).toHaveCount(0);
+    await expect(messageOf(p).locator('.drp__message-text')).toHaveText('Checking prices');
+});
+
+test("a showMessage while the message loader spins replaces it; the next showLoader('message') starts clean", async ({ page }) => {
+    const p = pickerById(page, 'feedback');
+
+    await p.evaluate((el: any) => el.showLoader('message'));
+    await p.evaluate((el: any) => el.showMessage('Done', { variant: 'success' }));
+    await expect(messageOf(p)).toHaveCount(1);
+    await expect(messageOf(p)).not.toHaveClass(/drp__message--loading/);
+    await expect(messageOf(p).locator('.drp__message-text')).toHaveText('Done');
+
+    await p.evaluate((el: any) => el.showLoader('message'));
+    await expect(messageOf(p).locator('.drp__inline-loader')).toHaveCount(1);
+    await p.evaluate((el: any) => el.hideLoader('message'));
+    await expect(messageOf(p).locator('.drp__message-text')).toHaveText('Done');
 });
 
 test("summary loader added in a change handler survives the commit re-render", async ({ page }) => {
@@ -232,19 +265,67 @@ test('the instance renderLoadingCallback beats the page hook; hideLoader runs it
 });
 
 // =============================================================================
-// showMessage (raw HTML) / the built-in ✕ (hide-message)
+// showMessage (core createMessage): string = text, element = rich, the close button, actions
 // =============================================================================
 
-test('showMessage with raw HTML shows it; the built-in close button hides it', async ({ page }) => {
+test('showMessage: a string is plain text (markup shown literally); no variant = info', async ({ page }) => {
     const p = pickerById(page, 'feedback');
 
     await p.evaluate((el: any) => el.showMessage('<span class="msg">hi</span>'));
     await expect(messageOf(p)).toHaveClass(/drp__message--visible/);
-    await expect(messageOf(p).locator('.msg')).toHaveText('hi');
+    await expect(messageOf(p)).toHaveClass(/drp__message--info/);
+    await expect(messageOf(p).locator('.msg')).toHaveCount(0);
+    await expect(messageOf(p).locator('.drp__message-text')).toHaveText('<span class="msg">hi</span>');
+});
+
+test('showMessage: an HTMLElement is rich content', async ({ page }) => {
+    const p = pickerById(page, 'feedback');
+
+    await p.evaluate((el: any) => {
+        const content = document.createElement('span');
+        content.innerHTML = '<b class="msg">3</b> nights';
+        el.showMessage(content, { variant: 'success' });
+    });
+    await expect(messageOf(p).locator('b.msg')).toHaveText('3');
+    await expect(messageOf(p).locator('.drp__message-text')).toHaveText('3 nights');
+});
+
+test('the close button closes the message; its label is ariaLabels.close', async ({ page }) => {
+    const p = pickerById(page, 'feedback');
 
     await p.evaluate((el: any) => el.showMessage('Typed', { variant: 'info' }));
-    await messageOf(p).locator('[data-drp-action="hide-message"]').click();
-    await expect(messageOf(p)).not.toHaveClass(/drp__message--visible/);
+    const close = messageOf(p).locator('.drp__message-close');
+    await expect(close).toHaveAttribute('aria-label', 'Close');
+    await close.click();
+    await expect(messageOf(p)).toHaveCount(0);
+});
+
+test('isDismissible: false renders no close button (hideMessage still hides it)', async ({ page }) => {
+    const p = pickerById(page, 'feedback');
+
+    await p.evaluate((el: any) => el.showMessage('Saving', { variant: 'info', isDismissible: false }));
+    await expect(messageOf(p)).toHaveCount(1);
+    await expect(messageOf(p).locator('.drp__message-close')).toHaveCount(0);
+    await p.evaluate((el: any) => el.hideMessage());
+    await expect(messageOf(p)).toHaveCount(0);
+});
+
+test('an actions button fires the action event (source "message", the item) and hides the message', async ({ page }) => {
+    const p = pickerById(page, 'feedback');
+    await attachEventRecorder(p, ['action'], { mapDetail: (d: any) => ({ action: d.action, id: d.id, source: d.source, text: d.item?.text }) });
+
+    await p.evaluate((el: any) => el.showMessage('Keep this range?', {
+        variant: 'warning',
+        actions: [{ id: 'keep', text: 'Yes' }, { id: 'drop', text: 'No', isDanger: true }],
+    }));
+    const buttons = messageOf(p).locator('.drp__message-actions .drp__message-action');
+    await expect(buttons).toHaveText(['Yes', 'No']);
+    await expect(buttons.nth(1)).toHaveClass(/drp__message-action--danger/);
+
+    await buttons.first().click();
+    await expect(messageOf(p)).toHaveCount(0);
+    const events = await expectUnchanged(() => getRecordedEvents<any>(page, 'action'));
+    expect(events.map((event) => event.detail)).toEqual([{ action: 'custom', id: 'keep', source: 'message', text: 'Yes' }]);
 });
 
 // Screen readers hear the message (core announce(), the page-wide live region): the text,
@@ -252,7 +333,11 @@ test('showMessage with raw HTML shows it; the built-in close button hides it', a
 test('showMessage is announced: the text through the polite region, danger through the assertive one', async ({ page }) => {
     const p = pickerById(page, 'feedback');
 
-    await p.evaluate((el: any) => el.showMessage('<b>3</b> nights selected', { variant: 'info' }));
+    await p.evaluate((el: any) => {
+        const content = document.createElement('span');
+        content.innerHTML = '<b>3</b> nights selected';
+        el.showMessage(content, { variant: 'info' });
+    });
     await expect(page.locator('[data-km-announcer="polite"]')).toHaveText('3 nights selected');
 
     await p.evaluate((el: any) => el.showMessage('Invalid range', { variant: 'danger' }));

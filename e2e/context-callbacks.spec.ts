@@ -148,13 +148,13 @@ test('beforeActionCallback returning false (async) cancels onClick, the event an
     expect(state).toEqual({ steps: ['beforeActionCallback'], isSelected: false });
 });
 
-test('HTML in showMessage: data-action="custom" data-id fires action with source "message" and dataset', async ({ page }) => {
+test('element content in showMessage: data-action="custom" data-id fires action with source "message" and dataset', async ({ page }) => {
     const p = pickerById(page, 'ctx-events');
     await attachEventRecorder(p, ['action']);
     await p.evaluate((el: any) => {
-        el.controller.showMessage(
-            '<button data-action="custom" data-id="go" data-start-date="2026-06-01" data-reason="cheap">go</button>'
-        );
+        const content = document.createElement('span');
+        content.innerHTML = '<button data-action="custom" data-id="go" data-start-date="2026-06-01" data-reason="cheap">go</button>';
+        el.controller.showMessage(content);
         el.shadowRoot.querySelector('.drp__message [data-action="custom"]').click();
     });
     await expect.poll(async () => (await getRecordedEvents(page, 'action')).length).toBeGreaterThan(0);
