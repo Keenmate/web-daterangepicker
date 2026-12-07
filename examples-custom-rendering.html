@@ -27,13 +27,6 @@
     gap: 2px;
   }
 
-  .day-label {
-    font-size: 10px;
-    color: var(--kmwc-text-color-3);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
   .emoji-day {
     font-size: 18px;
     line-height: 1;
@@ -50,564 +43,292 @@
   }
 </style>
 
-<!-- Example 1: Per-Day Slots (Declarative) -->
 <div class="card">
   <h2>CR01 · Per-Day Slots (Declarative HTML)</h2>
-  <p class="description">
+  <p>
     Use named slots like <code>slot="day-2025-01-15"</code> to customize specific dates with HTML.
-    This is the simplest approach for marking special dates.
+    This is the simplest approach for marking special dates. The script only moves the three slots
+    next to today (by their <code>data-day-offset</code>, filling in the day number), so the demo never goes stale.
   </p>
-
-  <div class="form-group">
-    <label>Date Picker with Special Events</label>
-    <kmwc-demo>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="slots-example">Date Picker with Special Events</label>
       <web-daterangepicker id="slots-example" date-format-mask="YYYY-MM-DD">
-        <!-- Meeting on Jan 15 -->
-        <div slot="day-2025-01-15" class="custom-day-content">
-          <strong>15</strong>
+        <!-- A meeting -->
+        <div slot="day-2025-01-15" data-day-offset="2" class="custom-day-content">
+          <strong data-day-number></strong>
           <span class="event-dot"></span>
         </div>
-
-        <!-- Holiday on Jan 20 -->
-        <div slot="day-2025-01-20" class="custom-day-content">
+        <!-- A holiday -->
+        <div slot="day-2025-01-20" data-day-offset="6" class="custom-day-content">
           <span class="emoji-day">🎉</span>
           <small>Holiday</small>
         </div>
-
-        <!-- Deadline on Jan 25 -->
-        <div slot="day-2025-01-25" class="custom-day-content">
-          <strong>25</strong>
+        <!-- A deadline -->
+        <div slot="day-2025-01-25" data-day-offset="10" class="custom-day-content">
+          <strong data-day-number></strong>
           <span class="day-note-due">⚠️ Due</span>
         </div>
       </web-daterangepicker>
-    </kmwc-demo>
-  </div>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { getIsoDateFromToday } from './examples-data/dates.js';
+
+      for (const content of document.querySelectorAll('#slots-example [data-day-offset]')) {
+        const isoDate = getIsoDateFromToday(Number(content.dataset.dayOffset));
+        content.slot = `day-${isoDate}`;
+        const dayNumber = content.querySelector('[data-day-number]');
+        if (dayNumber) dayNumber.textContent = String(Number(isoDate.slice(8)));
+      }
+    </script>
+  </kmwc-demo>
 </div>
 
-<!-- Example 2: renderDayCallback (Full Replacement) -->
 <div class="card">
   <h2>CR02 · renderDayCallback (Full Replacement)</h2>
-  <p class="description">
+  <p>
     Use <code>picker.renderDayCallback</code> to completely replace day cell content with custom logic.
-    Perfect for dynamic data like prices, availability, or complex styling.
+    Perfect for dynamic data like prices, availability, or complex styling. Page CSS doesn't reach the
+    picker's shadow DOM, so the price tag's styles come through <code>getCustomStylesCallback</code>.
   </p>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="callback-full">Hotel Booking with Prices</label>
+      <web-daterangepicker id="callback-full" selection-mode="range" date-format-mask="YYYY-MM-DD"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { getIsoDateFromToday } from './examples-data/dates.js';
 
-  <div class="form-group">
-    <label>Hotel Booking with Prices</label>
-    <web-daterangepicker id="callback-full" selection-mode="range" date-format-mask="YYYY-MM-DD"></web-daterangepicker>
-  </div>
+      const picker = document.getElementById('callback-full');
+      const prices = {
+        [getIsoDateFromToday(0)]: 299,
+        [getIsoDateFromToday(1)]: 199,
+        [getIsoDateFromToday(2)]: 179,
+        [getIsoDateFromToday(7)]: 149,
+        [getIsoDateFromToday(8)]: 149,
+        [getIsoDateFromToday(14)]: 169,
+      };
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('callback-full');
+      picker.getCustomStylesCallback = () => `
+        .custom-day-content { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .price-tag {
+          font-size: 10px;
+          font-weight: 600;
+          color: var(--drp-message-success-color);
+          background: var(--drp-message-success-border);
+          padding: 1px 4px;
+          border-radius: 3px;
+        }
+      `;
 
-// Simulated price data
-const prices = {
-  '2025-02-14': 299, // Valentine's Day premium
-  '2025-02-15': 199,
-  '2025-02-21': 149,
-  '2025-02-22': 149
-};
+      picker.renderDayCallback = (data) => {
+        const container = document.createElement('div');
+        container.className = 'custom-day-content';
+        const dayNumber = document.createElement('strong');
+        dayNumber.textContent = data.dayNumber;
+        container.appendChild(dayNumber);
 
-picker.renderDayCallback = (data) => {
-  const price = prices[data.dateString];
-
-  const container = document.createElement('div');
-  container.className = 'custom-day-content';
-
-  const dayNum = document.createElement('strong');
-  dayNum.textContent = data.dayNumber;
-  container.appendChild(dayNum);
-
-  if (price) {
-    const priceTag = document.createElement('span');
-    priceTag.className = 'price-tag';
-    priceTag.textContent = `$${price}`;
-    container.appendChild(priceTag);
-  }
-
-  return container;
-};</code></pre></div>
+        const price = prices[data.dateString];
+        if (price) {
+          const priceTag = document.createElement('span');
+          priceTag.className = 'price-tag';
+          priceTag.textContent = `$${price}`;
+          container.appendChild(priceTag);
+        }
+        return container;
+      };
+    </script>
+  </kmwc-demo>
 </div>
 
-<!-- Example 3: renderDayContentCallback (Augmentation) -->
 <div class="card">
   <h2>CR03 · renderDayContentCallback Callback (Augmentation)</h2>
-  <p class="description">
+  <p>
     Use <code>picker.renderDayContentCallback</code> to ADD content to the default day cell rendering.
     The day number is rendered by the component, your callback adds extra elements.
   </p>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="callback-augment">Calendar with Event Indicators</label>
+      <web-daterangepicker id="callback-augment" date-format-mask="YYYY-MM-DD"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { getIsoDateFromToday } from './examples-data/dates.js';
 
-  <div class="form-group">
-    <label>Calendar with Event Indicators</label>
-    <web-daterangepicker id="callback-augment" date-format-mask="YYYY-MM-DD"></web-daterangepicker>
-  </div>
+      const picker = document.getElementById('callback-augment');
+      const eventDates = new Set([-7, 0, 7, 14].map(getIsoDateFromToday));
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('callback-augment');
+      // The event dot's CSS goes into the shadow DOM.
+      picker.getCustomStylesCallback = () => `
+        .event-dot {
+          position: absolute;
+          bottom: 2px;
+          right: 2px;
+          width: 6px;
+          height: 6px;
+          background: var(--drp-accent-color);
+          border-radius: 50%;
+        }
+      `;
 
-// Inject CSS for event-dot into Shadow DOM
-picker.getCustomStylesCallback = () => `
-  .event-dot {
-    position: absolute;
-    bottom: 2px;
-    right: 2px;
-    width: 6px;
-    height: 6px;
-    background: var(--drp-accent-color);
-    border-radius: 50%;
-  }
-`;
-
-// Simulated events
-const events = {
-  '2025-03-05': true,
-  '2025-03-12': true,
-  '2025-03-19': true,
-  '2025-03-26': true
-};
-
-picker.renderDayContentCallback = (data) => {
-  // Check if this date has an event
-  if (events[data.dateString]) {
-    const dot = document.createElement('span');
-    dot.className = 'event-dot';
-    return dot;
-  }
-  return null; // No extra content
-};</code></pre></div>
+      picker.renderDayContentCallback = (data) => {
+        if (!eventDates.has(data.dateString)) return null;   // no extra content
+        const dot = document.createElement('span');
+        dot.className = 'event-dot';
+        return dot;
+      };
+    </script>
+  </kmwc-demo>
 </div>
 
-<!-- Example 4: Weekends Highlighting -->
 <div class="card">
   <h2>CR04 · Dynamic Styling Based on State</h2>
-  <p class="description">
+  <p>
     Rainbow weekday visualization showing traffic intensity: Monday (light blue, lowest) → Friday (red, highest), weekends in pink/purple.
     Uses <code>getCustomStylesCallback</code> to inject CSS into Shadow DOM, then <code>getDateMetadataCallback</code> returns <code>dayClass</code> to style the entire day cell wrapper.
     This is simpler than <code>renderDayCallback</code> and styles the whole day, not just the content.
   </p>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="callback-weekends">Traffic Intensity by Day of Week</label>
+      <web-daterangepicker id="callback-weekends" date-format-mask="YYYY-MM-DD"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      const picker = document.getElementById('callback-weekends');
 
-  <div class="form-group">
-    <label>Traffic Intensity by Day of Week</label>
-    <web-daterangepicker id="callback-weekends" date-format-mask="YYYY-MM-DD"></web-daterangepicker>
-  </div>
+      picker.getCustomStylesCallback = () => `
+        .weekday-sun { background: linear-gradient(135deg, light-dark(#e9d5ff, #3b0764) 0%, light-dark(#d8b4fe, #581c87) 100%); }
+        .weekday-mon { background: linear-gradient(135deg, light-dark(#dbeafe, #172554) 0%, light-dark(#bfdbfe, #1e3a8a) 100%); }
+        .weekday-tue { background: linear-gradient(135deg, light-dark(#bfdbfe, #1e3a8a) 0%, light-dark(#93c5fd, #1e40af) 100%); }
+        .weekday-wed { background: linear-gradient(135deg, light-dark(#fef3c7, #451a03) 0%, light-dark(#fde68a, #78350f) 100%); }
+        .weekday-thu { background: linear-gradient(135deg, light-dark(#fed7aa, #431407) 0%, light-dark(#fdba74, #7c2d12) 100%); }
+        .weekday-fri { background: linear-gradient(135deg, light-dark(#fca5a5, #7f1d1d) 0%, light-dark(#f87171, #991b1b) 100%); }
+        .weekday-sat { background: linear-gradient(135deg, light-dark(#fbcfe8, #500724) 0%, light-dark(#f9a8d4, #831843) 100%); }
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('callback-weekends');
+        .weekday-sun, .weekday-mon, .weekday-tue, .weekday-wed,
+        .weekday-thu, .weekday-fri, .weekday-sat {
+          font-weight: 600;
+        }
+      `;
 
-// Inject custom CSS into Shadow DOM for weekday styling
-picker.getCustomStylesCallback = () => `
-  .weekday-sun { background: linear-gradient(135deg, light-dark(#e9d5ff, #3b0764) 0%, light-dark(#d8b4fe, #581c87) 100%); }
-  .weekday-mon { background: linear-gradient(135deg, light-dark(#dbeafe, #172554) 0%, light-dark(#bfdbfe, #1e3a8a) 100%); }
-  .weekday-tue { background: linear-gradient(135deg, light-dark(#bfdbfe, #1e3a8a) 0%, light-dark(#93c5fd, #1e40af) 100%); }
-  .weekday-wed { background: linear-gradient(135deg, light-dark(#fef3c7, #451a03) 0%, light-dark(#fde68a, #78350f) 100%); }
-  .weekday-thu { background: linear-gradient(135deg, light-dark(#fed7aa, #431407) 0%, light-dark(#fdba74, #7c2d12) 100%); }
-  .weekday-fri { background: linear-gradient(135deg, light-dark(#fca5a5, #7f1d1d) 0%, light-dark(#f87171, #991b1b) 100%); }
-  .weekday-sat { background: linear-gradient(135deg, light-dark(#fbcfe8, #500724) 0%, light-dark(#f9a8d4, #831843) 100%); }
-
-  .weekday-sun, .weekday-mon, .weekday-tue, .weekday-wed,
-  .weekday-thu, .weekday-fri, .weekday-sat {
-    font-weight: 600;
-  }
-`;
-
-// Apply CSS class to day wrapper based on day of week
-picker.getDateMetadataCallback = ({ date }) => {
-  const dayOfWeek = date.getDay();
-  const weekdayClasses = ['weekday-sun', 'weekday-mon', 'weekday-tue',
-                          'weekday-wed', 'weekday-thu', 'weekday-fri', 'weekday-sat'];
-
-  return {
-    dayClass: weekdayClasses[dayOfWeek]
-  };
-};</code></pre></div>
+      // A class on the day wrapper by day of week.
+      const weekdayClasses = ['weekday-sun', 'weekday-mon', 'weekday-tue', 'weekday-wed', 'weekday-thu', 'weekday-fri', 'weekday-sat'];
+      picker.getDateMetadataCallback = ({ date }) => ({ dayClass: weekdayClasses[date.getDay()] });
+    </script>
+  </kmwc-demo>
 </div>
 
-<!-- Example 5: Mixed - Slots + Callbacks -->
 <div class="card">
   <h2>CR05 · Combining Slots and Callbacks</h2>
-  <p class="description">
-    Per-day slots take priority over callbacks. Use slots for specific dates, callbacks for patterns.
+  <p>
+    Per-day slots take priority over callbacks. Use slots for specific dates, callbacks for patterns:
+    the callback marks every weekend ☀️ / ☁️, the slot (moved to the next Saturday) wins on its day.
   </p>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="callback-mixed">General Pattern + Special Dates</label>
+      <web-daterangepicker id="callback-mixed" date-format-mask="YYYY-MM-DD">
+        <!-- Slot for a specific holiday -->
+        <div slot="day-2025-05-25" id="mixed-holiday" class="custom-day-content">
+          <span class="emoji-day">🎖️</span>
+          <small class="day-note-small">Holiday</small>
+        </div>
+      </web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { getIsoDateFromToday, getToday } from './examples-data/dates.js';
 
-  <div class="form-group">
-    <label>General Pattern + Special Dates</label>
-    <web-daterangepicker id="callback-mixed" date-format-mask="YYYY-MM-DD">
-      <!-- Slot for specific holiday -->
-      <div slot="day-2025-05-25" class="custom-day-content">
-        <span class="emoji-day">🎖️</span>
-        <small class="day-note-small">Memorial</small>
-      </div>
-    </web-daterangepicker>
-  </div>
+      // The slot on the next Saturday — a weekend day, so it beats the callback.
+      const daysToSaturday = ((6 - getToday().getDay()) % 7) || 7;
+      document.getElementById('mixed-holiday').slot = `day-${getIsoDateFromToday(daysToSaturday)}`;
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('callback-mixed');
-
-const cloudyDates = ['2025-05-03', '2025-05-04', '2025-05-10', '2025-05-17', '2025-05-18'];
-
-// Callback applies to all weekends
-picker.renderDayContentCallback = (data) => {
-  // This won't apply to May 25 (has slot)
-  if (data.isWeekend) {
-    if (cloudyDates.includes(data.dateString)) {
-      return '☁️';
-    }
-    return '☀️';
-  }
-  return null;
-};</code></pre></div>
+      // A cloudy Sunday after it and the weekend after that.
+      const cloudyDates = [1, 7, 8].map((days) => getIsoDateFromToday(daysToSaturday + days));
+      document.getElementById('callback-mixed').renderDayContentCallback = (data) => {
+        if (!data.isWeekend) return null;
+        return cloudyDates.includes(data.dateString) ? '☁️' : '☀️';
+      };
+    </script>
+  </kmwc-demo>
 </div>
 
-<!-- Example 6: Complex Use Case - Booking System -->
 <div class="card">
   <h2>CR06 · Real-World: Booking System</h2>
-  <p class="description">
-    Complete example showing availability, pricing, and booking state.
+  <p>
+    Complete example showing availability, pricing, and booking state: booked nights are disabled through
+    <code>getDateMetadataCallback</code>, each day shows its price, and a picked stay is summed up below.
   </p>
+  <kmwc-demo>
+    <div class="form-group">
+      <label for="booking-system">Vacation Rental Booking</label>
+      <web-daterangepicker id="booking-system" selection-mode="range" date-format-mask="YYYY-MM-DD"></web-daterangepicker>
+    </div>
+    <div class="output">
+      <div class="output-label">Booking details:</div>
+      <pre id="booking-details">(pick a stay)</pre>
+    </div>
+    <script type="module" data-kmwc-show>
+      import { getIsoDate, getIsoDateFromToday } from './examples-data/dates.js';
 
-  <div class="form-group">
-    <label>Vacation Rental Booking</label>
-    <web-daterangepicker id="booking-system" selection-mode="range" date-format-mask="YYYY-MM-DD"></web-daterangepicker>
-  </div>
-
-  <div id="booking-info" class="note" style="display: none;">
-    <strong>Booking Details:</strong>
-    <div id="booking-details"></div>
-  </div>
-
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.getElementById('booking-system');
-
-const bookingData = {
-  '2025-06-07': { available: true, price: 180, booked: false },
-  '2025-06-08': { available: true, price: 180, booked: false },
-  '2025-06-14': { available: true, price: 220, booked: false },
-  '2025-06-15': { available: true, price: 220, booked: false },
-  '2025-06-21': { available: false, price: 0, booked: true },
-  '2025-06-22': { available: false, price: 0, booked: true }
-};
-
-// Use local-date formatter — date.toISOString() returns UTC, which would
-// shift the lookup key by one day in any timezone east of UTC.
-const toLocalISO = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-// Disable booked dates
-picker.getDateMetadataCallback = ({ date }) => {
-  const dateStr = toLocalISO(date);
-  const info = bookingData[dateStr];
-  if (info && info.booked) {
-    return { isDayDisabled: true };
-  }
-  return null;
-};
-
-picker.renderDayCallback = (data) => {
-  const info = bookingData[data.dateString];
-
-  const container = document.createElement('div');
-  container.style.display = 'flex';
-  container.style.flexDirection = 'column';
-  container.style.alignItems = 'center';
-  container.style.gap = '2px';
-
-  const dayNum = document.createElement('strong');
-  dayNum.textContent = data.dayNumber;
-  container.appendChild(dayNum);
-
-  if (info) {
-    const label = document.createElement('span');
-    label.style.fontSize = '10px';
-    label.style.fontWeight = '600';
-
-    if (info.booked) {
-      label.textContent = 'Booked';
-      label.style.color = 'var(--kmwc-danger-color)';
-    } else if (info.available) {
-      label.textContent = `$${info.price}`;
-      label.style.color = 'var(--kmwc-success-color)';
-    }
-
-    container.appendChild(label);
-  }
-
-  return container;
-};
-
-// Calculate price on selection
-picker.addEventListener('change', (event) =&gt; {
-  if (event.detail.dateRange) {
-    const start = event.detail.dateRange.start;
-    const end = event.detail.dateRange.end;
-    let totalPrice = 0;
-
-    const current = new Date(start);
-    while (current &lt;= end) {
-      const dateStr = toLocalISO(current);
-      const dayInfo = bookingData[dateStr];
-      if (dayInfo &amp;&amp; dayInfo.available) {
-        totalPrice += dayInfo.price;
-      }
-      current.setDate(current.getDate() + 1);
-    }
-
-    console.log('Total price:', totalPrice);
-  }
-});</code></pre></div>
-</div>
-
-<script type="module">
-  // Wait for web component to be defined
-  await customElements.whenDefined('web-daterangepicker');
-
-  // Date helpers — keep example data anchored to today so the demos never go stale.
-  const _today = new Date(); _today.setHours(0, 0, 0, 0);
-  const toLocalISO = (d) =>
-    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const dayOffset = (days) => {
-    const d = new Date(_today); d.setDate(d.getDate() + days);
-    return toLocalISO(d);
-  };
-  const monthFirstISO = () => {
-    const d = new Date(_today.getFullYear(), _today.getMonth(), 1);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-  };
-  const monthLastISO = () => {
-    const d = new Date(_today.getFullYear(), _today.getMonth() + 1, 0);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  };
-
-  // Constrain each demo picker to the current month so the demos never go stale.
-  for (const id of ['slots-example', 'callback-full', 'callback-augment', 'callback-weekends', 'callback-mixed', 'booking-system']) {
-    const el = document.getElementById(id);
-    if (el) {
-      el.setAttribute('min-date', monthFirstISO());
-      el.setAttribute('max-date', monthLastISO());
-    }
-  }
-
-  // Example 2: Hotel pricing callback
-  const callbackFull = document.getElementById('callback-full');
-  if (callbackFull) {
-    const prices = {
-      [dayOffset(0)]:  299,
-      [dayOffset(1)]:  199,
-      [dayOffset(2)]:  179,
-      [dayOffset(7)]:  149,
-      [dayOffset(8)]:  149,
-      [dayOffset(14)]: 169
-    };
-
-    // Page-level <style> doesn't penetrate the picker's Shadow DOM, so
-    // inject the .custom-day-content + .price-tag styles via this callback
-    // (which the component runs inside the shadow root).
-    callbackFull.getCustomStylesCallback = () => `
-      .custom-day-content {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-      }
-      .price-tag {
-        font-size: 10px;
-        font-weight: 600;
-        color: var(--drp-message-success-color);
-        background: var(--drp-message-success-border);
-        padding: 1px 4px;
-        border-radius: 3px;
-      }
-    `;
-
-    callbackFull.renderDayCallback = (data) => {
-      const price = prices[data.dateString];
-
-      const container = document.createElement('div');
-      container.className = 'custom-day-content';
-
-      const dayNum = document.createElement('strong');
-      dayNum.textContent = data.dayNumber;
-      container.appendChild(dayNum);
-
-      if (price) {
-        const priceTag = document.createElement('span');
-        priceTag.className = 'price-tag';
-        priceTag.textContent = `$${price}`;
-        container.appendChild(priceTag);
-      }
-
-      return container;
-    };
-  }
-
-  // Example 3: Event indicators callback
-  const callbackAugment = document.getElementById('callback-augment');
-  if (callbackAugment) {
-    // Inject CSS for event-dot into Shadow DOM
-    callbackAugment.getCustomStylesCallback = () => `
-      .event-dot {
-        position: absolute;
-        bottom: 2px;
-        right: 2px;
-        width: 6px;
-        height: 6px;
-        background: var(--drp-accent-color);
-        border-radius: 50%;
-      }
-    `;
-
-    const events = {
-      [dayOffset(-7)]:  true,
-      [dayOffset(0)]:   true,
-      [dayOffset(7)]:   true,
-      [dayOffset(14)]:  true
-    };
-
-    callbackAugment.renderDayContentCallback = (data) => {
-      if (events[data.dateString]) {
-        const dot = document.createElement('span');
-        dot.className = 'event-dot';
-        return dot;
-      }
-      return null;
-    };
-  }
-
-  // Example 4: Traffic intensity visualization by day of week
-  const callbackWeekends = document.getElementById('callback-weekends');
-  if (callbackWeekends) {
-    // Inject custom CSS into Shadow DOM for weekday styling
-    callbackWeekends.getCustomStylesCallback = () => `
-      .weekday-sun { background: linear-gradient(135deg, light-dark(#e9d5ff, #3b0764) 0%, light-dark(#d8b4fe, #581c87) 100%); }
-      .weekday-mon { background: linear-gradient(135deg, light-dark(#dbeafe, #172554) 0%, light-dark(#bfdbfe, #1e3a8a) 100%); }
-      .weekday-tue { background: linear-gradient(135deg, light-dark(#bfdbfe, #1e3a8a) 0%, light-dark(#93c5fd, #1e40af) 100%); }
-      .weekday-wed { background: linear-gradient(135deg, light-dark(#fef3c7, #451a03) 0%, light-dark(#fde68a, #78350f) 100%); }
-      .weekday-thu { background: linear-gradient(135deg, light-dark(#fed7aa, #431407) 0%, light-dark(#fdba74, #7c2d12) 100%); }
-      .weekday-fri { background: linear-gradient(135deg, light-dark(#fca5a5, #7f1d1d) 0%, light-dark(#f87171, #991b1b) 100%); }
-      .weekday-sat { background: linear-gradient(135deg, light-dark(#fbcfe8, #500724) 0%, light-dark(#f9a8d4, #831843) 100%); }
-
-      .weekday-sun, .weekday-mon, .weekday-tue, .weekday-wed,
-      .weekday-thu, .weekday-fri, .weekday-sat {
-        font-weight: 600;
-      }
-    `;
-
-    // Apply CSS class to day wrapper based on day of week
-    callbackWeekends.getDateMetadataCallback = ({ date }) => {
-      const dayOfWeek = date.getDay();
-      const weekdayClasses = ['weekday-sun', 'weekday-mon', 'weekday-tue',
-                              'weekday-wed', 'weekday-thu', 'weekday-fri', 'weekday-sat'];
-
-      return {
-        dayClass: weekdayClasses[dayOfWeek]
+      const picker = document.getElementById('booking-system');
+      const bookingData = {
+        [getIsoDateFromToday(2)]: { isAvailable: true, price: 180 },
+        [getIsoDateFromToday(3)]: { isAvailable: true, price: 180 },
+        [getIsoDateFromToday(9)]: { isAvailable: true, price: 220 },
+        [getIsoDateFromToday(10)]: { isAvailable: true, price: 220 },
+        [getIsoDateFromToday(16)]: { isBooked: true },
+        [getIsoDateFromToday(17)]: { isBooked: true },
+        [getIsoDateFromToday(23)]: { isAvailable: true, price: 190 },
+        [getIsoDateFromToday(24)]: { isAvailable: true, price: 190 },
       };
-    };
-  }
 
-  // Example 5: Mixed slots and callbacks
-  const callbackMixed = document.getElementById('callback-mixed');
-  if (callbackMixed) {
-    // Define some cloudy weekend dates around today
-    const cloudyDates = [dayOffset(-12), dayOffset(-11), dayOffset(-5), dayOffset(2), dayOffset(3)];
+      // Booked dates are disabled. Use the local date as the key: date.toISOString() is UTC.
+      picker.getDateMetadataCallback = ({ date }) =>
+        bookingData[getIsoDate(date)]?.isBooked ? { isDayDisabled: true } : null;
 
-    callbackMixed.renderDayContentCallback = (data) => {
-      if (data.isWeekend) {
-        // Show cloudy on specific dates, sunny on others
-        if (cloudyDates.includes(data.dateString)) {
-          return '☁️';
+      picker.getCustomStylesCallback = () => `
+        .booking-day { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .booking-day__label { font-size: 10px; font-weight: 600; color: var(--drp-message-success-color); }
+        .booking-day__label--booked { color: var(--drp-message-danger-color); }
+      `;
+      picker.renderDayCallback = (data) => {
+        const container = document.createElement('div');
+        container.className = 'booking-day';
+        const dayNumber = document.createElement('strong');
+        dayNumber.textContent = data.dayNumber;
+        container.appendChild(dayNumber);
+
+        const info = bookingData[data.dateString];
+        if (info) {
+          const label = document.createElement('span');
+          label.className = `booking-day__label${info.isBooked ? ' booking-day__label--booked' : ''}`;
+          label.textContent = info.isBooked ? 'Booked' : `$${info.price}`;
+          container.appendChild(label);
         }
-        return '☀️';
-      }
-      return null;
-    };
-  }
+        return container;
+      };
 
-  // Example 6: Booking system
-  const bookingSystem = document.getElementById('booking-system');
-  if (bookingSystem) {
-    const bookingData = {
-      [dayOffset(2)]:  { available: true,  price: 180, booked: false },
-      [dayOffset(3)]:  { available: true,  price: 180, booked: false },
-      [dayOffset(9)]:  { available: true,  price: 220, booked: false },
-      [dayOffset(10)]: { available: true,  price: 220, booked: false },
-      [dayOffset(16)]: { available: false, price: 0,   booked: true  },
-      [dayOffset(17)]: { available: false, price: 0,   booked: true  },
-      [dayOffset(23)]: { available: true,  price: 190, booked: false },
-      [dayOffset(24)]: { available: true,  price: 190, booked: false }
-    };
-
-    // Disable booked dates
-    bookingSystem.getDateMetadataCallback = ({ date }) => {
-      const dateStr = toLocalISO(date);
-      const info = bookingData[dateStr];
-
-      if (info && info.booked) {
-        return {
-          isDayDisabled: true
-        };
-      }
-      return null;
-    };
-
-    bookingSystem.renderDayCallback = (data) => {
-      const info = bookingData[data.dateString];
-
-      const container = document.createElement('div');
-      container.style.display = 'flex';
-      container.style.flexDirection = 'column';
-      container.style.alignItems = 'center';
-      container.style.gap = '2px';
-
-      const dayNum = document.createElement('strong');
-      dayNum.textContent = data.dayNumber;
-      container.appendChild(dayNum);
-
-      if (info) {
-        const label = document.createElement('span');
-        label.style.fontSize = '10px';
-        label.style.fontWeight = '600';
-
-        if (info.booked) {
-          label.textContent = 'Booked';
-          label.style.color = 'var(--kmwc-danger-color)';
-        } else if (info.available) {
-          label.textContent = `$${info.price}`;
-          label.style.color = 'var(--kmwc-success-color)';
-        }
-
-        container.appendChild(label);
-      }
-
-      return container;
-    };
-
-    // Show booking details on selection
-    bookingSystem.addEventListener('change', (event) => {
-      const info = document.getElementById('booking-info');
+      // The stay's total, on each pick.
       const details = document.getElementById('booking-details');
-
-      if (event.detail.dateRange) {
-        const start = event.detail.dateRange.start;
-        const end = event.detail.dateRange.end;
+      picker.addEventListener('change', (event) => {
+        const range = event.detail.dateRange;
+        if (!range) return;
         let totalPrice = 0;
         let availableDays = 0;
-
-        // Calculate total
-        const current = new Date(start);
-        while (current <= end) {
-          const dateStr = toLocalISO(current);
-          const dayInfo = bookingData[dateStr];
-          if (dayInfo && dayInfo.available) {
+        for (const current = new Date(range.start); current <= range.end; current.setDate(current.getDate() + 1)) {
+          const dayInfo = bookingData[getIsoDate(current)];
+          if (dayInfo?.isAvailable) {
             totalPrice += dayInfo.price;
             availableDays++;
           }
-          current.setDate(current.getDate() + 1);
         }
-
-        info.style.display = 'block';
-        details.innerHTML = `
-          <div>Check-in: ${start.toLocaleDateString()}</div>
-          <div>Check-out: ${end.toLocaleDateString()}</div>
-          <div>Available nights: ${availableDays}</div>
-          <div style="margin-top: 0.5rem; font-size: 1.25rem; color: var(--kmwc-success-color);">
-            <strong>Total: $${totalPrice}</strong>
-          </div>
-        `;
-      }
-    });
-  }
-</script>
+        details.textContent = [
+          `Check-in:         ${range.start.toLocaleDateString()}`,
+          `Check-out:        ${range.end.toLocaleDateString()}`,
+          `Available nights: ${availableDays}`,
+          `Total:            $${totalPrice}`,
+        ].join('\n');
+      });
+    </script>
+  </kmwc-demo>
+</div>
