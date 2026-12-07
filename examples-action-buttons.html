@@ -26,60 +26,32 @@
   <h2>AB01 · Button & Summary Visibility Control</h2>
   <p>Use attributes to show/hide built-in buttons (Today, Clear, Apply) and the range-mode days/nights summary.</p>
 
-  <div class="grid">
+  <kmwc-demo>
+    <div class="grid">
     <div class="form-group">
-      <label>No Buttons (stays open after a pick)</label>
+      <label for="ab01-none">No Buttons (stays open after a pick)</label>
       <small>close-on-select="false" show-today-button="false" show-clear-button="false"</small>
-      <web-daterangepicker
-        selection-mode="range"
-        close-on-select="false"
-        show-today-button="false"
-        show-clear-button="false">
-      </web-daterangepicker>
+      <web-daterangepicker id="ab01-none" selection-mode="range" close-on-select="false"
+        show-today-button="false" show-clear-button="false"></web-daterangepicker>
     </div>
-
     <div class="form-group">
-      <label>Only Clear Button</label>
+      <label for="ab01-clear">Only Clear Button</label>
       <small>show-today-button="false" (Apply is off by default in selection mode)</small>
-      <web-daterangepicker
-        selection-mode="range"
-        show-today-button="false">
-      </web-daterangepicker>
+      <web-daterangepicker id="ab01-clear" selection-mode="range" show-today-button="false"></web-daterangepicker>
     </div>
-
     <div class="form-group">
-      <label>Only Apply Button</label>
-      <small>commit-mode="apply" show-today-button="false" show-clear-button="false"</small>
-      <web-daterangepicker
-        selection-mode="range"
-        commit-mode="apply"
-        show-today-button="false"
-        show-clear-button="false">
-      </web-daterangepicker>
+      <label for="ab01-apply">Only Apply Button</label>
+      <small>commit-mode="apply" show-today-button="false" show-clear-button="false" — Apply is driven by commit-mode, not a flag of its own</small>
+      <web-daterangepicker id="ab01-apply" selection-mode="range" commit-mode="apply"
+        show-today-button="false" show-clear-button="false"></web-daterangepicker>
     </div>
-
     <div class="form-group">
-      <label>No Summary (Range Mode)</label>
+      <label for="ab01-no-summary">No Summary (Range Mode)</label>
       <small>show-summary="false" — hides the days/nights count line entirely (no empty-div jump)</small>
-      <web-daterangepicker
-        selection-mode="range"
-        show-summary="false">
-      </web-daterangepicker>
+      <web-daterangepicker id="ab01-no-summary" selection-mode="range" show-summary="false"></web-daterangepicker>
     </div>
-  </div>
-
-  <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>// HTML attributes control built-in button visibility.
-// The Apply button is driven by commit-mode="apply" (not a separate flag).
-&lt;web-daterangepicker
-show-today-button="false"
-show-clear-button="false"
-commit-mode="manual"&gt;
-&lt;/web-daterangepicker&gt;
-
-// Range mode: hide the days/nights summary block entirely
-&lt;web-daterangepicker
-selection-mode="range"
-show-summary="false"&gt;&lt;/web-daterangepicker&gt;</code></pre></div>
+    </div>
+  </kmwc-demo>
 </div>
 
 <!-- 1b. Modal Display Mode -->
@@ -87,57 +59,37 @@ show-summary="false"&gt;&lt;/web-daterangepicker&gt;</code></pre></div>
   <h2>AB02 · Modal Presentation (centered overlay)</h2>
   <p>Set <code>presentation="modal"</code> on a floating picker to render the calendar as a centered overlay with a backdrop scrim instead of anchoring to the input. Helpful on small screens where multi-month layouts horizontally overflow.</p>
 
-  <div class="grid">
-    <div class="form-group">
-      <label>Single-month modal</label>
-      <small>presentation="modal" — click input or button to open</small>
-      <web-daterangepicker
-        id="modal-single"
-        selection-mode="range"
-        presentation="modal">
-      </web-daterangepicker>
-      <button class="mt-1" onclick="document.querySelector('#modal-single').isOpen = true">Open modal</button>
+  <kmwc-demo>
+    <div class="controls">
+    <button type="button" data-kmwc-call="modal-single: isOpen = true">Open the single-month modal</button>
+    <button type="button" data-kmwc-call="modal-multi: isOpen = true">Open the multi-month modal</button>
+    <button type="button" data-kmwc-call="modal-grid: isOpen = true">Open the grid modal</button>
     </div>
-
+    <div class="grid">
     <div class="form-group">
-      <label>Multi-month modal (3 columns)</label>
+      <label for="modal-single">Single-month modal</label>
+      <small>presentation="modal" — click the input or the button to open</small>
+      <web-daterangepicker id="modal-single" selection-mode="range" presentation="modal"></web-daterangepicker>
+    </div>
+    <div class="form-group">
+      <label for="modal-multi">Multi-month modal (3 columns)</label>
       <small>visible-month-count="3" — would overflow horizontally on mobile in floating mode; in modal it fits and scrolls vertically</small>
-      <web-daterangepicker
-        id="modal-multi"
-        selection-mode="range"
-        presentation="modal"
-        visible-month-count="3">
-      </web-daterangepicker>
-      <button class="mt-1" onclick="document.querySelector('#modal-multi').isOpen = true">Open modal</button>
+      <web-daterangepicker id="modal-multi" selection-mode="range" presentation="modal" visible-month-count="3"></web-daterangepicker>
     </div>
-
     <div class="form-group">
-      <label>Grid modal (2×3)</label>
+      <label for="modal-grid">Grid modal (2×3)</label>
       <small>month-layout="grid" grid-rows="2" grid-columns="3" — six months in a centered grid</small>
-      <web-daterangepicker
-        id="modal-grid"
-        selection-mode="range"
-        presentation="modal"
-        visible-month-count="6"
-        month-layout="grid"
-        grid-rows="2"
-        grid-columns="3"
-        enable-unified-navigation="true">
-      </web-daterangepicker>
-      <button class="mt-1" onclick="document.querySelector('#modal-grid').isOpen = true">Open modal</button>
+      <web-daterangepicker id="modal-grid" selection-mode="range" presentation="modal" visible-month-count="6"
+        month-layout="grid" grid-rows="2" grid-columns="3" enable-unified-navigation="true"></web-daterangepicker>
     </div>
-
     <div class="form-group">
-      <label>Modal on phones too (responsive rule)</label>
+      <label for="modal-auto">Modal on phones too (responsive rule)</label>
       <small>responsive=&#39;{"device":{"mobile":{"presentation":"modal"}}}&#39; — the default <code>auto</code> ladder (desktop popover, tablet modal), but a modal instead of the full-screen sheet on phones</small>
-      <web-daterangepicker
-        id="modal-auto"
-        selection-mode="range"
-        responsive='{"device":{"mobile":{"presentation":"modal"}}}'
-        visible-month-count="2">
-      </web-daterangepicker>
+      <web-daterangepicker id="modal-auto" selection-mode="range" visible-month-count="2"
+        responsive='{"device":{"mobile":{"presentation":"modal"}}}'></web-daterangepicker>
     </div>
-  </div>
+    </div>
+  </kmwc-demo>
 
   <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>// Centered overlay with backdrop — close via Apply, Escape, or backdrop click
 &lt;web-daterangepicker
@@ -158,72 +110,50 @@ document.querySelector('#picker').isOpen = true;
   <h2>AB03 · Commit Mode (when the pick commits &amp; the calendar closes)</h2>
   <p>The <code>commit-mode</code> attribute governs how a selection is <strong>committed</strong> (written to the input, <code>select</code> / <code>change</code> fired). Closing is a separate axis: <code>close-on-select</code>, <code>close-on-outside-click</code> and <code>close-on-scroll</code>; Escape and <code>close()</code> always close, and closing discards a staged (not yet applied) pick.</p>
 
-  <div class="grid">
+  <kmwc-demo>
+    <div class="grid">
     <div class="form-group">
-      <label>commit-mode="manual" (App-Driven)</label>
+      <label for="commit-manual">commit-mode="manual" (App-Driven)</label>
       <small>Picks are only staged — nothing is written until the app calls <code>commit()</code> (here the custom "Done" button). No built-in Apply button; an outside click doesn't close (Escape does, discarding the staged pick)</small>
       <div class="field-row">
-        <web-daterangepicker
-          class="field-grow"
-          id="commit-manual"
-          selection-mode="range"
-          commit-mode="manual"
-          show-today-button="false"
-          show-clear-button="false">
-        </web-daterangepicker>
-        <button class="btn-danger clear-btn" onclick="clearPicker('commit-manual')" title="Clear selection">&times;</button>
+        <web-daterangepicker class="field-grow" id="commit-manual" selection-mode="range" commit-mode="manual"
+          show-today-button="false" show-clear-button="false"></web-daterangepicker>
+        <button type="button" class="btn-danger clear-btn" title="Clear selection" data-kmwc-call="commit-manual: clearSelection()">&times;</button>
       </div>
     </div>
-
     <div class="form-group">
-      <label>commit-mode="selection" (Commit &amp; Close on Pick) - DEFAULT</label>
+      <label for="commit-selection">commit-mode="selection" (Commit &amp; Close on Pick) - DEFAULT</label>
       <small>Commits and closes when selection completes (click, drag-adjust). No Apply button. Multiple mode can't use this</small>
       <div class="field-row">
-        <web-daterangepicker
-          class="field-grow"
-          id="commit-selection"
-          selection-mode="range"
-          commit-mode="selection">
-        </web-daterangepicker>
-        <button class="btn-danger clear-btn" onclick="clearPicker('commit-selection')" title="Clear selection">&times;</button>
+        <web-daterangepicker class="field-grow" id="commit-selection" selection-mode="range" commit-mode="selection"></web-daterangepicker>
+        <button type="button" class="btn-danger clear-btn" title="Clear selection" data-kmwc-call="commit-selection: clearSelection()">&times;</button>
       </div>
     </div>
-
     <div class="form-group">
-      <label>commit-mode="selection" close-on-select="false" (booking.com flow)</label>
+      <label for="commit-booking">commit-mode="selection" close-on-select="false" (booking.com flow)</label>
       <small>Every completed pick is written immediately (select / change fire), but the calendar stays open so the guest can adjust the dates. Escape / outside click closes, keeping the value.</small>
       <div class="field-row">
-        <web-daterangepicker
-          class="field-grow"
-          id="commit-booking"
-          selection-mode="range"
-          visible-month-count="2"
-          commit-mode="selection"
-          close-on-select="false">
-        </web-daterangepicker>
-        <button class="btn-danger clear-btn" onclick="clearPicker('commit-booking')" title="Clear selection">&times;</button>
+        <web-daterangepicker class="field-grow" id="commit-booking" selection-mode="range" visible-month-count="2"
+          commit-mode="selection" close-on-select="false"></web-daterangepicker>
+        <button type="button" class="btn-danger clear-btn" title="Clear selection" data-kmwc-call="commit-booking: clearSelection()">&times;</button>
       </div>
     </div>
-
     <div class="form-group">
-      <label>commit-mode="apply" (Apply Button Commits)</label>
+      <label for="commit-apply">commit-mode="apply" (Apply Button Commits)</label>
       <small>Shows an Apply button; the selection is staged until Apply is clicked, which commits and closes</small>
       <div class="field-row">
-        <web-daterangepicker
-          class="field-grow"
-          id="commit-apply"
-          selection-mode="range"
-          commit-mode="apply">
-        </web-daterangepicker>
-        <button class="btn-danger clear-btn" onclick="clearPicker('commit-apply')" title="Clear selection">&times;</button>
+        <web-daterangepicker class="field-grow" id="commit-apply" selection-mode="range" commit-mode="apply"></web-daterangepicker>
+        <button type="button" class="btn-danger clear-btn" title="Clear selection" data-kmwc-call="commit-apply: clearSelection()">&times;</button>
       </div>
     </div>
-  </div>
-
-  <div class="code-block" data-language="html"><pre><code>// Commit modes: 'selection' (default), 'apply', 'manual'
-&lt;web-daterangepicker commit-mode="selection"&gt;&lt;/web-daterangepicker&gt;
-&lt;web-daterangepicker commit-mode="apply"&gt;&lt;/web-daterangepicker&gt;
-&lt;web-daterangepicker commit-mode="manual"&gt;&lt;/web-daterangepicker&gt;</code></pre></div>
+    </div>
+    <script type="module" data-kmwc-show>
+      // commit-mode="manual": the app commits — here a custom "Done" button.
+      document.getElementById('commit-manual').actionButtons = [
+      { id: 'done', text: 'Done', onClick: ({ controller }) => controller.commit() },
+      ];
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- 3. Custom Preset Buttons -->
@@ -231,52 +161,42 @@ document.querySelector('#picker').isOpen = true;
   <h2>AB04 · Custom Preset Buttons (JavaScript)</h2>
   <p>Add custom buttons with preset date ranges using the JavaScript API.</p>
 
-  <div class="form-group">
-    <label>Date Picker with Preset Shortcuts</label>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="preset-picker">Date Picker with Preset Shortcuts</label>
     <small>Buttons: Last Week, Next Week, Next Month</small>
     <web-daterangepicker id="preset-picker" selection-mode="range"></web-daterangepicker>
-  </div>
+    </div>
+    <script type="module" data-kmwc-show>
+      // Monday-to-Sunday weeks; element = the <web-daterangepicker> host.
+      const getMonday = (weeksFromThisWeek) => {
+      const monday = new Date();
+      monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) + weeksFromThisWeek * 7);
+      return monday;
+      };
+      const getWeek = (weeksFromThisWeek) => {
+      const start = getMonday(weeksFromThisWeek);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      return { start, end };
+      };
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.querySelector('#preset-picker');
-
-// Define custom action buttons with preset date ranges
-picker.actionButtons = [
-{
-  id: 'last-week',
-  text: 'Last Week',
-  onClick: ({ element }) => {
-    const end = new Date();
-    const start = new Date();
-    start.setDate(end.getDate() - 7);
-    // element = the &lt;web-daterangepicker&gt; host
-    element.selectedRanges = [{ start: start, end: end }];
-  }
-},
-{
-  id: 'next-week',
-  text: 'Next Week',
-  onClick: ({ element }) => {
-    const start = new Date();
-    const end = new Date();
-    end.setDate(start.getDate() + 7);
-    // element = the &lt;web-daterangepicker&gt; host
-    element.selectedRanges = [{ start: start, end: end }];
-  }
-},
-{
-  id: 'next-month',
-  text: 'Next Month',
-  onClick: ({ element }) => {
-    const start = new Date();
-    const end = new Date();
-    end.setMonth(end.getMonth() + 1);
-    // element = the &lt;web-daterangepicker&gt; host
-    element.selectedRanges = [{ start: start, end: end }];
-  }
-},
-{ action: 'clear', text: 'Clear' },
-{ action: 'apply', text: 'Apply' }
-];</code></pre></div>
+      document.getElementById('preset-picker').actionButtons = [
+      { id: 'last-week', text: 'Last Week', onClick: ({ element }) => { element.selectedRanges = [getWeek(-1)]; } },
+      { id: 'next-week', text: 'Next Week', onClick: ({ element }) => { element.selectedRanges = [getWeek(1)]; } },
+      {
+        id: 'next-month',
+        text: 'Next Month',
+        onClick: ({ element }) => {
+          const today = new Date();
+          element.selectedRanges = [{ start: new Date(today.getFullYear(), today.getMonth() + 1, 1), end: new Date(today.getFullYear(), today.getMonth() + 2, 0) }];
+        },
+      },
+      { action: 'clear', text: 'Clear' },
+      { action: 'apply', text: 'Apply' },
+      ];
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- 4. Multiple Selection Mode -->
@@ -284,26 +204,29 @@ picker.actionButtons = [
   <h2>AB05 · Multiple Selection Mode</h2>
   <p>Allow selecting multiple individual dates or ranges programmatically.</p>
 
-  <div class="form-group">
-    <label>Multiple Date Selection</label>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="multi-picker">Multiple Date Selection</label>
     <small>Click dates to toggle selection (selection-mode="multiple")</small>
-    <web-daterangepicker
-      id="multi-picker"
-      selection-mode="multiple"
-      positioning-mode="inline"
-      visible-month-count="2">
-    </web-daterangepicker>
-    <div class="log-panel mt-1" id="multi-output">No selections yet</div>
-  </div>
-
-  <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>// Multiple mode: click dates to toggle selection
-&lt;web-daterangepicker
-selection-mode="multiple"&gt;
-&lt;/web-daterangepicker&gt;
-
-// Get selected dates/ranges
-const dates = picker.selectedDates;    // Individual dates
-const ranges = picker.selectedRanges;  // Date ranges</code></pre></div>
+    <web-daterangepicker id="multi-picker" selection-mode="multiple" positioning-mode="inline" visible-month-count="2"></web-daterangepicker>
+    </div>
+    <div class="output">
+    <div class="output-label"><code>selectedDates</code> / <code>selectedRanges</code>:</div>
+    <pre id="multi-output">No selections yet</pre>
+    </div>
+    <script type="module" data-kmwc-show>
+      const picker = document.getElementById('multi-picker');
+      const output = document.getElementById('multi-output');
+      picker.addEventListener('change', () => {
+      const dates = picker.selectedDates;    // individual dates
+      const ranges = picker.selectedRanges;  // date ranges
+      const lines = [];
+      if (dates.length) lines.push(`Selected Dates: ${dates.map((date) => date.toLocaleDateString()).join(', ')}`);
+      if (ranges.length) lines.push(`Selected Ranges: ${ranges.map((range) => `${range.start.toLocaleDateString()} - ${range.end.toLocaleDateString()}`).join(', ')}`);
+      output.textContent = lines.join('\n') || 'No selections yet';
+      });
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- 5. External Button Control -->
@@ -311,47 +234,68 @@ const ranges = picker.selectedRanges;  // Date ranges</code></pre></div>
   <h2>AB06 · External Button Control (Programmatic API)</h2>
   <p>Control the picker from external buttons using reactive properties.</p>
 
-  <div class="form-group">
-    <label>Picker Controlled by External Buttons</label>
-    <small>Use the buttons below to set ranges programmatically</small>
-
-    <div class="controls">
-      <button onclick="setToday()">Today</button>
-      <button onclick="setYesterday()">Yesterday</button>
-      <button onclick="setLastWeek()">Last 7 Days</button>
-      <button onclick="setThisMonth()">This Month</button>
-      <button onclick="setLastMonth()">Last Month</button>
-      <button onclick="setQuarter()">This Quarter</button>
-      <button class="btn-secondary" onclick="clearExternal()">Clear</button>
+  <kmwc-demo>
+    <div class="controls" id="external-presets">
+    <button type="button" data-preset="today">Today</button>
+    <button type="button" data-preset="yesterday">Yesterday</button>
+    <button type="button" data-preset="last-7-days">Last 7 Days</button>
+    <button type="button" data-preset="this-month">This Month</button>
+    <button type="button" data-preset="last-month">Last Month</button>
+    <button type="button" data-preset="this-quarter">This Quarter</button>
+    <button type="button" class="btn-secondary" data-preset="clear"><code>clearSelection()</code></button>
     </div>
+    <div class="form-group">
+    <label for="external-picker">Picker Controlled by External Buttons</label>
+    <web-daterangepicker id="external-picker" selection-mode="range" positioning-mode="inline" visible-month-count="2"></web-daterangepicker>
+    </div>
+    <div class="output">
+    <div class="output-label">Selection:</div>
+    <pre id="external-output">No selection</pre>
+    </div>
+    <script type="module" data-kmwc-show>
+      const picker = document.getElementById('external-picker');
+      const output = document.getElementById('external-output');
 
-    <web-daterangepicker
-      id="external-picker"
-      selection-mode="range"
-      positioning-mode="inline"
-      visible-month-count="2">
-    </web-daterangepicker>
+      // Each preset button sets the range through the selectedRanges property.
+      const getPresetRange = (preset) => {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const day = now.getDate();
+      switch (preset) {
+        case 'today': return { start: now, end: now };
+        case 'yesterday': return { start: new Date(year, month, day - 1), end: new Date(year, month, day - 1) };
+        case 'last-7-days': return { start: new Date(year, month, day - 6), end: now };
+        case 'this-month': return { start: new Date(year, month, 1), end: new Date(year, month + 1, 0) };
+        case 'last-month': return { start: new Date(year, month - 1, 1), end: new Date(year, month, 0) };
+        case 'this-quarter': {
+          const quarterStart = Math.floor(month / 3) * 3;
+          return { start: new Date(year, quarterStart, 1), end: new Date(year, quarterStart + 3, 0) };
+        }
+      }
+      };
+      // The read-out: the range and its day count.
+      const renderSelection = () => {
+      const { selectedStartDate: start, selectedEndDate: end } = picker;
+      if (start && end) {
+        const days = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+        output.textContent = `Selected: ${start.toLocaleDateString()} - ${end.toLocaleDateString()} (${days} days)`;
+      } else {
+        output.textContent = start ? `Start: ${start.toLocaleDateString()} (select end date)` : 'No selection';
+      }
+      };
+      picker.addEventListener('change', renderSelection);   // a pick in the calendar
 
-    <div class="log-panel mt-1" id="external-output">No selection</div>
-  </div>
-
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>// Programmatic control via web component properties
-const picker = document.querySelector('#external-picker');
-
-// Set a single range programmatically
-const start = new Date('2025-01-01');
-const end = new Date('2025-01-31');
-picker.selectedRanges = [{ start, end }];
-
-// Set multiple ranges (for multiple mode)
-picker.selectedRanges = [
-{ start: new Date('2025-01-01'), end: new Date('2025-01-07') },
-{ start: new Date('2025-01-15'), end: new Date('2025-01-21') }
-];
-
-// Control calendar visibility
-picker.isOpen = true;  // Open the calendar
-picker.isOpen = false; // Close the calendar</code></pre></div>
+      // Assigning selectedRanges (or clearSelection()) fires no change event — the presets re-render the read-out themselves.
+      document.getElementById('external-presets').addEventListener('click', (event) => {
+      const preset = event.target.closest('[data-preset]')?.dataset.preset;
+      if (!preset) return;
+      if (preset === 'clear') picker.clearSelection();
+      else picker.selectedRanges = [getPresetRange(preset)];
+      renderSelection();
+      });
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- 6. Conditional Button Visibility -->
@@ -359,27 +303,26 @@ picker.isOpen = false; // Close the calendar</code></pre></div>
   <h2>AB07 · Conditional Button Visibility (JavaScript)</h2>
   <p>Show/hide buttons based on picker state using the <code>getIsVisibleCallback</code> function.</p>
 
-  <div class="form-group">
-    <label>Context-Aware Buttons</label>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="conditional-picker">Context-Aware Buttons</label>
     <small>Apply button only shows when a range is selected (calendar stays open with commit-mode="apply")</small>
-    <web-daterangepicker
-      id="conditional-picker"
-      selection-mode="range"
-      commit-mode="apply"></web-daterangepicker>
-  </div>
-
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.querySelector('#conditional-picker');
-
-picker.actionButtons = [
-{ action: 'today', text: 'Today' },
-{ action: 'clear', text: 'Clear' },
-{
-  action: 'apply',
-  text: 'Apply',
-  // Only show Apply when both dates are selected
-  getIsVisibleCallback: ({ element }) => element.selectedStartDate && element.selectedEndDate
-}
-];</code></pre></div>
+    <web-daterangepicker id="conditional-picker" selection-mode="range" commit-mode="apply"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      const picker = document.getElementById('conditional-picker');
+      picker.actionButtons = [
+      { action: 'today', text: 'Today' },
+      { action: 'clear', text: 'Clear' },
+      {
+        action: 'apply',
+        text: 'Apply',
+        // Only show Apply when both dates are selected
+        getIsVisibleCallback: ({ element }) => Boolean(element.selectedStartDate && element.selectedEndDate),
+      },
+      ];
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- 7. Dynamic Disabled State -->
@@ -387,32 +330,31 @@ picker.actionButtons = [
   <h2>AB08 · Dynamic Disabled State (getIsDisabledCallback)</h2>
   <p>Enable/disable buttons dynamically based on picker state.</p>
 
-  <div class="form-group">
-    <label>State-Aware Button Disabling</label>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="disabled-picker">State-Aware Button Disabling</label>
     <small>Apply disabled until both dates selected, Clear disabled when no selection</small>
-    <web-daterangepicker
-      id="disabled-picker"
-      selection-mode="range"
-      commit-mode="manual"></web-daterangepicker>
-  </div>
-
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.querySelector('#disabled-picker');
-
-picker.actionButtons = [
-{ action: 'today', text: 'Today' },
-{
-  action: 'clear',
-  text: 'Clear',
-  // Disable Clear when nothing is selected
-  getIsDisabledCallback: ({ element }) => !element.selectedStartDate && !element.selectedEndDate
-},
-{
-  action: 'apply',
-  text: 'Apply',
-  // Disable Apply until both dates are selected
-  getIsDisabledCallback: ({ element }) => !element.selectedStartDate || !element.selectedEndDate
-}
-];</code></pre></div>
+    <web-daterangepicker id="disabled-picker" selection-mode="range" commit-mode="manual"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      const picker = document.getElementById('disabled-picker');
+      picker.actionButtons = [
+      { action: 'today', text: 'Today' },
+      {
+        action: 'clear',
+        text: 'Clear',
+        // Disable Clear when nothing is selected
+        getIsDisabledCallback: ({ element }) => !element.selectedStartDate && !element.selectedEndDate,
+      },
+      {
+        action: 'apply',
+        text: 'Apply',
+        // Disable Apply until both dates are selected
+        getIsDisabledCallback: ({ element }) => !element.selectedStartDate || !element.selectedEndDate,
+      },
+      ];
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- 8. Dynamic Button Text -->
@@ -420,39 +362,36 @@ picker.actionButtons = [
   <h2>AB09 · Dynamic Button Text (getTextCallback)</h2>
   <p>Change button text dynamically based on picker state.</p>
 
-  <div class="form-group">
-    <label>Dynamic Text Updates</label>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="text-picker">Dynamic Text Updates</label>
     <small>Apply button shows day count, Clear shows what will be cleared</small>
-    <web-daterangepicker
-      id="text-picker"
-      selection-mode="range"
-      commit-mode="manual"></web-daterangepicker>
-  </div>
+    <web-daterangepicker id="text-picker" selection-mode="range" commit-mode="manual"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      const getDayCount = ({ selectedStartDate: start, selectedEndDate: end }) => Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.querySelector('#text-picker');
-
-picker.actionButtons = [
-{ action: 'today', text: 'Today' },
-{
-  action: 'clear',
-  text: 'Clear',
-  // Show what will be cleared
-  getTextCallback: ({ element }) => {
-    if (!element.selectedStartDate) return 'Clear';
-    return 'Clear Selection';
-  }
-},
-{
-  action: 'apply',
-  text: 'Apply',
-  // Show day count when range is selected
-  getTextCallback: ({ element }) => {
-    if (!element.selectedStartDate || !element.selectedEndDate) return 'Apply';
-    const days = Math.floor((element.selectedEndDate - element.selectedStartDate) / (1000*60*60*24)) + 1;
-    return `Apply (${days} day${days !== 1 ? 's' : ''})`;
-  }
-}
-];</code></pre></div>
+      const picker = document.getElementById('text-picker');
+      picker.actionButtons = [
+      { action: 'today', text: 'Today' },
+      {
+        action: 'clear',
+        text: 'Clear',
+        getTextCallback: ({ element }) => (element.selectedStartDate ? 'Clear Selection' : 'Clear'),
+      },
+      {
+        action: 'apply',
+        text: 'Apply',
+        // The day count once the range is complete
+        getTextCallback: ({ element }) => {
+          if (!element.selectedStartDate || !element.selectedEndDate) return 'Apply';
+          const days = getDayCount(element);
+          return `Apply (${days} day${days !== 1 ? 's' : ''})`;
+        },
+      },
+      ];
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- 9. Dynamic CSS Classes -->
@@ -460,60 +399,39 @@ picker.actionButtons = [
   <h2>AB10 · Dynamic CSS Classes (getClassCallback)</h2>
   <p>Apply dynamic CSS classes to buttons based on picker state. Callback can return a single string or array of strings.</p>
 
-  <div class="form-group">
-    <label>Dynamic Styling</label>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="css-picker">Dynamic Styling</label>
     <small>Apply button changes color based on completion, Clear button becomes red when selection exists</small>
-    <web-daterangepicker
-      id="css-picker"
-      selection-mode="range"
-      commit-mode="apply"></web-daterangepicker>
-  </div>
+    <web-daterangepicker id="css-picker" selection-mode="range" commit-mode="apply"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      const picker = document.getElementById('css-picker');
+      picker.actionButtons = [
+      { action: 'today', text: 'Today' },
+      {
+        action: 'clear',
+        text: 'Clear',
+        cssClass: 'clear-button',
+        // An array of classes
+        getClassCallback: ({ element }) => (element.selectedStartDate || element.selectedEndDate ? ['clear-button', 'danger'] : ['clear-button']),
+      },
+      {
+        action: 'apply',
+        text: 'Apply',
+        // A single class
+        getClassCallback: ({ element }) => (element.selectedStartDate && element.selectedEndDate ? 'apply-ready' : 'apply-waiting'),
+      },
+      ];
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>// Define action buttons with dynamic classes
-const picker = document.querySelector('#css-picker');
-
-picker.actionButtons = [
-{ action: 'today', text: 'Today' },
-{
-  action: 'clear',
-  text: 'Clear',
-  cssClass: 'clear-button',
-  // Return array of classes
-  getClassCallback: ({ element }) => {
-    const classes = ['clear-button'];
-    if (element.selectedStartDate || element.selectedEndDate) {
-      classes.push('danger');
-    }
-    return classes;
-  }
-},
-{
-  action: 'apply',
-  text: 'Apply',
-  // Return single string based on validation
-  getClassCallback: ({ element }) => {
-    const hasComplete = element.selectedStartDate && element.selectedEndDate;
-    return hasComplete ? 'apply-ready' : 'apply-waiting';
-  }
-}
-];
-
-// Inject custom styles into Shadow DOM
-picker.getCustomStylesCallback = () => `
-.apply-ready {
-  background: var(--drp-message-success-color) !important;
-  color: var(--drp-message-success-bg) !important;
-  font-weight: 600 !important;
-}
-.apply-waiting {
-  background: var(--drp-primary-bg) !important;
-  color: var(--drp-text-secondary) !important;
-}
-.danger {
-  background: var(--drp-message-danger-color) !important;
-  color: var(--drp-message-danger-bg) !important;
-}
-`;</code></pre></div>
+      // The classes' CSS goes into the shadow DOM.
+      picker.getCustomStylesCallback = () => `
+      .apply-ready { background: var(--drp-message-success-color) !important; color: var(--drp-message-success-bg) !important; font-weight: 600 !important; }
+      .apply-waiting { background: var(--drp-primary-bg) !important; color: var(--drp-text-secondary) !important; }
+      .danger { background: var(--drp-message-danger-color) !important; color: var(--drp-message-danger-bg) !important; }
+      `;
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- 10. Dynamic Tooltips -->
@@ -521,53 +439,39 @@ picker.getCustomStylesCallback = () => `
   <h2>AB11 · Dynamic Tooltips (getTooltipCallback)</h2>
   <p>Show contextual tooltips that change based on picker state. Hover over buttons to see dynamic tooltips.</p>
 
-  <div class="form-group">
-    <label>Context-Aware Tooltips</label>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="tooltip-picker">Context-Aware Tooltips</label>
     <small>Tooltips update based on selection state and provide helpful context</small>
-    <web-daterangepicker
-      id="tooltip-picker"
-      selection-mode="range"
-      commit-mode="apply"></web-daterangepicker>
-  </div>
+    <web-daterangepicker id="tooltip-picker" selection-mode="range" commit-mode="apply"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      const getDayCount = ({ selectedStartDate: start, selectedEndDate: end }) => Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.querySelector('#tooltip-picker');
-
-picker.actionButtons = [
-{
-  action: 'today',
-  text: 'Today',
-  tooltip: 'Jump to today',
-  // Dynamic tooltip shows actual date
-  getTooltipCallback: ({ element }) => {
-    const today = new Date();
-    return `Set to ${today.toLocaleDateString()}`;
-  }
-},
-{
-  action: 'clear',
-  text: 'Clear',
-  tooltip: 'Clear selection',
-  // Show different message when nothing to clear
-  getTooltipCallback: ({ element }) => {
-    if (!element.selectedStartDate && !element.selectedEndDate) {
-      return 'No selection to clear';
-    }
-    return 'Clear the current date range';
-  }
-},
-{
-  action: 'apply',
-  text: 'Apply',
-  // Show validation help or day count
-  getTooltipCallback: ({ element }) => {
-    if (!element.selectedStartDate || !element.selectedEndDate) {
-      return 'Select both start and end dates';
-    }
-    const days = Math.floor((element.selectedEndDate - element.selectedStartDate) / (1000*60*60*24)) + 1;
-    return `Apply ${days}-day range`;
-  }
-}
-];</code></pre></div>
+      const picker = document.getElementById('tooltip-picker');
+      picker.actionButtons = [
+      {
+        action: 'today',
+        text: 'Today',
+        tooltip: 'Jump to today',
+        getTooltipCallback: () => `Set to ${new Date().toLocaleDateString()}`,   // the actual date
+      },
+      {
+        action: 'clear',
+        text: 'Clear',
+        tooltip: 'Clear selection',
+        getTooltipCallback: ({ element }) =>
+          (!element.selectedStartDate && !element.selectedEndDate ? 'No selection to clear' : 'Clear the current date range'),
+      },
+      {
+        action: 'apply',
+        text: 'Apply',
+        getTooltipCallback: ({ element }) =>
+          (!element.selectedStartDate || !element.selectedEndDate ? 'Select both start and end dates' : `Apply ${getDayCount(element)}-day range`),
+      },
+      ];
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- 11. Combined Features & Priority -->
@@ -584,46 +488,52 @@ picker.actionButtons = [
     • Tooltip: <code>getTooltipCallback → tooltip → ''</code>
   </div>
 
-  <div class="form-group">
-    <label>All Features Combined</label>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="priority-picker">All Features Combined</label>
     <small>Clear button uses all callbacks simultaneously, demonstrating callback priority</small>
-    <web-daterangepicker
-      id="priority-picker"
-      selection-mode="range"
-      commit-mode="apply"></web-daterangepicker>
-  </div>
+    <web-daterangepicker id="priority-picker" selection-mode="range" commit-mode="apply"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      const getDayCount = ({ selectedStartDate: start, selectedEndDate: end }) => Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.querySelector('#priority-picker');
+      const picker = document.getElementById('priority-picker');
+      const hasSelection = (element) => Boolean(element.selectedStartDate || element.selectedEndDate);
+      const isComplete = (element) => Boolean(element.selectedStartDate && element.selectedEndDate);
 
-picker.actionButtons = [
-{ action: 'today', text: 'Today' },
-{
-  action: 'clear',
-  text: 'Clear All',           // Overridden by getTextCallback
-  cssClass: 'base-clear',      // Overridden by getClassCallback
-  tooltip: 'Static tooltip',  // Overridden by getTooltipCallback
-  isVisible: true,            // Overridden by getIsVisibleCallback
-  isDisabled: false,          // Overridden by getIsDisabledCallback
+      picker.actionButtons = [
+      { action: 'today', text: 'Today' },
+      {
+        action: 'clear',
+        text: 'Clear All',          // overridden by getTextCallback
+        cssClass: 'base-clear',     // overridden by getClassCallback
+        tooltip: 'Static tooltip',  // overridden by getTooltipCallback
+        isVisible: true,            // overridden by getIsVisibleCallback
+        isDisabled: false,          // overridden by getIsDisabledCallback
+        // Callbacks take priority over static properties
+        getIsVisibleCallback: hasSelection,
+        getIsDisabledCallback: (ctx) => !hasSelection(ctx.element),
+        getTextCallback: ({ element }) => (hasSelection(element) ? 'Clear Selection' : 'Clear All'),
+        getClassCallback: ({ element }) => (hasSelection(element) ? 'danger' : 'base-clear'),
+        getTooltipCallback: ({ element }) => (hasSelection(element) ? 'Remove current selection' : 'Nothing to clear'),
+      },
+      {
+        action: 'apply',
+        text: 'Apply',
+        getTextCallback: ({ element }) => (isComplete(element) ? `Confirm ${getDayCount(element)} Days` : 'Apply'),
+        getClassCallback: ({ element }) => (isComplete(element) ? 'apply-ready' : 'apply-waiting'),
+        getTooltipCallback: ({ element }) => (isComplete(element) ? 'Confirm and close calendar' : 'Complete the date range first'),
+        getIsDisabledCallback: ({ element }) => !isComplete(element),
+      },
+      ];
 
-  // Callbacks take priority over static properties
-  getIsVisibleCallback: ({ element }) =>
-    element.selectedStartDate || element.selectedEndDate,
-  getIsDisabledCallback: ({ element }) =>
-    !element.selectedStartDate && !element.selectedEndDate,
-  getTextCallback: ({ element }) => {
-    const hasSelection = element.selectedStartDate || element.selectedEndDate;
-    return hasSelection ? 'Clear Selection' : 'Clear All';
-  },
-  getClassCallback: ({ element }) =>
-    (element.selectedStartDate || element.selectedEndDate) ? 'danger' : 'base-clear',
-  getTooltipCallback: ({ element }) => {
-    if (!element.selectedStartDate && !element.selectedEndDate) {
-      return 'Nothing to clear';
-    }
-    return 'Remove current selection';
-  }
-}
-];</code></pre></div>
+      picker.getCustomStylesCallback = () => `
+      .apply-ready { background: var(--drp-message-success-color) !important; color: var(--drp-message-success-bg) !important; font-weight: 600 !important; }
+      .apply-waiting { background: var(--drp-primary-bg) !important; color: var(--drp-text-secondary) !important; }
+      .danger { background: var(--drp-message-danger-color) !important; color: var(--drp-message-danger-bg) !important; }
+      `;
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- 12. Advanced Custom Actions -->
@@ -631,71 +541,66 @@ picker.actionButtons = [
   <h2>AB13 · Advanced Custom Actions (Business Use Cases)</h2>
   <p>Real-world examples of custom buttons for common business scenarios.</p>
 
-  <div class="form-group">
-    <label>Business Period Presets</label>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="advanced-picker">Business Period Presets</label>
     <small>Quick access to fiscal quarters, business weeks, and rolling periods</small>
-    <web-daterangepicker
-      id="advanced-picker"
-      selection-mode="range"
-      commit-mode="manual"></web-daterangepicker>
-  </div>
+    <web-daterangepicker id="advanced-picker" selection-mode="range" commit-mode="manual"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      const picker = document.getElementById('advanced-picker');
+      picker.actionButtons = [
+      {
+        id: 'last-business-week',
+        text: 'Last Business Week',
+        tooltip: 'Select Monday-Friday of last week',
+        onClick: ({ element }) => {
+          const lastMonday = new Date();
+          lastMonday.setDate(lastMonday.getDate() - ((lastMonday.getDay() + 6) % 7) - 7);
+          const lastFriday = new Date(lastMonday);
+          lastFriday.setDate(lastMonday.getDate() + 4);
+          element.selectedRanges = [{ start: lastMonday, end: lastFriday }];
+        },
+      },
+      {
+        id: 'this-quarter',
+        text: 'This Quarter',
+        tooltip: 'Select current fiscal quarter',
+        onClick: ({ element }) => {
+          const now = new Date();
+          const quarterStart = Math.floor(now.getMonth() / 3) * 3;
+          element.selectedRanges = [{ start: new Date(now.getFullYear(), quarterStart, 1), end: new Date(now.getFullYear(), quarterStart + 3, 0) }];
+        },
+      },
+      {
+        id: 'year-to-date',
+        text: 'Year to Date',
+        tooltip: 'From Jan 1 to today',
+        onClick: ({ element }) => {
+          const today = new Date();
+          element.selectedRanges = [{ start: new Date(today.getFullYear(), 0, 1), end: today }];
+        },
+      },
+      {
+        id: 'rolling-90-days',
+        text: 'Rolling 90 Days',
+        cssClass: 'rolling-period',
+        onClick: ({ element }) => {
+          const end = new Date();
+          const start = new Date();
+          start.setDate(end.getDate() - 89);
+          element.selectedRanges = [{ start, end }];
+        },
+      },
+      { action: 'clear', text: 'Clear' },
+      { action: 'apply', text: 'Apply' },
+      ];
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const picker = document.querySelector('#advanced-picker');
-
-picker.actionButtons = [
-{
-  id: 'last-business-week',
-  text: 'Last Business Week',
-  tooltip: 'Select Monday-Friday of last week',
-  onClick: ({ element }) => {
-    const today = new Date();
-    const dayOfWeek = today.getDay();
-    const daysToLastMonday = dayOfWeek === 0 ? 6 : dayOfWeek + 6;
-    const lastMonday = new Date(today);
-    lastMonday.setDate(today.getDate() - daysToLastMonday);
-    const lastFriday = new Date(lastMonday);
-    lastFriday.setDate(lastMonday.getDate() + 4);
-
-    element.selectedRanges = [{ start: lastMonday, end: lastFriday }];
-  }
-},
-{
-  id: 'this-quarter',
-  text: 'This Quarter',
-  tooltip: 'Select current fiscal quarter',
-  onClick: ({ element }) => {
-    const now = new Date();
-    const quarter = Math.floor(now.getMonth() / 3);
-    const start = new Date(now.getFullYear(), quarter * 3, 1);
-    const end = new Date(now.getFullYear(), quarter * 3 + 3, 0);
-
-    element.selectedRanges = [{ start: start, end: end }];
-  }
-},
-{
-  id: 'year-to-date',
-  text: 'Year to Date',
-  tooltip: 'From Jan 1 to today',
-  onClick: ({ element }) => {
-    const today = new Date();
-    const start = new Date(today.getFullYear(), 0, 1);
-
-    element.selectedRanges = [{ start: start, end: today }];
-  }
-},
-{
-  id: 'rolling-90-days',
-  text: 'Rolling 90 Days',
-  cssClass: 'rolling-period',
-  onClick: ({ element }) => {
-    const end = new Date();
-    const start = new Date();
-    start.setDate(end.getDate() - 89);
-
-    element.selectedRanges = [{ start: start, end: end }];
-  }
-}
-];</code></pre></div>
+      picker.getCustomStylesCallback = () => `
+      .rolling-period { background: light-dark(#7c3aed, #c4b5fd) !important; color: light-dark(#ffffff, #2e1065) !important; }
+      `;
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- 13. Icons in Buttons -->
@@ -707,38 +612,33 @@ picker.actionButtons = [
     <strong>Note:</strong> The calendar lives in Shadow DOM, so the icon rules go in through <code>getCustomStylesCallback</code> (or the <code>custom-styles</code> attribute). Load the icon font's stylesheet in the page <code>&lt;head&gt;</code> too: <code>@font-face</code> rules only take effect at document level.
   </div>
 
-  <div class="form-group">
-    <label>Buttons with Icons</label>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="icon-picker">Buttons with Icons</label>
     <small>Visual enhancement using Font Awesome icons</small>
-    <web-daterangepicker
-      id="icon-picker"
-      selection-mode="range"
-      commit-mode="manual"></web-daterangepicker>
-  </div>
+    <web-daterangepicker id="icon-picker" selection-mode="range" commit-mode="manual"></web-daterangepicker>
+    </div>
+    <script type="module" data-kmwc-show>
+      // Font Awesome is loaded in the page <head> (its @font-face must be document-level).
+      const picker = document.getElementById('icon-picker');
+      picker.actionButtons = [
+      { action: 'today', text: 'Today', cssClass: 'icon-today', tooltip: 'Jump to today' },
+      { action: 'clear', text: 'Clear', cssClass: 'icon-clear danger-icon' },
+      { action: 'apply', text: 'Apply', cssClass: 'icon-apply success-icon' },
+      ];
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>// Font Awesome is loaded in the page &lt;head&gt; (the @font-face must be document-level)
-
-const picker = document.querySelector('#icon-picker');
-
-picker.actionButtons = [
-{ action: 'today', text: 'Today', cssClass: 'icon-today', tooltip: 'Jump to today' },
-{ action: 'clear', text: 'Clear', cssClass: 'icon-clear danger-icon' },
-{ action: 'apply', text: 'Apply', cssClass: 'icon-apply success-icon' }
-];
-
-// Draw the glyphs inside the Shadow DOM
-picker.getCustomStylesCallback = () => `
-.drp__button { display: inline-flex; align-items: center; gap: 0.375rem; }
-.icon-today::before, .icon-clear::before, .icon-apply::before {
-  font-family: 'Font Awesome 6 Free';
-  font-weight: 900;
-}
-.icon-today::before { content: '\\f783'; } /* calendar-day */
-.icon-clear::before { content: '\\f057'; } /* circle-xmark */
-.icon-apply::before { content: '\\f058'; } /* circle-check */
-.success-icon { background: var(--drp-message-success-color) !important; color: var(--drp-message-success-bg) !important; }
-.danger-icon { background: var(--drp-message-danger-color) !important; color: var(--drp-message-danger-bg) !important; }
-`;</code></pre></div>
+      // Button text is plain text: draw the glyphs with ::before, inside the shadow DOM.
+      picker.getCustomStylesCallback = () => `
+      .drp__button { display: inline-flex; align-items: center; gap: 0.375rem; }
+      .icon-today::before, .icon-clear::before, .icon-apply::before { font-family: 'Font Awesome 6 Free'; font-weight: 900; }
+      .icon-today::before { content: '\\f783'; } /* calendar-day */
+      .icon-clear::before { content: '\\f057'; } /* circle-xmark */
+      .icon-apply::before { content: '\\f058'; } /* circle-check */
+      .success-icon { background: var(--drp-message-success-color) !important; color: var(--drp-message-success-bg) !important; }
+      .danger-icon { background: var(--drp-message-danger-color) !important; color: var(--drp-message-danger-bg) !important; }
+      `;
+    </script>
+  </kmwc-demo>
 </div>
 
 <!-- 14. API Summary & Reference -->
@@ -989,15 +889,50 @@ observeViewport((env) => {
 el.actionButtons = classifyDevice(env) === 'mobile' ? mobileActions : desktopActions;
 });</code></pre></div>
 
-  <div class="form-group">
-    <label>Inline picker — resize the window (or open dev-tools device mode) to watch the bar adapt</label>
-    <web-daterangepicker
-      id="adaptive-toolbar"
-      selection-mode="range"
-      positioning-mode="inline"
-      visible-month-count="1"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="form-group">
+    <label for="adaptive-toolbar">Inline picker — resize the window (or open dev-tools device mode) to watch the bar adapt</label>
+    <web-daterangepicker id="adaptive-toolbar" selection-mode="range" positioning-mode="inline" visible-month-count="1"></web-daterangepicker>
     <small id="adaptive-readout" class="mono">detecting…</small>
-  </div>
+    </div>
+    <script type="module" data-kmwc-show>
+      // In an app: import { observeViewport, classifyDevice } from '@keenmate/web-daterangepicker';
+      import { observeViewport, classifyDevice } from '/src/index.ts';
+
+      const picker = document.getElementById('adaptive-toolbar');
+      const readout = document.getElementById('adaptive-readout');
+      const setRange = (element, start, end) => { element.selectedRanges = [{ start, end }]; };
+      const getDay = (daysFromToday) => { const date = new Date(); date.setDate(date.getDate() + daysFromToday); return date; };
+
+      const desktopActions = [
+      { action: 'today', text: 'Today' },
+      { id: 'yesterday', text: 'Yesterday', onClick: ({ element }) => setRange(element, getDay(-1), getDay(-1)) },
+      { id: 'last-7-days', text: 'Last 7 Days', onClick: ({ element }) => setRange(element, getDay(-6), getDay(0)) },
+      { id: 'this-month', text: 'This Month', onClick: ({ element }) => { const now = new Date(); setRange(element, new Date(now.getFullYear(), now.getMonth(), 1), new Date(now.getFullYear(), now.getMonth() + 1, 0)); } },
+      { id: 'last-month', text: 'Last Month', onClick: ({ element }) => { const now = new Date(); setRange(element, new Date(now.getFullYear(), now.getMonth() - 1, 1), new Date(now.getFullYear(), now.getMonth(), 0)); } },
+      { id: 'this-quarter', text: 'This Quarter', onClick: ({ element }) => { const now = new Date(); const quarterStart = Math.floor(now.getMonth() / 3) * 3; setRange(element, new Date(now.getFullYear(), quarterStart, 1), new Date(now.getFullYear(), quarterStart + 3, 0)); } },
+      { action: 'clear', text: 'Clear' },
+      { action: 'apply', text: 'Apply' },
+      ];
+      const mobileActions = [
+      { action: 'today', text: 'Today' },
+      { action: 'clear', text: 'Clear' },
+      { action: 'apply', text: 'Apply' },
+      ];
+
+      // Reassign only when the resolved set changes — actionButtons is an update input.
+      let lastDevice = '';
+      observeViewport((env) => {
+      const device = classifyDevice(env);
+      const actions = device === 'mobile' ? mobileActions : desktopActions;
+      if (device !== lastDevice) {
+        lastDevice = device;
+        picker.actionButtons = actions;
+      }
+      readout.textContent = `${device} · ${Math.round(env.viewportWidth)}px · ${actions.length} buttons`;
+      });
+    </script>
+  </kmwc-demo>
 
   <div class="note info">
     <strong>Capability, not width.</strong> The phone subset is keyed off <code>classifyDevice</code>
@@ -1012,592 +947,61 @@ el.actionButtons = classifyDevice(env) === 'mobile' ? mobileActions : desktopAct
   <h2>AB17 · The <code>action</code> Event, <code>beforeActionCallback</code> &amp; Toggle Buttons</h2>
   <p>Every button click (built-ins too) fires the <code>action</code> event; <code>detail.action</code> is the built-in name or <code>'custom'</code>, <code>detail.id</code> names a custom button. <code>beforeActionCallback</code> can veto a click (return <code>false</code>). <code>isToggled</code> / <code>getIsToggledCallback</code> render a toggle (<code>aria-pressed</code>), <code>isDanger</code> marks a destructive button. A <code>showMessage()</code> button (<code>actions: [{ id, text }]</code>) fires the same event with <code>source: 'message'</code> and hides the message; in element content, an element with <code>data-action="custom" data-id="…"</code> does the same and brings its other <code>data-*</code> in <code>detail.dataset</code>.</p>
 
-  <div class="form-group">
-    <label>Weekends toggle, guarded Clear, message button</label>
+  <kmwc-demo>
+    <div class="control-panel">
+    <div class="control-panel__footer">
+      <div class="control-actions">
+        <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="action-event-log">Clear log</button>
+      </div>
+    </div>
+    </div>
+    <div class="form-group">
+    <label for="action-event-picker">Weekends toggle, guarded Clear, message button</label>
     <small>Toggle "Weekends", try "Clear" (asks for confirmation), then use "Ask" and click the button in the message</small>
-    <web-daterangepicker
-      id="action-event-picker"
-      selection-mode="range"
-      positioning-mode="inline"
-      visible-month-count="1"></web-daterangepicker>
-    <div class="log-panel mt-1" id="action-event-log">Click a button…</div>
-  </div>
+    <web-daterangepicker id="action-event-picker" selection-mode="range" positioning-mode="inline" visible-month-count="1"></web-daterangepicker>
+    </div>
+    <div class="log-panel" id="action-event-log" data-empty="Click a button…"></div>
+    <script type="module" data-kmwc-show>
+      import { appendLogLine } from '@keenmate/web-components-devkit/examples';
 
-  <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>let weekendsOff = false;
+      const picker = document.getElementById('action-event-picker');
+      const log = document.getElementById('action-event-log');
+      let isWeekendsOff = false;
 
-picker.actionButtons = [
-'today',
-{ id: 'weekends', text: 'Weekends',
-  getIsToggledCallback: () => !weekendsOff,
-  onClick: ({ element }) => {
-    weekendsOff = !weekendsOff;
-    element.disabledWeekdays = weekendsOff ? [0, 6] : [];
-  } },
-{ id: 'ask', text: 'Ask',
-  onClick: ({ controller }) => controller.showMessage('Keep this range?', {
-    variant: 'info',
-    actions: [{ id: 'keep', text: 'Yes' }],
-  }) },
-{ action: 'clear', isDanger: true }
-];
+      picker.actionButtons = [
+      'today',
+      {
+        id: 'weekends',
+        text: 'Weekends',
+        tooltip: 'Toggle whether weekends can be picked',
+        getIsToggledCallback: () => !isWeekendsOff,
+        onClick: ({ element }) => {
+          isWeekendsOff = !isWeekendsOff;
+          element.disabledWeekdays = isWeekendsOff ? [0, 6] : [];
+        },
+      },
+      {
+        id: 'ask',
+        text: 'Ask',
+        onClick: ({ controller }) => controller.showMessage('Keep this range?', { variant: 'info', actions: [{ id: 'keep', text: 'Yes' }] }),
+      },
+      { action: 'clear', isDanger: true },
+      ];
 
-// Runs before onClick / the built-in / the action event. false cancels.
-picker.beforeActionCallback = (detail) => {
-if (detail.action === 'clear' &amp;&amp; !confirm('Clear the selection?')) return false;
-};
+      // Runs before onClick / the built-in / the action event; false cancels.
+      picker.beforeActionCallback = (detail) => {
+      if (detail.action === 'clear' && !confirm('Clear the selection?')) return false;
+      };
 
-picker.addEventListener('action', (e) => {
-const { action, id, source, dataset } = e.detail;
-console.log(action, id, source, dataset); // e.g. 'custom' 'keep' 'message' {}
-});</code></pre></div>
+      picker.addEventListener('action', (event) => {
+      const { action, id, source, dataset } = event.detail;
+      appendLogLine(log, { name: 'action', detail: { action, id: id ?? null, source, dataset } });
+      });
+
+      picker.getCustomStylesCallback = () => `
+      .drp__button--toggled { background: var(--drp-message-info-color) !important; color: var(--drp-message-info-bg) !important; }
+      .drp__button--danger { color: var(--drp-message-danger-color) !important; border-color: var(--drp-message-danger-color) !important; }
+      `;
+    </script>
+  </kmwc-demo>
 </div>
-
-<script type="module">
-  // AB16 — device-adaptive toolbar. Consume the environment signal from the
-  // component's own export surface (the core re-export "tunnel").
-  import { observeViewport, classifyDevice } from '/src/index.ts';
-  await customElements.whenDefined('web-daterangepicker');
-
-  const el = document.querySelector('#adaptive-toolbar');
-  const readout = document.querySelector('#adaptive-readout');
-  if (el) {
-    const range = (start, end) => { el.selectedRanges = [{ start, end }]; };
-    const desktopActions = [
-      { action: 'today', text: 'Today' },
-      { id: 'yesterday', text: 'Yesterday', onClick: ({ element }) => {
-        const d = new Date(); d.setDate(d.getDate() - 1); element.selectedRanges = [{ start: d, end: d }];
-      } },
-      { id: 'last-7-days', text: 'Last 7 Days', onClick: ({ element }) => {
-        const end = new Date(); const start = new Date(); start.setDate(end.getDate() - 6);
-        element.selectedRanges = [{ start, end }];
-      } },
-      { id: 'this-month', text: 'This Month', onClick: ({ element }) => {
-        const n = new Date(); element.selectedRanges = [{ start: new Date(n.getFullYear(), n.getMonth(), 1), end: new Date(n.getFullYear(), n.getMonth() + 1, 0) }];
-      } },
-      { id: 'last-month', text: 'Last Month', onClick: ({ element }) => {
-        const n = new Date(); element.selectedRanges = [{ start: new Date(n.getFullYear(), n.getMonth() - 1, 1), end: new Date(n.getFullYear(), n.getMonth(), 0) }];
-      } },
-      { id: 'this-quarter', text: 'This Quarter', onClick: ({ element }) => {
-        const n = new Date(); const q = Math.floor(n.getMonth() / 3);
-        element.selectedRanges = [{ start: new Date(n.getFullYear(), q * 3, 1), end: new Date(n.getFullYear(), q * 3 + 3, 0) }];
-      } },
-      { action: 'clear', text: 'Clear' },
-      { action: 'apply', text: 'Apply' },
-    ];
-    const mobileActions = [
-      { action: 'today', text: 'Today' },
-      { action: 'clear', text: 'Clear' },
-      { action: 'apply', text: 'Apply' },
-    ];
-
-    let last = '';
-    observeViewport((env) => {
-      const device = classifyDevice(env);
-      const actions = device === 'mobile' ? mobileActions : desktopActions;
-      const key = `${device}|${actions.length}`;
-      if (key !== last) {
-        last = key;
-        el.actionButtons = actions;
-      }
-      if (readout) {
-        readout.textContent = `${device} · ${Math.round(env.viewportWidth)}px · ${actions.length} buttons`;
-      }
-    });
-  }
-</script>
-
-<script type="module">
-
-  // Wait for components to be ready
-  await customElements.whenDefined('web-daterangepicker');
-
-  // Clear picker function for commit-mode examples
-  document.querySelector('#commit-manual').actionButtons = [
-    { id: 'done', text: 'Done', onClick: ({ controller }) => controller.commit() }
-  ];
-
-  window.clearPicker = (id) => {
-    document.querySelector(`#${id}`)?.clearSelection();
-  };
-
-  // 3. Custom Preset Buttons
-  const presetPicker = document.querySelector('#preset-picker');
-  presetPicker.actionButtons = [
-    {
-      id: 'last-week',
-      text: 'Last Week',
-      onClick: ({ element }) => {
-        const today = new Date();
-        const dayOfWeek = today.getDay(); // 0=Sun, 1=Mon, ...
-        // Find last Monday (go back to this Monday, then back 7 more days)
-        const daysToLastMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-        const lastMonday = new Date(today);
-        lastMonday.setDate(today.getDate() - daysToLastMonday - 7);
-        const lastSunday = new Date(lastMonday);
-        lastSunday.setDate(lastMonday.getDate() + 6);
-
-        element.selectedRanges = [{ start: lastMonday, end: lastSunday }];
-      }
-    },
-    {
-      id: 'next-week',
-      text: 'Next Week',
-      onClick: ({ element }) => {
-        const today = new Date();
-        const dayOfWeek = today.getDay();
-        // Find next Monday
-        const daysToNextMonday = dayOfWeek === 0 ? 1 : 8 - dayOfWeek;
-        const nextMonday = new Date(today);
-        nextMonday.setDate(today.getDate() + daysToNextMonday);
-        const nextSunday = new Date(nextMonday);
-        nextSunday.setDate(nextMonday.getDate() + 6);
-
-        element.selectedRanges = [{ start: nextMonday, end: nextSunday }];
-      }
-    },
-    {
-      id: 'next-month',
-      text: 'Next Month',
-      onClick: ({ element }) => {
-        const today = new Date();
-        const start = new Date(today.getFullYear(), today.getMonth() + 1, 1);
-        const end = new Date(today.getFullYear(), today.getMonth() + 2, 0);
-
-        element.selectedRanges = [{ start: start, end: end }];
-      }
-    },
-    { action: 'clear', text: 'Clear' },
-    { action: 'apply', text: 'Apply' }
-  ];
-
-  // 4. Multiple Selection Mode - Show output
-  const multiPicker = document.querySelector('#multi-picker');
-  const multiOutput = document.querySelector('#multi-output');
-
-  function updateMultiOutput() {
-    const dates = multiPicker.selectedDates;
-    const ranges = multiPicker.selectedRanges;
-
-    if (dates.length === 0 && ranges.length === 0) {
-      multiOutput.textContent = 'No selections yet';
-      return;
-    }
-
-    let output = '';
-    if (dates.length > 0) {
-      output += `Selected Dates: ${dates.map(d => d.toLocaleDateString()).join(', ')}\n`;
-    }
-    if (ranges.length > 0) {
-      output += `Selected Ranges: ${ranges.map(r =>
-        `${r.start.toLocaleDateString()} - ${r.end.toLocaleDateString()}`
-      ).join(', ')}`;
-    }
-
-    multiOutput.textContent = output;
-  }
-
-  multiPicker.addEventListener('change', updateMultiOutput);
-  multiPicker.addEventListener('change', updateMultiOutput);
-
-  // 5. External Button Control
-  const externalPicker = document.querySelector('#external-picker');
-  const externalOutput = document.querySelector('#external-output');
-
-  function updateExternalOutput() {
-    const start = externalPicker.selectedStartDate;
-    const end = externalPicker.selectedEndDate;
-
-    if (start && end) {
-      const days = Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1;
-      externalOutput.textContent = `Selected: ${start.toLocaleDateString()} - ${end.toLocaleDateString()} (${days} days)`;
-    } else if (start) {
-      externalOutput.textContent = `Start: ${start.toLocaleDateString()} (select end date)`;
-    } else {
-      externalOutput.textContent = 'No selection';
-    }
-  }
-
-  externalPicker.addEventListener('change', updateExternalOutput);
-  externalPicker.addEventListener('change', updateExternalOutput);
-
-  // External button functions (global scope)
-  window.setToday = () => {
-    const today = new Date();
-    externalPicker.selectedRanges = [{ start: today, end: today }];
-  };
-
-  window.setYesterday = () => {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    externalPicker.selectedRanges = [{ start: yesterday, end: yesterday }];
-  };
-
-  window.setLastWeek = () => {
-    const end = new Date();
-    const start = new Date();
-    start.setDate(end.getDate() - 6);
-    externalPicker.selectedRanges = [{ start, end }];
-  };
-
-  window.setThisMonth = () => {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth(), 1);
-    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    externalPicker.selectedRanges = [{ start, end }];
-  };
-
-  window.setLastMonth = () => {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const end = new Date(now.getFullYear(), now.getMonth(), 0);
-    externalPicker.selectedRanges = [{ start, end }];
-  };
-
-  window.setQuarter = () => {
-    const now = new Date();
-    const quarter = Math.floor(now.getMonth() / 3);
-    const start = new Date(now.getFullYear(), quarter * 3, 1);
-    const end = new Date(now.getFullYear(), quarter * 3 + 3, 0);
-    externalPicker.selectedRanges = [{ start, end }];
-  };
-
-  window.clearExternal = () => {
-    externalPicker.clearSelection();
-  };
-
-  // 6. Conditional Button Visibility
-  const conditionalPicker = document.querySelector('#conditional-picker');
-  conditionalPicker.actionButtons = [
-    { action: 'today', text: 'Today' },
-    { action: 'clear', text: 'Clear' },
-    {
-      action: 'apply',
-      text: 'Apply',
-      getIsVisibleCallback: ({ element }) => element.selectedStartDate && element.selectedEndDate
-    }
-  ];
-
-  // 7. Dynamic Disabled State
-  const disabledPicker = document.querySelector('#disabled-picker');
-  disabledPicker.actionButtons = [
-    { action: 'today', text: 'Today' },
-    {
-      action: 'clear',
-      text: 'Clear',
-      getIsDisabledCallback: ({ element }) => !element.selectedStartDate && !element.selectedEndDate
-    },
-    {
-      action: 'apply',
-      text: 'Apply',
-      getIsDisabledCallback: ({ element }) => !element.selectedStartDate || !element.selectedEndDate
-    }
-  ];
-
-  // 8. Dynamic Button Text
-  const textPicker = document.querySelector('#text-picker');
-  textPicker.actionButtons = [
-    { action: 'today', text: 'Today' },
-    {
-      action: 'clear',
-      text: 'Clear',
-      getTextCallback: ({ element }) => {
-        if (!element.selectedStartDate) return 'Clear';
-        return 'Clear Selection';
-      }
-    },
-    {
-      action: 'apply',
-      text: 'Apply',
-      getTextCallback: ({ element }) => {
-        if (!element.selectedStartDate || !element.selectedEndDate) return 'Apply';
-        const days = Math.floor((element.selectedEndDate - element.selectedStartDate) / (1000*60*60*24)) + 1;
-        return `Apply (${days} day${days !== 1 ? 's' : ''})`;
-      }
-    }
-  ];
-
-  // 9. Dynamic CSS Classes
-  const cssPicker = document.querySelector('#css-picker');
-  cssPicker.actionButtons = [
-    { action: 'today', text: 'Today' },
-    {
-      action: 'clear',
-      text: 'Clear',
-      cssClass: 'clear-button',
-      getClassCallback: ({ element }) => {
-        // Return array of classes
-        const classes = ['clear-button'];
-        if (element.selectedStartDate || element.selectedEndDate) {
-          classes.push('danger');
-        }
-        return classes;
-      }
-    },
-    {
-      action: 'apply',
-      text: 'Apply',
-      getClassCallback: ({ element }) => {
-        // Return single string based on validation
-        const hasComplete = element.selectedStartDate && element.selectedEndDate;
-        return hasComplete ? 'apply-ready' : 'apply-waiting';
-      }
-    }
-  ];
-
-  // Inject custom styles into Shadow DOM
-  cssPicker.getCustomStylesCallback = () => `
-    .apply-ready {
-      background: var(--drp-message-success-color) !important;
-      color: var(--drp-message-success-bg) !important;
-      font-weight: 600 !important;
-    }
-    .apply-waiting {
-      background: var(--drp-primary-bg) !important;
-      color: var(--drp-text-secondary) !important;
-    }
-    .danger {
-      background: var(--drp-message-danger-color) !important;
-      color: var(--drp-message-danger-bg) !important;
-    }
-  `;
-
-  // 10. Dynamic Tooltips
-  const tooltipPicker = document.querySelector('#tooltip-picker');
-  tooltipPicker.actionButtons = [
-    {
-      action: 'today',
-      text: 'Today',
-      tooltip: 'Jump to today',
-      getTooltipCallback: ({ element }) => {
-        const today = new Date();
-        return `Set to ${today.toLocaleDateString()}`;
-      }
-    },
-    {
-      action: 'clear',
-      text: 'Clear',
-      tooltip: 'Clear selection',
-      getTooltipCallback: ({ element }) => {
-        if (!element.selectedStartDate && !element.selectedEndDate) {
-          return 'No selection to clear';
-        }
-        return 'Clear the current date range';
-      }
-    },
-    {
-      action: 'apply',
-      text: 'Apply',
-      getTooltipCallback: ({ element }) => {
-        if (!element.selectedStartDate || !element.selectedEndDate) {
-          return 'Select both start and end dates';
-        }
-        const days = Math.floor((element.selectedEndDate - element.selectedStartDate) / (1000*60*60*24)) + 1;
-        return `Apply ${days}-day range`;
-      }
-    }
-  ];
-
-  // 11. Combined Features & Priority
-  const priorityPicker = document.querySelector('#priority-picker');
-  priorityPicker.actionButtons = [
-    { action: 'today', text: 'Today' },
-    {
-      action: 'clear',
-      text: 'Clear All',
-      cssClass: 'base-clear',
-      tooltip: 'Static tooltip',
-      isVisible: true,
-      isDisabled: false,
-      // Callbacks take priority over static properties
-      getIsVisibleCallback: ({ element }) => element.selectedStartDate || element.selectedEndDate,
-      getIsDisabledCallback: ({ element }) => !element.selectedStartDate && !element.selectedEndDate,
-      getTextCallback: ({ element }) => {
-        const hasSelection = element.selectedStartDate || element.selectedEndDate;
-        return hasSelection ? 'Clear Selection' : 'Clear All';
-      },
-      getClassCallback: ({ element }) => {
-        return (element.selectedStartDate || element.selectedEndDate) ? 'danger' : 'base-clear';
-      },
-      getTooltipCallback: ({ element }) => {
-        if (!element.selectedStartDate && !element.selectedEndDate) {
-          return 'Nothing to clear';
-        }
-        return 'Remove current selection';
-      }
-    },
-    {
-      action: 'apply',
-      text: 'Apply',
-      getTextCallback: ({ element }) => {
-        if (!element.selectedStartDate || !element.selectedEndDate) return 'Apply';
-        const days = Math.floor((element.selectedEndDate - element.selectedStartDate) / (1000*60*60*24)) + 1;
-        return `Confirm ${days} Days`;
-      },
-      getClassCallback: ({ element }) => {
-        return (element.selectedStartDate && element.selectedEndDate) ? 'apply-ready' : 'apply-waiting';
-      },
-      getTooltipCallback: ({ element }) => {
-        if (!element.selectedStartDate || !element.selectedEndDate) {
-          return 'Complete the date range first';
-        }
-        return 'Confirm and close calendar';
-      },
-      getIsDisabledCallback: ({ element }) => !element.selectedStartDate || !element.selectedEndDate
-    }
-  ];
-
-  // Inject styles for priority picker
-  priorityPicker.getCustomStylesCallback = () => `
-    .apply-ready {
-      background: var(--drp-message-success-color) !important;
-      color: var(--drp-message-success-bg) !important;
-      font-weight: 600 !important;
-    }
-    .apply-waiting {
-      background: var(--drp-primary-bg) !important;
-      color: var(--drp-text-secondary) !important;
-    }
-    .danger {
-      background: var(--drp-message-danger-color) !important;
-      color: var(--drp-message-danger-bg) !important;
-    }
-  `;
-
-  // 12. Advanced Custom Actions
-  const advancedPicker = document.querySelector('#advanced-picker');
-  advancedPicker.actionButtons = [
-    {
-      id: 'last-business-week',
-      text: 'Last Business Week',
-      tooltip: 'Select Monday-Friday of last week',
-      onClick: ({ element }) => {
-        const today = new Date();
-        const dayOfWeek = today.getDay();
-        const daysToLastMonday = dayOfWeek === 0 ? 6 : dayOfWeek + 6;
-        const lastMonday = new Date(today);
-        lastMonday.setDate(today.getDate() - daysToLastMonday);
-        const lastFriday = new Date(lastMonday);
-        lastFriday.setDate(lastMonday.getDate() + 4);
-
-        element.selectedRanges = [{ start: lastMonday, end: lastFriday }];
-      }
-    },
-    {
-      id: 'this-quarter',
-      text: 'This Quarter',
-      tooltip: 'Select current fiscal quarter',
-      onClick: ({ element }) => {
-        const now = new Date();
-        const quarter = Math.floor(now.getMonth() / 3);
-        const start = new Date(now.getFullYear(), quarter * 3, 1);
-        const end = new Date(now.getFullYear(), quarter * 3 + 3, 0);
-
-        element.selectedRanges = [{ start: start, end: end }];
-      }
-    },
-    {
-      id: 'year-to-date',
-      text: 'Year to Date',
-      tooltip: 'From Jan 1 to today',
-      onClick: ({ element }) => {
-        const today = new Date();
-        const start = new Date(today.getFullYear(), 0, 1);
-
-        element.selectedRanges = [{ start: start, end: today }];
-      }
-    },
-    {
-      id: 'rolling-90-days',
-      text: 'Rolling 90 Days',
-      cssClass: 'rolling-period',
-      onClick: ({ element }) => {
-        const end = new Date();
-        const start = new Date();
-        start.setDate(end.getDate() - 89);
-
-        element.selectedRanges = [{ start: start, end: end }];
-      }
-    },
-    { action: 'clear', text: 'Clear' },
-    { action: 'apply', text: 'Apply' }
-  ];
-
-  advancedPicker.getCustomStylesCallback = () => `
-    .rolling-period {
-      background: light-dark(#7c3aed, #c4b5fd) !important;
-      color: light-dark(#ffffff, #2e1065) !important;
-    }
-  `;
-
-  // 13. Icons in Buttons
-  const iconPicker = document.querySelector('#icon-picker');
-  iconPicker.actionButtons = [
-    { action: 'today', text: 'Today', cssClass: 'icon-today', tooltip: 'Jump to today' },
-    { action: 'clear', text: 'Clear', cssClass: 'icon-clear danger-icon' },
-    { action: 'apply', text: 'Apply', cssClass: 'icon-apply success-icon' }
-  ];
-
-  // Button text is plain text: draw the Font Awesome glyphs with ::before.
-  // (The FA stylesheet is also linked in <head> so its @font-face is registered.)
-  iconPicker.getCustomStylesCallback = () => `
-    .drp__button {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-    }
-    .icon-today::before, .icon-clear::before, .icon-apply::before {
-      font-family: 'Font Awesome 6 Free';
-      font-weight: 900;
-    }
-    .icon-today::before { content: '\\f783'; }
-    .icon-clear::before { content: '\\f057'; }
-    .icon-apply::before { content: '\\f058'; }
-    .success-icon {
-      background: var(--drp-message-success-color) !important;
-      color: var(--drp-message-success-bg) !important;
-    }
-    .danger-icon {
-      background: var(--drp-message-danger-color) !important;
-      color: var(--drp-message-danger-bg) !important;
-    }
-  `;
-
-  // 16. action event, beforeActionCallback, isToggled / isDanger, data-action in messages
-  const actionEventPicker = document.querySelector('#action-event-picker');
-  const actionEventLog = document.querySelector('#action-event-log');
-  let weekendsOff = false;
-  actionEventPicker.actionButtons = [
-    'today',
-    {
-      id: 'weekends',
-      text: 'Weekends',
-      tooltip: 'Toggle whether weekends can be picked',
-      getIsToggledCallback: () => !weekendsOff,
-      onClick: ({ element }) => {
-        weekendsOff = !weekendsOff;
-        element.disabledWeekdays = weekendsOff ? [0, 6] : [];
-      }
-    },
-    {
-      id: 'ask',
-      text: 'Ask',
-      onClick: ({ controller }) => controller.showMessage('Keep this range?', {
-        variant: 'info',
-        actions: [{ id: 'keep', text: 'Yes' }],
-      })
-    },
-    { action: 'clear', isDanger: true }
-  ];
-  actionEventPicker.beforeActionCallback = (detail) => {
-    if (detail.action === 'clear' && !confirm('Clear the selection?')) return false;
-  };
-  actionEventPicker.addEventListener('action', (e) => {
-    const { action, id, source, dataset } = e.detail;
-    actionEventLog.textContent =
-      `action: ${action}  id: ${id ?? '-'}  source: ${source}  dataset: ${JSON.stringify(dataset)}`;
-  });
-  actionEventPicker.getCustomStylesCallback = () => `
-    .drp__button--toggled { background: var(--drp-message-info-color) !important; color: var(--drp-message-info-bg) !important; }
-    .drp__button--danger { color: var(--drp-message-danger-color) !important; border-color: var(--drp-message-danger-color) !important; }
-  `;
-</script>
