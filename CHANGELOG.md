@@ -32,13 +32,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`input-rejected`, a warning, the previous labels kept). Note: core 1.1.0 also refuses an `undefined` value
   (`{ 'buttons.clear': undefined }`, documented as "falls back to English") — fixed in core 1.1.1.
 
-### Internal — core `^1.1.0` (2026-12-07)
-- `@keenmate/web-components-core` → `^1.1.0` (`createMessage`, `isLabels`, the shared value lists).
+### Internal — core `^1.1.1` (2026-12-07)
+- `@keenmate/web-components-core` → `^1.1.1` (`createMessage`, `isLabels`, the shared value lists).
 - `open-trigger` / `presentation` / `value-format` / `calendar-placement` use core's value lists
   (`OPEN_TRIGGERS` / `PRESENTATIONS` / `VALUE_FORMATS`, `PLACEMENTS` from `/positioning`) instead of local
-  copies — same values and defaults. **Requires core `^1.1.1`**: its CEM extractor resolves core's exported
+  copies — same values and defaults. Core `^1.1.1`: its CEM extractor resolves core's exported
   lists (the manifest / API.md keep the union types), and its `isLabels` accepts an `undefined` value (the
-  English fallback above). The dependency bump follows when 1.1.1 is on npm.
+  English fallback above).
 
 ### Fixed — keyboard picks in apply mode keep the focus and the staged value (2026-12-03)
 - `commit-mode="apply"` / `"manual"` (the default of the time / datetime pickers): a pick re-renders the calendar,
