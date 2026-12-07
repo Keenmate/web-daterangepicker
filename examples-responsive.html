@@ -23,37 +23,36 @@
   <ul>
     <li><code>auto</code> <em>(default)</em> — the ladder above.</li>
     <li><code>floating</code> / <code>modal</code> / <code>fullscreen</code> — force that presentation on any device
-      (handy for previewing the phone sheet on desktop, which is what the toggles on this page do).</li>
+      (handy for previewing the phone sheet on desktop, which is what the switches on this page do).</li>
   </ul>
   <p>
     Because full-screen is usually a phone-only look, every demo defaults to <code>auto</code> and
-    offers a <em>Preview as full-screen</em> toggle so you can see the overlay here on desktop.
+    offers a <em>Preview as full-screen</em> switch (it sets <code>presentation="fullscreen"</code>; unticked, the attribute is removed and <code>auto</code> applies) so you can see the overlay here on desktop.
     Close the sheet with the ✕ in its header, Escape, or the phone Back gesture.
   </p>
 
-  <div class="form-group">
-    <label>Live demo (default <code>presentation="auto"</code>)</label>
-    <p class="form-text">
-      Open devtools, toggle the device toolbar, and pick a phone preset — this floating picker opens full-screen.
-    </p>
-    <web-daterangepicker
-      id="adaptive"
-      selection-mode="range"
-      visible-month-count="2">
-    </web-daterangepicker>
-  </div>
-
-  <label class="toggle-label"><input type="checkbox" id="intro-fs-preview"> Preview as full-screen (desktop)</label>
-  <div class="grid">
-    <div class="form-group">
-      <label>Single date</label>
-      <web-daterangepicker id="intro-single" selection-mode="single"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="controls">
+      <label><input type="checkbox" id="intro-fs-preview" value="fullscreen" data-kmwc-attribute="intro-single, intro-range:presentation"> Preview as full-screen (desktop)</label>
     </div>
     <div class="form-group">
-      <label>Date range (2 months → stacked on phones)</label>
-      <web-daterangepicker id="intro-range" selection-mode="range" visible-month-count="2"></web-daterangepicker>
+      <label for="adaptive">Live demo (default <code>presentation="auto"</code>)</label>
+      <p class="form-text">
+        Open devtools, toggle the device toolbar, and pick a phone preset — this floating picker opens full-screen.
+      </p>
+      <web-daterangepicker id="adaptive" selection-mode="range" visible-month-count="2"></web-daterangepicker>
     </div>
-  </div>
+    <div class="grid">
+      <div class="form-group">
+        <label for="intro-single">Single date</label>
+        <web-daterangepicker id="intro-single" selection-mode="single"></web-daterangepicker>
+      </div>
+      <div class="form-group">
+        <label for="intro-range">Date range (2 months → stacked on phones)</label>
+        <web-daterangepicker id="intro-range" selection-mode="range" visible-month-count="2"></web-daterangepicker>
+      </div>
+    </div>
+  </kmwc-demo>
 
   <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>&lt;!-- auto (default): floating on desktop, modal on tablets, fullscreen on phones --&gt;
 &lt;web-daterangepicker
@@ -81,43 +80,28 @@ visible-month-count="2"&gt;&lt;/web-daterangepicker&gt;
   <h2>RS03 · Opting In: <code>presentation="modal"</code></h2>
   <p>Set <code>presentation="modal"</code> on a floating picker and it opens as a centered overlay on every device (the old <code>positioning-mode="modal"</code>). Closes via Escape, backdrop click, Apply (range mode), or after a complete selection.</p>
 
-  <div class="grid">
-    <div class="form-group">
-      <label>Single-month modal</label>
-      <web-daterangepicker
-        id="modal-single"
-        selection-mode="range"
-        presentation="modal">
-      </web-daterangepicker>
-      <button onclick="document.querySelector('#modal-single').isOpen = true" class="mt-1">Open modal</button>
+  <kmwc-demo>
+    <div class="controls">
+      <button type="button" data-kmwc-call="modal-single: isOpen = true">Open the single-month modal</button>
+      <button type="button" data-kmwc-call="modal-multi: isOpen = true">Open the multi-month modal</button>
+      <button type="button" data-kmwc-call="modal-grid: isOpen = true">Open the grid modal</button>
     </div>
-
-    <div class="form-group">
-      <label>Multi-month modal (visible-month-count=3)</label>
-      <web-daterangepicker
-        id="modal-multi"
-        selection-mode="range"
-        presentation="modal"
-        visible-month-count="3">
-      </web-daterangepicker>
-      <button onclick="document.querySelector('#modal-multi').isOpen = true" class="mt-1">Open modal</button>
+    <div class="grid">
+      <div class="form-group">
+        <label for="modal-single">Single-month modal</label>
+        <web-daterangepicker id="modal-single" selection-mode="range" presentation="modal"></web-daterangepicker>
+      </div>
+      <div class="form-group">
+        <label for="modal-multi">Multi-month modal (visible-month-count=3)</label>
+        <web-daterangepicker id="modal-multi" selection-mode="range" presentation="modal" visible-month-count="3"></web-daterangepicker>
+      </div>
+      <div class="form-group">
+        <label for="modal-grid">Grid modal (2×3)</label>
+        <web-daterangepicker id="modal-grid" selection-mode="range" presentation="modal" visible-month-count="6"
+          month-layout="grid" grid-rows="2" grid-columns="3" enable-unified-navigation="true"></web-daterangepicker>
+      </div>
     </div>
-
-    <div class="form-group">
-      <label>Grid modal (2×3)</label>
-      <web-daterangepicker
-        id="modal-grid"
-        selection-mode="range"
-        presentation="modal"
-        visible-month-count="6"
-        month-layout="grid"
-        grid-rows="2"
-        grid-columns="3"
-        enable-unified-navigation="true">
-      </web-daterangepicker>
-      <button onclick="document.querySelector('#modal-grid').isOpen = true" class="mt-1">Open modal</button>
-    </div>
-  </div>
+  </kmwc-demo>
 
   <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>&lt;web-daterangepicker
 selection-mode="range"
@@ -267,23 +251,21 @@ web-daterangepicker {
     <em>Preview as full-screen</em> to see the overlay on desktop.
   </p>
 
-  <label class="toggle-label"><input type="checkbox" id="kbd-fs-preview"> Preview as full-screen (desktop)</label>
-  <div class="grid">
-    <div class="form-group">
-      <label>Default — keyboard off (tap dates)</label>
-      <web-daterangepicker id="kbd-off" selection-mode="single" placeholder="Tap to pick"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="controls">
+      <label><input type="checkbox" id="kbd-fs-preview" value="fullscreen" data-kmwc-attribute="kbd-off, kbd-on:presentation"> Preview as full-screen (desktop)</label>
     </div>
-    <div class="form-group">
-      <label>Opt-in — <code>fullscreen-autofocus</code></label>
-      <web-daterangepicker id="kbd-on" selection-mode="single" fullscreen-autofocus placeholder="Type or tap"></web-daterangepicker>
+    <div class="grid">
+      <div class="form-group">
+        <label for="kbd-off">Default — keyboard off (tap dates)</label>
+        <web-daterangepicker id="kbd-off" selection-mode="single" placeholder="Tap to pick"></web-daterangepicker>
+      </div>
+      <div class="form-group">
+        <label for="kbd-on">Opt-in — <code>fullscreen-autofocus</code></label>
+        <web-daterangepicker id="kbd-on" selection-mode="single" fullscreen-autofocus placeholder="Type or tap"></web-daterangepicker>
+      </div>
     </div>
-  </div>
-
-  <div class="code-block" data-language="html"><pre><code>&lt;!-- default: keyboard stays closed, calendar visible --&gt;
-&lt;web-daterangepicker&gt;&lt;/web-daterangepicker&gt;
-
-&lt;!-- opt in to focus the input + soft keyboard on open --&gt;
-&lt;web-daterangepicker fullscreen-autofocus&gt;&lt;/web-daterangepicker&gt;</code></pre></div>
+  </kmwc-demo>
 </div>
 
 <!-- ============================================================ -->
@@ -305,23 +287,21 @@ web-daterangepicker {
     input takes over the row, so it's shown instead of the <code>headers.fullscreen</code> label.
   </p>
 
-  <label class="toggle-label"><input type="checkbox" id="hdrinput-fs-preview"> Preview as full-screen (desktop)</label>
-  <div class="grid">
-    <div class="form-group">
-      <label>Tap-or-type — header input</label>
-      <web-daterangepicker id="hdrinput" selection-mode="single" show-fullscreen-input></web-daterangepicker>
+  <kmwc-demo>
+    <div class="controls">
+      <label><input type="checkbox" id="hdrinput-fs-preview" value="fullscreen" data-kmwc-attribute="hdrinput, hdrinput-af:presentation"> Preview as full-screen (desktop)</label>
     </div>
-    <div class="form-group">
-      <label>Type-first — header input + autofocus keypad</label>
-      <web-daterangepicker id="hdrinput-af" selection-mode="range" show-fullscreen-input fullscreen-autofocus></web-daterangepicker>
+    <div class="grid">
+      <div class="form-group">
+        <label for="hdrinput">Tap-or-type — header input</label>
+        <web-daterangepicker id="hdrinput" selection-mode="single" show-fullscreen-input></web-daterangepicker>
+      </div>
+      <div class="form-group">
+        <label for="hdrinput-af">Type-first — header input + autofocus keypad</label>
+        <web-daterangepicker id="hdrinput-af" selection-mode="range" show-fullscreen-input fullscreen-autofocus></web-daterangepicker>
+      </div>
     </div>
-  </div>
-
-  <div class="code-block" data-language="html"><pre><code>&lt;!-- typeable input in the full-screen header, numeric keypad + mask --&gt;
-&lt;web-daterangepicker show-fullscreen-input&gt;&lt;/web-daterangepicker&gt;
-
-&lt;!-- type-first: also pop the keypad on open --&gt;
-&lt;web-daterangepicker show-fullscreen-input fullscreen-autofocus&gt;&lt;/web-daterangepicker&gt;</code></pre></div>
+  </kmwc-demo>
 </div>
 
 <!-- ============================================================ -->
@@ -334,14 +314,15 @@ web-daterangepicker {
     for a heading beside it — useful to label what the user is picking.
   </p>
 
-  <label class="toggle-label"><input type="checkbox" id="titled-fs-preview"> Preview as full-screen (desktop)</label>
-  <div class="form-group">
-    <label>With a title</label>
-    <web-daterangepicker id="titled" selection-mode="range" labels='{"headers.fullscreen":"Choose your dates"}' placeholder="Titled full-screen"></web-daterangepicker>
-  </div>
-
-  <div class="code-block" data-language="html"><pre><code>&lt;web-daterangepicker
-labels='{"headers.fullscreen":"Choose your dates"}'&gt;&lt;/web-daterangepicker&gt;</code></pre></div>
+  <kmwc-demo>
+    <div class="controls">
+      <label><input type="checkbox" id="titled-fs-preview" value="fullscreen" data-kmwc-attribute="titled:presentation"> Preview as full-screen (desktop)</label>
+    </div>
+    <div class="form-group">
+      <label for="titled">With a title</label>
+      <web-daterangepicker id="titled" selection-mode="range" labels='{"headers.fullscreen":"Choose your dates"}' placeholder="Titled full-screen"></web-daterangepicker>
+    </div>
+  </kmwc-demo>
 </div>
 
 <!-- ============================================================ -->
@@ -353,16 +334,18 @@ labels='{"headers.fullscreen":"Choose your dates"}'&gt;&lt;/web-daterangepicker&
     Set <code>presentation</code> to a concrete value to override the device ladder on any
     device — for a deliberate design choice or to inspect the phone/tablet UI on a desktop.
   </p>
-  <div class="grid">
-    <div class="form-group">
-      <label><code>presentation="fullscreen"</code></label>
-      <web-daterangepicker id="forced-fs" selection-mode="range" presentation="fullscreen" placeholder="Always full-screen"></web-daterangepicker>
+  <kmwc-demo>
+    <div class="grid">
+      <div class="form-group">
+        <label for="forced-fs"><code>presentation="fullscreen"</code></label>
+        <web-daterangepicker id="forced-fs" selection-mode="range" presentation="fullscreen" placeholder="Always full-screen"></web-daterangepicker>
+      </div>
+      <div class="form-group">
+        <label for="forced-modal"><code>presentation="modal"</code></label>
+        <web-daterangepicker id="forced-modal" selection-mode="range" presentation="modal" placeholder="Always modal"></web-daterangepicker>
+      </div>
     </div>
-    <div class="form-group">
-      <label><code>presentation="modal"</code></label>
-      <web-daterangepicker id="forced-modal" selection-mode="range" presentation="modal" placeholder="Always modal"></web-daterangepicker>
-    </div>
-  </div>
+  </kmwc-demo>
   <div class="note">
     <strong>Phone detection needs a viewport meta:</strong> your page must include
     <code>&lt;meta name="viewport" content="width=device-width"&gt;</code> — without it a mobile browser
@@ -379,23 +362,16 @@ labels='{"headers.fullscreen":"Choose your dates"}'&gt;&lt;/web-daterangepicker&
 
   <p>Here <code>narrow</code> sets a <strong>single month</strong> and hides the <strong>Today / Clear</strong> buttons, and the narrow line is moved to 520px on the element. Widen it back and the authored layout returns verbatim — and any selection you've made survives the transition.</p>
 
-  <div class="form-group">
-    <label>Drag the bottom-right handle to resize (threshold: 520px)</label>
-    <p class="form-text">Below 520px the two-month layout collapses to one and the action buttons drop away. Pick a range first, then resize across the threshold — the selection is preserved.</p>
+  <p class="form-text">Drag the bottom-right handle to resize (threshold: 520px). Below 520px the two-month layout collapses to one and the action buttons drop away. Pick a range first, then resize across the threshold — the selection is preserved.</p>
+  <kmwc-demo>
     <div class="width-readout" data-kmwc-width-readout="compact-demo" data-kmwc-narrow-below="520">picker box: <strong>—</strong></div>
     <div class="resize-frame" style="--kmwc-resize-frame-width: 640px; --kmwc-resize-frame-min-width: 300px">
-      <web-daterangepicker
-        id="compact-demo"
-        selection-mode="range"
-        positioning-mode="inline"
-        visible-month-count="2"
+      <web-daterangepicker id="compact-demo" selection-mode="range" positioning-mode="inline" visible-month-count="2"
         responsive='{"container":{"narrow":{"visibleMonthCount":1,"isTodayButtonShown":false,"isClearButtonShown":false}}}'
-        show-clear-button="true"
-        initial-date="2026-06-15"
-        style="display: block; width: 100%; --base-container-narrow: 520px;">
-      </web-daterangepicker>
+        show-clear-button="true" initial-date="2026-06-15"
+        style="display: block; width: 100%; --base-container-narrow: 520px;"></web-daterangepicker>
     </div>
-  </div>
+  </kmwc-demo>
 
   <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>&lt;web-daterangepicker
 selection-mode="range"
@@ -442,40 +418,59 @@ responsive='{"container":{"narrow":{
     </tbody>
   </table>
 
-  <div class="grid">
-    <div class="form-group">
-      <label>Instance map (JSON attribute)</label>
-      <small><code>breakpoint</code>: 1 / 2 / 3 months by window width; <code>device</code>: modal on phones</small>
-      <web-daterangepicker
-        id="rules-map"
-        selection-mode="range"
-        responsive='{"breakpoint":{"mobile":{"visibleMonthCount":1},"tablet":{"visibleMonthCount":2},"desktop":{"visibleMonthCount":3}},"device":{"mobile":{"presentation":"modal"}}}'>
-      </web-daterangepicker>
-      <p class="form-text" data-readout="rules-map"></p>
+  <kmwc-demo>
+    <div class="grid">
+      <div class="form-group">
+        <label for="rules-map">Instance map (JSON attribute)</label>
+        <small><code>breakpoint</code>: 1 / 2 / 3 months by window width; <code>device</code>: modal on phones</small>
+        <web-daterangepicker id="rules-map" selection-mode="range"
+          responsive='{"breakpoint":{"mobile":{"visibleMonthCount":1},"tablet":{"visibleMonthCount":2},"desktop":{"visibleMonthCount":3}},"device":{"mobile":{"presentation":"modal"}}}'></web-daterangepicker>
+        <p class="form-text" data-readout="rules-map"></p>
+      </div>
+      <div class="form-group">
+        <label for="rules-callback">Instance callback (JS)</label>
+        <small>keyed on the width breakpoint, not the device class</small>
+        <web-daterangepicker id="rules-callback" selection-mode="range"></web-daterangepicker>
+        <p class="form-text" data-readout="rules-callback"></p>
+      </div>
     </div>
+    <div class="grid" id="rs-page-rule">
+      <div class="form-group">
+        <label for="rules-page">Per-tag page rule applies</label>
+        <small>no attribute — the page rule (<code>presentation: 'modal'</code>) wins over the default</small>
+        <web-daterangepicker id="rules-page" selection-mode="single"></web-daterangepicker>
+        <p class="form-text" data-readout="rules-page"></p>
+      </div>
+      <div class="form-group">
+        <label for="rules-explicit">Instance override beats the page rule</label>
+        <small><code>presentation="floating"</code> written on the element — page rules never override it</small>
+        <web-daterangepicker id="rules-explicit" selection-mode="single" presentation="floating"></web-daterangepicker>
+        <p class="form-text" data-readout="rules-explicit"></p>
+      </div>
+    </div>
+    <script type="module" data-kmwc-show>
+      // An instance callback.
+      document.getElementById('rules-callback').responsiveCallback = (ctx) => ({ visibleMonthCount: ctx.breakpoint === 'desktop' ? 2 : 1 });
 
-    <div class="form-group">
-      <label>Instance callback (JS)</label>
-      <small>keyed on the width breakpoint, not the device class</small>
-      <web-daterangepicker id="rules-callback" selection-mode="range"></web-daterangepicker>
-      <p class="form-text" data-readout="rules-callback"></p>
-    </div>
-  </div>
+      // A per-tag page rule, scoped to one section through ctx.element.
+      window.components['web-daterangepicker'].responsiveCallback = (ctx) =>
+        ctx.element.closest('#rs-page-rule') ? { presentation: 'modal' } : undefined;
 
-  <div class="grid" id="rs-page-rule">
-    <div class="form-group">
-      <label>Per-tag page rule applies</label>
-      <small>no attribute — the page rule (<code>presentation: 'modal'</code>) wins over the default</small>
-      <web-daterangepicker id="rules-page" selection-mode="single"></web-daterangepicker>
-      <p class="form-text" data-readout="rules-page"></p>
-    </div>
-    <div class="form-group">
-      <label>Instance override beats the page rule</label>
-      <small><code>presentation="floating"</code> written on the element — page rules never override it</small>
-      <web-daterangepicker id="rules-explicit" selection-mode="single" presentation="floating"></web-daterangepicker>
-      <p class="form-text" data-readout="rules-explicit"></p>
-    </div>
-  </div>
+      // The read-outs: the effective value next to the authored attribute.
+      const ids = ['rules-map', 'rules-callback', 'rules-page', 'rules-explicit'];
+      const renderReadouts = async () => {
+        for (const id of ids) {
+          const element = document.getElementById(id);
+          await element.whenSettled();
+          document.querySelector(`[data-readout="${id}"]`).textContent =
+            `effective: presentation=${element.presentation}, visibleMonthCount=${element.visibleMonthCount ?? '(default)'}`
+            + ` · attribute presentation=${element.getAttribute('presentation') ?? '(none)'}`;
+        }
+      };
+      renderReadouts();
+      window.addEventListener('resize', () => requestAnimationFrame(renderReadouts));
+    </script>
+  </kmwc-demo>
 
   <div class="code-block" data-language="html" data-kmwc-snippet><pre><code>&lt;!-- instance map, as a JSON attribute (or el.responsive = {…}) --&gt;
 &lt;web-daterangepicker selection-mode="range"
@@ -503,41 +498,7 @@ ctx.element.closest('#rs-page-rule') ? { presentation: 'modal' } : undefined;
 </div>
 
 <script type="module">
-  // RS12 — responsive rules. Modules run in order, so the element is registered here.
-  const callbackEl = document.getElementById('rules-callback');
-  callbackEl.responsiveCallback = (ctx) => ({ visibleMonthCount: ctx.breakpoint === 'desktop' ? 2 : 1 });
+  import { attachControlsPersistence } from '@keenmate/web-components-devkit/examples';
 
-  // A per-tag page rule, scoped to one section through ctx.element.
-  window.components['web-daterangepicker'].responsiveCallback = (ctx) =>
-    ctx.element.closest('#rs-page-rule') ? { presentation: 'modal' } : undefined;
-
-  const ids = ['rules-map', 'rules-callback', 'rules-page', 'rules-explicit'];
-  const readout = async () => {
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      await el.whenSettled();
-      const out = document.querySelector(`[data-readout="${id}"]`);
-      out.textContent = `effective: presentation=${el.presentation}, visibleMonthCount=${el.visibleMonthCount ?? '(default)'}`
-        + ` · attribute presentation=${el.getAttribute('presentation') ?? '(none)'}`;
-    }
-  };
-  readout();
-  window.addEventListener('resize', () => requestAnimationFrame(readout));
-</script>
-<script>
-  // A "Preview as full-screen" checkbox flips presentation between
-  // 'fullscreen' (forced overlay on desktop) and 'auto' (device ladder) on the
-  // given pickers — so the phone UI is inspectable without a phone.
-  const wirePreview = (checkboxId, ...ids) => {
-    const cb = document.getElementById(checkboxId);
-    if (!cb) return;
-    cb.addEventListener('change', (e) => {
-      const mode = e.target.checked ? 'fullscreen' : 'auto';
-      ids.forEach((id) => document.getElementById(id)?.setAttribute('presentation', mode));
-    });
-  };
-  wirePreview('intro-fs-preview', 'intro-single', 'intro-range');
-  wirePreview('kbd-fs-preview', 'kbd-off', 'kbd-on');
-  wirePreview('hdrinput-fs-preview', 'hdrinput', 'hdrinput-af');
-  wirePreview('titled-fs-preview', 'titled');
+  attachControlsPersistence('responsive');
 </script>
