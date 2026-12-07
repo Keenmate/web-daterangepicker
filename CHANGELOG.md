@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-rc07] - 2026-11-22
 
+### Changed — BREAKING: `showMessage()` is core `createMessage` — a string is text (2026-12-07)
+- The message strip is core's `createMessage` (inline, SPEC §12.36), the same surface web-multiselect uses.
+- **BREAKING — a string is plain TEXT** (it was `innerHTML`): markup in it shows literally. Rich content is an
+  `HTMLElement` (`showMessage(el, opts)`); an element inside it with `data-action="custom" data-id="…"` still fires
+  the `action` event with `source: 'message'` and its other `data-*` in `detail.dataset`.
+- **BREAKING — no `--custom` message**: no `variant` now means `info` (was: an unstyled raw-HTML wrapper,
+  `.drp__message--custom`, without the ✕). An element brings its own markup; pass `isDismissible: false` to drop the ✕.
+- **BREAKING — markup from core**: the `.drp__message` element exists only while a message shows (inside
+  `.drp__message-slot`, `display: contents`), `--visible` is set while shown and `--closing` while it animates out;
+  the ✕ is `.drp__message-close` without `data-drp-action="hide-message"` (label `ariaLabels.close`, icon
+  `closeMessage` as before). CSS that styled an always-present hidden `.drp__message` needs no `--visible` guard.
+- **Added — `ShowMessageOptions.actions` / `isDismissible`**: `actions` are action items (like `action-buttons`;
+  `text` / `tooltip` plain text) rendered as `.drp__message-action` buttons (`--danger` for `isDanger`); a click runs
+  `beforeActionCallback` → the item's `onClick` → a built-in → the `action` event (`source: 'message'`, `item` = the
+  entry), then the message hides (not while the `actions` lock is on). `isDismissible: false` = no ✕.
+- `MessageVariant` is core's type (re-exported, same name and values). `danger` and `warning` are announced
+  assertively (was: `danger` only).
+- `showLoader('message')`: spins inside the shown message; with none shown it shows an empty, non-dismissible
+  message of its own and `hideLoader('message')` takes it away again.
+
+### Added — `labels` validated by core `isLabels` (2026-12-07)
+- A `labels` object with a non-string value (`{"buttons.today": 5}`) is refused like any invalid input
+  (`input-rejected`, a warning, the previous labels kept). Note: core 1.1.0 also refuses an `undefined` value
+  (`{ 'buttons.clear': undefined }`, documented as "falls back to English") — fixed in core 1.1.1.
+
+### Internal — core `^1.1.0` (2026-12-07)
+- `@keenmate/web-components-core` → `^1.1.0` (`createMessage`, `isLabels`, the shared value lists).
+
 ### Fixed — keyboard picks in apply mode keep the focus and the staged value (2026-12-03)
 - `commit-mode="apply"` / `"manual"` (the default of the time / datetime pickers): a pick re-renders the calendar,
   and a re-render that replaced the FOCUSED control dropped the focus to the page — Enter / Space on the footer
