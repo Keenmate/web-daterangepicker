@@ -211,6 +211,21 @@ test('malformed weekday-names / month-names / week-start-day / disabled-weekdays
     expect(result.disabledWeekdays).toBeNull();
 });
 
+test('labels with a non-string value are refused through core isLabels (input-rejected), previous labels kept', async ({ page }) => {
+    const p = pickerById(page, 'monday');
+    await attachEventRecorder(p, ['input-rejected'], { mapDetail: (d: any) => d.configKey });
+    const result = await p.evaluate(async (el: any) => {
+        el.labels = { 'buttons.today': 'Dnes' };
+        await el.whenSettled();
+        el.setAttribute('labels', '{"buttons.today":5}');
+        el.labels = { 'buttons.today': { text: 'x' } };
+        await el.whenSettled();
+        return el.labels;
+    });
+    expect((await getRecordedEvents(page, 'input-rejected')).map((event) => event.detail)).toEqual(['labels', 'labels']);
+    expect(result).toEqual({ 'buttons.today': 'Dnes' });
+});
+
 // =============================================================================
 // locale="auto" / week-start-day="auto" follow the browser locale
 // =============================================================================
